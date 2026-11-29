@@ -1,0 +1,726 @@
+---
+**Document:** Trip Flow
+**Type:** Executable PRD
+**Version:** v22
+**Date:** 2026-11-28
+**Status:** Under Review
+**Author:** Tejas Bhalerao
+
+| Version | Date | Changes |
+|---|---|---|
+| v1 | 2026-11-26 | Initial draft |
+| v2 | 2026-11-26 | Review comments, round 1. A trip is created when an ops user scans the orders and selects "Assign Driver", has a Trip ID and has two states only, not started and started (Terms). The trip screen opens by itself, has no button and no back to the home screen, and is titled "Trip #" and the Trip ID (Use Case 1). Use Case 1.2 (no orders) is removed. An order leaves a trip only when it moves to another driver, and the app is updated as soon as the ops user acts (Use Cases 1.3 to 1.6). A Customer's cancellation keeps the card with the tag "Cancelled" (Use Case 1.7). GPS is mandatory (Terms, Use Case 5). A connection is defined (Terms). The position interval is 5 seconds (Messages and limits). Every open question is in Open points only, and the status display question is added. |
+| v3 | 2026-11-26 | Review comments, round 2. The trip screen groups the cards in sections by status, in the order "Pending", "Rescheduled", "Cancelled", "Delivered", each with a heading and its number of orders. The card no longer carries the status tag; the order's page keeps it (Use Cases 1, 1.1, 1.2, 1.7, 4.1). The question on tags or sections is answered and removed from Open points. |
+| v4 | 2026-11-26 | Review comments, round 3. Use Case 1.4: the driver an order moves to starts the order from scratch, with a proof of attempt, a proof of delivery and "Mark Delivered" (also Use Cases 1.3, 4 and Decision 8). Use Case 1.5 and the Terms say "app", not "phone", where the app receives an update or reaches the System. Use Case 1.6 is rewritten as five steps: the last order moves, the trip ends, the app goes to the home screen, what the driver does next, and the driver the orders move to. |
+| v5 | 2026-11-27 | Review comments, round 4, on Use Case 2. "Start Trip" is a slider, like the duty swipe, and after the start it becomes the slider "End Trip", which works only when no order on the trip is "Pending". A card opens the order's page when the driver selects it anywhere; the chevron is a sign only, and before the start the card does not open. The start messages are shortened. When the System does not respond, the driver is not blocked: the app starts the trip on the phone and sends the action later (Terms, Use Case 2.5), and the same applies to the actions after it. Use Case 2 is now "Start and end the trip" in eight sub-cases. The Open point on when a trip ends is answered and replaced (Open points). |
+| v6 | 2026-11-27 | Review comments, round 5, on Use Cases 2 to 4. "End Trip" is not kept on the phone: it waits for the System, and a note says where the case of a driver who does not end the trip is defined (Terms, Use Cases 2.5, 2.7). The order's page shows the order's type, "Drop" or "Pickup", the field "Delivery address" is renamed "Address", and a copy icon beside it copies the whole address (Terms, Use Cases 3, 3.1, 3.2). The Customer's current address and phone number show at once wherever the driver is in the app, and the Order Intake reference is removed (Use Case 3.3). An order that is not "Pending" has no proof and no way to be marked delivered (Use Case 4). A delivery is two sliders, "Arrived at Location" and "Order Delivered", in place of three buttons (Use Case 4, with the changes it forces in Use Cases 1.3 to 1.5, Metrics, Rollout and Decisions). |
+| v7 | 2026-11-28 | Review comments, round 6, on Use Cases 3 and 4. The order's page is titled "Order #{Order ID}" and the trip screen "Trip #{Trip ID}" (Use Cases 1, 3). The copy icon turns into a tick for 2 seconds in place of a notice (Use Case 3.1). Use Case 4 is rewritten around one capture flow: the driver slides "Order Delivered", the camera opens, the driver takes a photograph and confirms or retakes it, and the app reads the position and sends the proof (Use Case 4.1), with eight edge cases (Use Cases 4.2 to 4.9). A proof of attempt is no longer captured with the proof of delivery: it is captured the same way when an order is rescheduled, which is not in this PRD. The slider "Arrived at Location" is removed from this PRD, with the changes that forces in Use Cases 1.3 to 1.7, 2.3, 2.5 and 5.2, Side effects, Open points, Metrics, Rollout and Decisions. |
+| v8 | 2026-11-28 | Review comment, round 7, on Use Case 4.4. A missing camera permission shows no error message. The app asks the phone for the permission at every slide of "Order Delivered" until the driver allows it. When the driver does not allow it, the order's page shows with the slider at its start and no message. A notice shows only when the phone no longer shows its prompt (Use Case 4.4). Three stale references fixed: the Open point and Decision 10 on the connection, and the metric "Actions with GPS off". |
+| v9 | 2026-11-28 | Review comment, round 8, on Use Case 4.6. The notice when the phone cannot read its position at "Confirm" is the short "Order Not Delivered. Try again." (Use Case 4.6). |
+| v10 | 2026-11-28 | Review comments, round 9, on Use Case 5. The app does not have the location permission at first, so it asks for it, and for the phone's location to be turned on, through the phone's own prompts, as it asks for the camera: again each time, with no message (Use Case 5.2). "Turn On GPS" no longer opens the phone's settings, except when the phone no longer shows its prompt. While a trip is started the app stays active in the background, with a notification (Terms), and Use Case 5.3 is rewritten around it. New Open point on phones that stop background apps. |
+| v11 | 2026-11-28 | Review comment, round 10. The Terms are shorter and easier to read: one table of terms, one table of rules for every use case, and one short list for the System not responding. No rule is changed or dropped. |
+| v12 | 2026-11-28 | Review comment, round 11, on Use Case 5.2. The use case is rewritten in plain steps and split in four: GPS is off and the driver allows it (5.2), the driver does not allow it (5.3), the phone does not show the prompt (5.4), and the driver turns GPS off while the app is in the background (5.5, was 5.3). No rule is changed or dropped. |
+| v13 | 2026-11-28 | Review comment, round 12, on Open points. Five of the six open points are closed and removed, and one is left (phones that stop background apps). The hand-back of a parcel before the trip ends is set by Delivery Failed & RTO Management, and the scan before "Assign Driver" by System Assisted Driver Allocation (Side effects). The image of a delivery is kept forever (Side effects, Decision 9). Nothing else changes. |
+| v14 | 2026-11-28 | Review comment, round 13. The Decisions section is removed. Every rule it listed is already in the Terms, the use cases, the Side effects or Rollout. No rule is changed. |
+| v15 | 2026-11-28 | Review comment, round 14. The driver can look back at the trips taken. The home screen gets the card "Trip History". It opens the list of the trips the driver has started and ended, each with its start date, and a trip opens to its distance travelled and its orders, each with the status it had when the trip ended. An order moved to another driver does not show, and a trip every order left shows with its distance only. New Use Case 7 in five sub-cases, with the matching changes in the intro, Terms, Use Cases 1, 1.6 and 2.2, and Side effects. The "You are on duty." and "You are off duty." text of the home screen is removed (Use Case 7). |
+| v16 | 2026-11-28 | Correction to round 14. The removal of the home screen's "You are on duty." and "You are off duty." text is written in this PRD only (Use Case 7, first paragraph, and Side effects). The Driver Login, Duty Start & End PRD is not changed. |
+| v17 | 2026-11-29 | Review comment on the order cards, from the design review. A card on the trip screen shows "Order #{Order ID}" and, together under it, three tags: the type ("Drop" or "Pickup"), the payment mode ("COD" or "Prepaid") and "Cold Chain". The type is new on the card, and the payment mode is now a tag (Use Case 1). The order's page and the order cards of the trip history follow (Use Cases 3 and 7). |
+| v18 | 2026-11-29 | Review comment, from the design review, on Use Case 2.6. The message when the driver selects a card before the trip is started is a toast, "Start trip first", in place of the notice "Trip Not Started. Slide to start your trip." (Use Case 2.6). Messages and limits say what a toast is. |
+| v19 | 2026-11-29 | Review comment, from the design review. The line "Start your trip to open the orders." under the header of a trip that is not started is removed (Use Cases 1.1 and 2.1). The slider "Start Trip" and the toast of Use Case 2.6 tell the driver to start. |
+| v20 | 2026-11-29 | Review comment, from the design review of the order page. The type, the payment mode and Cold Chain are details, one to a line, in place of tags; the status stays a tag. The navigation icon becomes the button "Navigate", placed with "Call Customer" under the address; the copy icon stays beside the address (Use Cases 3, 3.1, 3.2 and 3.3). |
+| v21 | 2026-11-29 | Review comments on the order page. "Navigate" and "Call Customer" sit side by side (Use Case 3). The page shows the order's value, in the details and on this page only (Use Case 3). "Navigate" opens Google Maps at the order's latitude and longitude. The System gives the app the latitude and longitude it holds as they are; when it holds none, it gets them from Google's Geocoding API, and when Google finds none, "Navigate" uses the address text (Terms, Use Cases 3, 3.1, 3.3, new 3.4, Side effects). |
+| v22 | 2026-11-29 | Review comment on the order page. "Order Value" is renamed "Amount" and moves to the line under Payment Mode, above Cold Chain (Use Case 3). |
+---
+
+# [PRD] Trip Flow
+
+**Systems:** Rider app (new, no Context) · Allocation (the trip and the orders given to the driver; Context holds courier allocation only) · Tracking (the order's status and the driver's position) · Address (the address and its location; no Context) · Payments (the payment mode shown; no Context) · Google (the Geocoding API for an order whose address has no latitude and longitude, and Maps for "Navigate") · **Verticals:** Hyperlocal Forward
+
+**Contents**
+
+- [1. Objective](#1-objective)
+- [2. Why Now](#2-why-now)
+- [3. Use Cases](#3-use-cases)
+  - [Use Case 1: See the trip and its orders](#use-case-1-see-the-trip-and-its-orders)
+  - [Use Case 2: Start and end the trip](#use-case-2-start-and-end-the-trip)
+  - [Use Case 3: Open an order](#use-case-3-open-an-order)
+  - [Use Case 4: Deliver an order with proof](#use-case-4-deliver-an-order-with-proof)
+  - [Use Case 5: Keep the GPS on](#use-case-5-keep-the-gps-on)
+  - [Use Case 6: Track the driver](#use-case-6-track-the-driver)
+  - [Use Case 7: See the trip history](#use-case-7-see-the-trip-history)
+  - [Side effects](#side-effects)
+  - [Open points](#open-points)
+- [4. Metrics](#4-metrics)
+- [5. Rollout & Stage Gates](#5-rollout--stage-gates)
+
+## 1. Objective
+
+Every order assigned to a Last mile or Both driver reaches the driver's rider app and is delivered there with proof, and the System knows where the driver is and how far the driver has travelled during the trip.
+
+## 2. Why Now
+
+Shipsy handles Truemeds' rider creation, rider allocation, the rider's flow in the app, and tracking and reporting today. Leadership has decided to build the rider app in house and end the dependency on Shipsy.
+
+The in-house rider app has login and duty (Driver Login, Duty Start & End PRD) but no order. An ops user can assign orders to a driver in the portal, but the driver sees nothing, cannot deliver them, and the System does not know where the driver is. How long a delivery takes in the app, how many deliveries carry a proof, and how far a driver travels in a trip are not measured today.
+
+Every later part of the delivery journey stands on this: a rescheduled or failed delivery, cash, returns and payout all start from an order the driver holds. Serving locations grow from 39 to 150 in the next 15 months, and the share of orders on Shipsy is projected to rise from 30% to above 50%. The first cutover location cannot cut over until its drivers can deliver orders in the in-house app.
+
+## 3. Use Cases
+
+This PRD adds the trip screen to the rider app: how a driver gets a trip and sees its orders (Use Case 1), starts and ends the trip (Use Case 2), opens an order (Use Case 3), delivers it with proof (Use Case 4), keeps the GPS on (Use Case 5), is tracked (Use Case 6) and sees the trips taken (Use Case 7). It applies to every driver of type Last mile or Both, in Hyperlocal Forward. Not in this PRD: what happens when a delivery cannot be made now (a failed delivery, a reschedule, a return to origin), collecting payment on a COD order, return pickups, and the portal. Scanning the orders and assigning them to a driver are in System Assisted Driver Allocation. Moving an order to another driver is in Manual Trip Replanning. Login and duty are in the Driver Login, Duty Start & End PRD.
+
+**Terms**
+
+| Term | Meaning |
+|---|---|
+| Order | The shipment the System creates for an order placed on Truemeds. It carries one AWB (Order Intake, AWB Generation & Print PRD). |
+| Ops user | A user of the Hyperlocal Fleet Management Portal who scans orders and assigns them to drivers. |
+| Trip | The orders assigned to one driver. The ops user scans the orders in the portal and selects "Assign Driver", and the System creates the trip with a Trip ID. The Order Intake PRD calls it a batch. A driver has one trip at a time: orders assigned later join it (Use Case 1.2). |
+| Trip state | Not started or started. A new trip is not started. The driver starts it with a slider (Use Case 2). |
+| Trip owner | The driver, as for the duty status: closing the app or logging in on another phone does not change it. |
+| End of a trip | The driver slides "End Trip" (Use Case 2.2), or an ops user moves every order off the trip (Use Case 1.6). The trip is then no longer the driver's, and the app opens on the home screen. |
+| Drop, Pickup | The two types of an order. A "Drop" is a regular order: the driver delivers a box to the Customer (Use Case 4). A "Pickup" is an order where the driver picks up returned items from the Customer. Its steps come with return pickups, not in this PRD. |
+| Proof | A photograph the driver takes with the phone's camera and confirms. The System saves it against the order and the trip. A proof of delivery is captured when an order is delivered (Use Case 4). A proof of attempt is captured the same way when the order is rescheduled, with the slider and rules of Delivery Reschedule Flow. |
+| Position | The phone's latitude and longitude. |
+| Order location | The latitude and longitude of an order's address. The System gives it to the app with the order. It gives the one it holds as it is. When it holds none, it gets one from Google's Geocoding API, which turns the address text into a latitude and longitude (Use Case 3.4) |
+| GPS | On when the app has the location permission and the phone's location is on, off otherwise. It is mandatory: with GPS off the driver cannot open the trip screen or an order's page (Use Case 5). The app has no permission at first, and asks for it, and for the location, in the phone's own prompts (Use Cases 5.2 to 5.4). |
+| Slider | The swipe control of the Driver Login, Duty Start & End PRD (Use Case 2): the driver swipes it from its start to its end to act. A slide that stops short does nothing (Use Case 2.3). |
+| Connection | Internet, mobile data or Wi-Fi, through which the app reaches the System. |
+
+**Rules for every use case**
+
+| Rule | What happens |
+|---|---|
+| Connection | Every action needs one. With none the action is blocked and a message says so. |
+| Portal changes | The rider app shows what an ops user does in the portal as soon as the ops user does it. An app with no connection shows it once it is connected again. |
+| Background | While a trip is started the app stays active in the background. It keeps sending the driver's position when the driver switches app, locks the phone or closes the app (Use Case 6.1). The phone shows the notification "Trip #{Trip ID} in progress." for as long: the phone requires it, and the driver cannot remove it. The app stops when the trip ends (Use Cases 1.6, 2.2). |
+| Time of an action | The System records the time it receives each action, from its own clock. For a kept action (below) it also records the time the driver took it, from the phone's clock, as the time of the action. |
+
+**When the System does not respond**
+
+The System does not respond when the app has a connection and sends an action, and the System gives no answer within the time in Messages and limits, or answers with an error. A refusal is an answer (Use Cases 1.5, 2.7). The driver is not blocked, except when ending the trip. Then:
+
+- The app takes the action on the phone, with the time and the position it read, and shows the next screen as if the System had saved it. This is a kept action.
+- The app sends a kept action until the System answers, in the order the driver took them. A kept action stays on the phone when the app is closed.
+- When the System refuses a kept action, the app drops it and shows what the System holds. It shows nothing else about a kept action in this release.
+- "End Trip" is not kept: the trip is not ended until the System answers (Use Case 2.7). Opening the trip history is not kept either: it changes nothing (Use Case 7.4).
+
+**Messages and limits**
+
+- A message in quotes is shown on the screen. A word in braces in a message, such as {Order ID}, is filled in by the System. A message on the home screen, the trip history, the trip screen or an order's page shows in a notice under the header. There is one notice at a time: a new message replaces the one showing.
+- A toast is a one-line message at the bottom of the screen, above the slider. It shows for 4 seconds, to start with, and then goes by itself. It does not replace the notice showing. The message in Use Case 2.6 is the only toast in this PRD.
+- While a trip is started, the phone sends the driver's position to the System every 5 seconds.
+- The app treats the System as not responding when it gives no answer within 10 seconds, to start with.
+
+### Use Case 1: See the trip and its orders
+
+Who: a logged-in driver of type Last mile or Both, on duty. Precondition: an ops user has scanned the orders and selected "Assign Driver" for the driver in the portal (System Assisted Driver Allocation).
+
+The driver does not open the trip screen: the app opens it when the trip is assigned. While the driver has a trip, the driver stays on the trip screen and the pages of its orders. The trip screen has no back arrow and the phone's back action does nothing on it, so the driver cannot reach the home screen. The home screen, going off duty, logging out and the trip history come after the trip ends (Use Case 2.2).
+
+The trip screen has the title "Trip #{Trip ID}", for example "Trip #12345". It shows one card for each order, grouped in sections by status, so that the driver finds the next order to deliver at the top. The sections run in this order: "Pending", "Rescheduled", "Cancelled", "Delivered". A status that another initiative adds later, such as a failed delivery or a return to origin, has its own section after "Cancelled" and before "Delivered". Each section has a heading with the status and the number of orders in it, for example "Pending (7)". A section with no order does not show. In a section the cards are in the order they joined it, the earliest first. The orders of a new trip join "Pending" in the order the ops user scanned them.
+
+| On the card | Shows |
+|---|---|
+| Order ID | The text "Order #{Order ID}", for example "Order #10248163", so that the driver can match the card to the box in hand |
+| Type | The tag "Drop" or "Pickup" (Terms) |
+| Payment Mode | The tag "COD" or "Prepaid" |
+| Cold Chain | The tag "Cold Chain", only on an order the System flags as needing cold-chain protection |
+| Chevron | A sign that there is more behind the card. It does nothing by itself: the driver selects anywhere on the card to open the order's page (Use Case 3). Before the trip is started the page does not open (Use Case 2.6) |
+
+The type, the payment mode and Cold Chain are tags, shown together under the order ID, so that the driver can scan the orders. A card is as tall as what it shows.
+
+The status is the heading of the section the card is in, with these meanings:
+
+| Status | The order has it when | Set by |
+|---|---|---|
+| Pending | An ops user has assigned it and the driver has not delivered it | System Assisted Driver Allocation |
+| Rescheduled | Its delivery was moved to another day | Delivery Reschedule Flow |
+| Cancelled | The Customer cancelled it (Order Intake PRD, Use Case 2.9) | Order Intake |
+| Delivered | The driver has marked it delivered (Use Case 4) | This PRD |
+
+Every order stays on the trip screen, in the section of its status, until the trip ends, except an order that moves to another driver (Use Case 1.3). An order that changes status moves to the section of its new status. The order's page shows the status as a tag (Use Case 3).
+
+#### Use Case 1.1: Happy Case — the trip opens on the driver's app when an ops user assigns it
+
+**Step 1:** An ops user scans the orders one by one in the portal. When all are scanned, the ops user selects "Assign Driver" for the driver.
+
+**Step 2:** System creates the trip with all the scanned orders and gives it a Trip ID. It sets each order's status to "Pending". The trip is not started.
+
+**Step 3:** System updates the driver's app as soon as the ops user selects "Assign Driver". The app opens the trip screen, whichever screen the driver was on.
+
+**Step 4:** The trip screen shows the title "Trip #{Trip ID}", one card for each order as in the first table above, all in the section "Pending", and the slider "Start Trip" at the bottom (Use Case 2).
+
+**Step 5:** Until the trip ends, whenever the driver opens the app or logs in, on any phone, the app opens on the trip screen.
+
+Result: the driver is on the trip screen with every order of the trip, and stays there.
+
+#### Use Case 1.2: Edge Case — an order is added to the trip
+
+**Step 1:** An ops user adds an order to the driver's trip: by scanning it and selecting "Assign Driver" for the driver, or by moving it from another driver (Manual Trip Replanning).
+
+**Step 2:** System adds the order to the driver's trip. The trip keeps its Trip ID, and stays started or not started. The order keeps its status; a new order is "Pending".
+
+**Step 3:** System updates the driver's app as soon as the ops user acts. The order shows as a new card at the bottom of the section of its status, and the notice shows "Order {Order ID} was added to your trip." The trip is not started again. On a started trip the new card can be opened at once. On a trip that is not started it cannot (Use Case 2.6).
+
+**Step 4:** A driver who is on an order's page stays on that page. The notice shows under its header.
+
+**Step 5:** A driver who has no trip gets a new trip, as in Use Case 1.1.
+
+#### Use Case 1.3: Edge Case — an order moves to another driver
+
+**Step 1:** An ops user moves one or more orders from the driver's trip to another driver (Manual Trip Replanning). Only an order that is not "Delivered" or "Cancelled" can be moved.
+
+**Step 2:** System updates the driver's app as soon as the ops user acts. It removes the card of each moved order from the trip screen. The page of a moved order cannot be opened.
+
+**Step 3:** The notice shows:
+
+| When | Message |
+|---|---|
+| One order moved | "Order {Order ID} was moved to another driver." |
+| More than one order moved | "{Number} orders were moved to another driver." |
+
+**Step 4:** A driver who is on the page of another order stays on that page. The notice shows under its header, and the moved cards are gone when the driver goes back to the trip screen.
+
+**Step 5:** The trip keeps its Trip ID and stays started or not started. The orders left on it do not change. On a started trip, tracking goes on (Use Case 6).
+
+**Step 6:** A proof the driver saved for a moved order stays recorded against the order and the driver's trip. It does not count for the driver the order moves to: that driver starts from scratch, with a proof of delivery of their own (Use Case 4).
+
+**Step 7:** The driver the order moves to gets it as in Use Case 1.2.
+
+Result: the order is on one driver's trip only.
+
+#### Use Case 1.4: Edge Case — the driver is on the moved order's page, in its camera or on its review screen
+
+**Step 1:** An ops user moves an order to another driver while the driver is on that order's page, in its camera or on its review screen (Use Case 4).
+
+**Step 2:** System updates the driver's app as soon as the ops user acts. The app closes the camera or the review screen, if one is open, and the order's page, and shows the trip screen with the notice of Use Case 1.3, Step 3. The card is gone.
+
+**Step 3:** Whatever the driver was doing on the order and the System has not saved is dropped: a photograph taken and not yet confirmed, for example. A proof the System saved before the move stays recorded against the order and the driver's trip.
+
+**Step 4:** The driver the order moves to, the new driver, gets the order as in Use Case 1.2. The new driver starts the order from scratch, whatever the first driver had done: the new driver slides "Order Delivered", takes a photograph and confirms it (Use Case 4.1). A proof the first driver saved does not count for the new driver.
+
+Result: the driver is on the trip screen without the order, and the new driver delivers it from the first step.
+
+#### Use Case 1.5: Edge Case — the driver acts on an order that has already moved
+
+**Step 1:** The card of a moved order is still on the driver's screen because the app has not received the move yet: the ops user and the driver acted at the same moment, or the app had no connection when the ops user acted. Driver selects the card, slides "Order Delivered" on its page, or selects "Confirm" on its review screen.
+
+**Step 2:** System refuses the selection when it receives it. It saves nothing, so a proof or a delivery is not recorded for an order that is not on the driver's trip.
+
+**Step 3:** System removes the card and shows the trip screen with the notice "Order {Order ID} was moved to another driver."
+
+**Step 4:** When the driver's confirmation of the proof of delivery reached the System before the move, the order is "Delivered" and stays on the trip (Use Case 4.1). Whichever reaches the System first stands.
+
+#### Use Case 1.6: Edge Case — the last order moves off the trip
+
+**Step 1:** An ops user moves orders to another driver (Manual Trip Replanning), and no order is left on the driver's trip. Moving the whole trip is this case. It cannot happen when an order on the trip is "Delivered" or "Cancelled", because those orders stay on the trip.
+
+**Step 2:** System ends the trip as soon as the ops user acts: it is no longer the driver's trip. When the trip was started, tracking stops (Use Case 6) and the distance travelled so far stays recorded.
+
+**Step 3:** System updates the driver's app as soon as the ops user acts. Whichever screen the driver is on, the trip screen, an order's page, its camera, its review screen or the GPS screen, the app closes it and opens the home screen with the notice "Your trip was moved to another driver." Whatever the System has not saved is dropped, as in Use Case 1.4.
+
+**Step 4:** The driver can go off duty, log out or open the trip history from the home screen. When an ops user assigns the driver a new trip, the app opens it as in Use Case 1.1.
+
+**Step 5:** The driver the orders move to gets them as in Use Case 1.2.
+
+Result: the trip has ended, the driver is on the home screen, and every order is on the new driver's trip.
+
+#### Use Case 1.7: Edge Case — the Customer cancels an order on the trip
+
+**Step 1:** The Customer cancels an order on the driver's trip (Order Intake PRD, Use Case 2.9, row I2). The order stays on the trip with the driver.
+
+**Step 2:** System updates the driver's app as soon as the cancellation is recorded. The card moves to the section "Cancelled". The notice shows "Order {Order ID} was cancelled."
+
+**Step 3:** The order's page shows the tag "Cancelled" and has no slider. A driver who is on the page, in its camera or on its review screen sees the page change, the camera or the review screen closes, the photograph is dropped, and nothing in progress is saved. A proof the System already saved stays recorded against the order.
+
+**Step 4:** A selection on the order that reaches the System after the cancellation saves nothing. System shows the order's page with the tag "Cancelled" and the notice "Order {Order ID} was cancelled."
+
+**Step 5:** What the driver does with the parcel is in Delivery Failed & RTO Management.
+
+### Use Case 2: Start and end the trip
+
+Who: a logged-in driver with a trip.
+
+The trip screen has a slider at the bottom. It reads "Start Trip" while the trip is not started, and "End Trip" once it is started. Until the trip is started no order's page opens (Use Case 2.6).
+
+#### Use Case 2.1: Happy Case — the driver starts the trip
+
+**Step 1:** Driver is on the trip screen. The trip is not started, and the slider "Start Trip" is at the bottom.
+
+**Step 2:** Driver slides "Start Trip" to its end.
+
+**Step 3:** System sets the trip to started and records the time and the driver's position as the start. It starts tracking the driver (Use Case 6).
+
+**Step 4:** A card can now be selected to open its order. The slider stays at the bottom and now reads "End Trip".
+
+Result: the trip is started. It stays started until it ends (Use Cases 2.2 and 1.6).
+
+#### Use Case 2.2: Happy Case — the driver ends the trip
+
+**Step 1:** Driver is on the trip screen of a started trip. No order on it is "Pending": the section "Pending" does not show. The slider reads "End Trip".
+
+**Step 2:** Driver slides "End Trip" to its end.
+
+**Step 3:** System ends the trip and records the time as the end. It is no longer the driver's trip. Tracking stops and the distance travelled stays recorded (Use Case 6).
+
+**Step 4:** System shows the home screen.
+
+Result: the trip has ended. The driver can go off duty, log out or open the trip history, and gets the next trip when an ops user assigns one (Use Case 1.1).
+
+#### Use Case 2.3: Edge Case — the slide does not reach its end
+
+**Step 1:** Driver slides a slider of this PRD, "Start Trip", "End Trip" or "Order Delivered", and the slide stops before its end.
+
+**Step 2:** The slider returns to its start. Nothing is recorded and no message shows.
+
+#### Use Case 2.4: Edge Case — the trip cannot be started
+
+**Step 1:** Driver slides "Start Trip" to its end, and the trip cannot be started.
+
+**Step 2:** The slider returns to its start, the trip stays not started, and the notice shows:
+
+| When | Message |
+|---|---|
+| The app has no internet connection | "Trip Not Started. Check internet connection & try again." |
+| GPS is off | "Trip Not Started. Enable GPS location access." |
+| The phone cannot read its position though GPS is on | "Trip Not Started. Can't read your location. Try again." |
+
+**Step 3:** Driver slides "Start Trip" again.
+
+#### Use Case 2.5: Edge Case — the System does not respond to the start
+
+**Step 1:** Driver slides "Start Trip" to its end. The app has a connection and has read the position, but the System does not respond (Terms).
+
+**Step 2:** The app starts the trip on the phone. It sets the trip to started, takes the time and the position as the start, and shows the started trip as in Use Case 2.1, Step 4. No message shows, and nothing blocks the driver: the driver opens orders and delivers them as on any started trip.
+
+**Step 3:** The app sends the start, then each action the driver takes after it, in that order, and tries again until the System answers (Terms).
+
+**Step 4:** When the System answers, it sets the trip to started and records the start with the time and the position the app took.
+
+**Step 5:** A position the phone cannot send while the System does not respond is missing (Use Case 6.2).
+
+Result: the driver starts the trip and works it while the System does not respond. "End Trip" is the one action that waits for the System (Use Case 2.7).
+
+#### Use Case 2.6: Edge Case — the driver selects an order's card before the trip is started
+
+**Step 1:** The trip is not started. Driver selects an order's card, anywhere on it.
+
+**Step 2:** The order's page does not open. A toast shows "Start trip first".
+
+#### Use Case 2.7: Edge Case — the trip cannot be ended
+
+**Step 1:** Driver slides "End Trip" to its end, and the trip cannot be ended.
+
+**Step 2:** The slider returns to its start, the trip stays started, and the notice shows:
+
+| When | Message |
+|---|---|
+| An order on the trip is "Pending" | "Trip Not Ended. Complete the pending orders first." |
+| The app has no internet connection | "Trip Not Ended. Check internet connection & try again." |
+| The System does not respond | "Trip Not Ended. Try again." |
+
+**Step 3:** The app checks "Pending" against the cards on its screen. The System checks again when it receives the end, and refuses it when it holds a "Pending" order the screen did not show, for example one an ops user added at the same moment (Use Case 1.2). The app then shows the trip screen with the new card and the same notice.
+
+**Step 4:** Before it sends the end, the app sends the actions it kept (Terms). The trip ends only when the System has answered the end: "End Trip" is never kept on the phone.
+
+**Step 5:** The driver delivers the pending orders (Use Case 4), or an ops user moves them (Use Case 1.3). The driver then slides "End Trip" again.
+
+**Note:** If the driver does not end the trip, what happens to the open orders, if any, and to the trip is defined in System Assisted Driver Allocation.
+
+#### Use Case 2.8: Edge Case — the screen is out of date
+
+**Step 1:** Driver slides "Start Trip" but the System already holds the trip as started: an earlier start reached the System after the screen showed not started, or the driver slid twice.
+
+**Step 2:** System changes nothing, keeps the first start and shows "Trip Already Started." The screen then shows the started trip (Use Case 2.1, Step 4).
+
+### Use Case 3: Open an order
+
+Who: a logged-in driver on a started trip.
+
+The driver opens the order's page by selecting anywhere on the order's card. The page has the title "Order #{Order ID}" and a back arrow to the trip screen.
+
+| On the page, top to bottom | Shows |
+|---|---|
+| Order ID | The order's ID |
+| Address | The address text the System holds for the order, with a copy icon beside it. It is the address to deliver to on a drop and the address to pick up from on a pickup |
+| Navigate | The button "Navigate", under the address, on the left. It opens Google Maps at the order location (Terms), or at the address text when the order has no location (Use Case 3.4) |
+| Call Customer | The button "Call Customer", beside "Navigate", on the right |
+| Type | "Drop" or "Pickup" (Terms) |
+| Payment Mode | "COD" or "Prepaid" |
+| Amount | The order's value in rupees, for example "₹1,240". It is the same on a COD and a prepaid order, and it shows on this page only |
+| Cold Chain | "Yes", only on an order the System flags as needing cold-chain protection |
+| Status | A tag with the order's status (Use Case 1) |
+| The next step | The slider of Use Case 4, on a "Pending" drop order only |
+
+"Navigate" and "Call Customer" are two buttons of equal width side by side. Type, Payment Mode, Amount, Cold Chain and Status are details: each has its name on the left and its value on the right, one to a line, under the two buttons.
+
+#### Use Case 3.1: Happy Case — the driver opens an order, navigates and calls
+
+**Step 1:** Driver selects a card.
+
+**Step 2:** System shows the order's page.
+
+**Step 3:** Driver selects "Navigate". The app opens Google Maps with the order location as the destination. When the order has none, Use Case 3.4 applies.
+
+**Step 4:** Driver selects the copy icon. System copies the whole address text to the phone's clipboard, and the copy icon turns into a tick for 2 seconds. No notice shows. The driver can paste the address in Google Maps, or any other app, to navigate.
+
+**Step 5:** Driver selects "Call Customer". System calls the Customer's phone number through the app. The driver does not see the number.
+
+**Step 6:** Driver selects the back arrow. System shows the trip screen.
+
+#### Use Case 3.2: Edge Case — the map, the copy or the call does not work
+
+**Step 1:** Driver selects "Navigate", the copy icon or "Call Customer", and it cannot be done.
+
+**Step 2:** System shows the notice, and nothing else changes:
+
+| When | Message |
+|---|---|
+| Google Maps does not open | "We couldn't open the map. Try again." |
+| The address cannot be copied | "We couldn't copy the address. Try again." |
+| The call cannot be placed | "We couldn't place the call. Try again." |
+
+**Step 3:** Driver selects the icon or the button again.
+
+#### Use Case 3.3: Edge Case — the Customer's address or phone number changes after the order is assigned
+
+**Step 1:** The Customer's address or phone number changes after the order is assigned to the driver.
+
+**Step 2:** System updates the driver's app as soon as the change is recorded, wherever the driver is in the app. The app shows the Customer's current details for that order: an open page shows them at once, and a page opened later shows them too. "Navigate", the copy icon and "Call Customer" use them. When the address changed, the System gets the order location of the new address as in Use Case 3.4, and the app opens Google Maps at that one.
+
+#### Use Case 3.4: Edge Case — the order has no latitude and longitude
+
+When the System holds a latitude and longitude for an order's address, it gives them to the app with the order as they are, and does not call Google. This case is for an address with none.
+
+**Step 1:** An order joins the driver's trip (Use Case 1.1 or 1.2), and the System holds no latitude and longitude for its address.
+
+**Step 2:** System sends the address text to Google's Geocoding API.
+
+**Step 3:** When Google returns a location, System uses the latitude and longitude of the first result, whatever its accuracy, and gives them to the app with the order. The app treats them as it treats a latitude and longitude the System held.
+
+**Step 4:** When Google returns no location, or does not answer, System gives the app no latitude and longitude. The order has no location. "Navigate" then opens Google Maps with the address text as the destination.
+
+### Use Case 4: Deliver an order with proof
+
+Who: a logged-in driver on a started trip, on the page of a "Drop" order with the status "Pending". It applies to COD and prepaid orders alike. Collecting payment is not in this PRD.
+
+An order that is not "Pending" has no proof of attempt, no proof of delivery and no way to be marked delivered. Its page has no slider. This holds for a "Rescheduled", a "Cancelled" and a "Delivered" order, and for any status another initiative adds.
+
+A "Pending" order's page has one slider at the bottom, "Order Delivered". The driver slides it when the order can be delivered. The camera then opens, the driver takes a photograph and confirms it, and that photograph is the proof of delivery. When the driver confirms, the order is "Delivered": there is no other step. A delivery that cannot be made is not here: the proof of attempt is captured in the same way when the order is rescheduled (Delivery Reschedule Flow).
+
+| The order has | Slider | What the driver does | What the System saves |
+|---|---|---|---|
+| The status "Pending" | "Order Delivered" | Slides it to its end, takes a photograph, confirms it | The photograph, the driver's position and the time, as the proof of delivery, and the status "Delivered". The position and the time are the delivery position and time |
+| A status other than "Pending" | None | None | None |
+
+A proof counts for an order only on the trip it was captured on. An order that moves to another driver starts from scratch on the new trip (Use Case 1.3, Step 6). The System keeps nothing from a photograph the driver does not confirm.
+
+#### Use Case 4.1: Happy Case — the driver delivers an order
+
+**Step 1:** Driver is on the page of a "Pending" order. The slider "Order Delivered" is at the bottom.
+
+**Step 2:** Driver slides "Order Delivered" to its end.
+
+**Step 3:** System opens the phone's camera with the line "Take a photo of the delivered order." When the app does not have the camera permission, Use Case 4.4 applies first.
+
+**Step 4:** Driver takes the photograph.
+
+**Step 5:** System shows the photograph with the buttons "Confirm" and "Retake". This is the review screen.
+
+**Step 6:** Driver selects "Confirm".
+
+**Step 7:** The app reads the driver's position and sends the photograph, the position and the time to the System.
+
+**Step 8:** System checks that the order is still on the driver's trip and is not cancelled (Use Cases 1.5 and 1.7). It saves the photograph as the order's proof of delivery, with the position and the time, and sets the order's status to "Delivered". That position and time are the delivery position and time.
+
+**Step 9:** System shows the trip screen. The order's card has moved to the section "Delivered".
+
+Result: the order is delivered, with one proof of delivery (photograph, position, time) that is also the delivery position and time.
+
+#### Use Case 4.2: Edge Case — the driver retakes the photograph
+
+**Step 1:** Driver is on the review screen and selects "Retake".
+
+**Step 2:** System drops the photograph and opens the camera again, with the same line. Nothing is sent.
+
+**Step 3:** Driver takes another photograph, and the flow goes on from Use Case 4.1, Step 5. The driver can retake as often as needed. After "Confirm" the photograph cannot be retaken.
+
+#### Use Case 4.3: Edge Case — the driver leaves without confirming
+
+**Step 1:** Driver is in the camera or on the review screen and leaves it before selecting "Confirm": the driver closes it, uses the phone's back action, or closes the app.
+
+**Step 2:** System drops the photograph. Nothing is sent or saved, and the order stays "Pending".
+
+**Step 3:** System shows the order's page, with the slider "Order Delivered" at its start. When the driver closed the app, the app opens on the trip screen the next time (Use Case 1.1, Step 5).
+
+#### Use Case 4.4: Edge Case — the camera cannot be used
+
+**Step 1:** Driver slides "Order Delivered" to its end. The app has a connection (Use Case 4.5), and it does not have the camera permission.
+
+**Step 2:** The app asks the phone for the camera permission. The phone shows its own prompt, and the app gives it the reason "To take the photograph that proves the delivery." to show.
+
+**Step 3:** When the driver allows it, the flow goes on from Use Case 4.1, Step 3: the camera opens.
+
+**Step 4:** When the driver does not allow it, the order's page shows with the slider "Order Delivered" at its start. No message shows, and the order stays "Pending".
+
+**Step 5:** The next time the driver slides "Order Delivered" to its end, the app asks again (Step 2). It asks at every slide, as often as the driver slides, until the driver allows it. The driver cannot deliver the order until then.
+
+**Step 6:** When the phone does not show its prompt, because the driver chose not to be asked again or turned the camera off in the phone's settings, asking changes nothing. The slider returns to its start, the order stays "Pending", and the notice shows "Order Not Delivered. Enable camera access." Driver turns the camera on in the phone's settings and slides "Order Delivered" again.
+
+**Step 7:** When the app has the permission but the camera does not open, or cannot take the photograph, the slider returns to its start, the order stays "Pending", and the notice shows "Order Not Delivered. Try again." Driver slides "Order Delivered" again.
+
+#### Use Case 4.5: Edge Case — there is no internet connection
+
+**Step 1:** The app has no internet connection when the driver slides "Order Delivered" to its end.
+
+**Step 2:** The camera does not open. The slider returns to its start, the order stays "Pending", and the notice shows "Order Not Delivered. Check internet connection & try again."
+
+**Step 3:** The connection can be lost after the driver took the photograph. Driver selects "Confirm", and the app cannot send. The review screen stays with the photograph, and the same notice shows. Driver selects "Confirm" again when the app has a connection. The photograph is not taken again.
+
+#### Use Case 4.6: Edge Case — the position cannot be read
+
+**Step 1:** Driver selects "Confirm", and the phone cannot read its position though GPS is on.
+
+**Step 2:** Nothing is sent. The review screen stays with the photograph, and the notice shows "Order Not Delivered. Try again."
+
+**Step 3:** Driver selects "Confirm" again. When GPS is off, Use Case 5 applies instead.
+
+#### Use Case 4.7: Edge Case — the System does not respond
+
+**Step 1:** Driver selects "Confirm". The app has a connection and has read the position, but the System does not respond (Terms).
+
+**Step 2:** The app keeps the photograph, the position and the time on the phone, and shows the trip screen with the order's card in the section "Delivered", as if the System had saved it. No message shows.
+
+**Step 3:** The app sends them to the System, in order with the driver's other actions, until the System answers (Terms). The System then saves the proof of delivery and sets the order to "Delivered", with the position and the time the app took.
+
+**Step 4:** When the System refuses it, because the order moved or was cancelled in the meantime, the app drops it and shows what the System holds (Use Cases 1.5 and 1.7).
+
+#### Use Case 4.8: Edge Case — the order moves or is cancelled while the driver is taking the photograph
+
+**Step 1:** An ops user moves the order, or the Customer cancels it, while the driver is in the camera or on the review screen, and the app receives it.
+
+**Step 2:** The camera or the review screen closes at once, the photograph is dropped, and nothing is saved. When the order moved, the driver sees the trip screen without the card and the notice of Use Case 1.3. When it was cancelled, the driver sees the order's page with the tag "Cancelled" and the notice of Use Case 1.7.
+
+**Step 3:** When the app has not received the move or the cancellation, Use Cases 1.5 and 1.7 apply: the System refuses the confirmation when it receives it.
+
+#### Use Case 4.9: Edge Case — the order is already delivered
+
+**Step 1:** Driver selects "Confirm" but the System already holds the order as "Delivered": an earlier confirmation reached the System after the screen showed the slider.
+
+**Step 2:** System changes nothing, keeps the first proof of delivery, delivery position and time, and shows the trip screen with the notice "This order is already delivered."
+
+### Use Case 5: Keep the GPS on
+
+Who: a logged-in driver with a trip. GPS access is mandatory: without it the driver cannot open the trip screen or an order's page. The home screen does not need GPS. GPS is on only when the app has the location permission and the phone's location is on (Terms). A new app does not have the permission, so the first time the app opens the trip screen, Use Case 5.2 applies.
+
+#### Use Case 5.1: Happy Case — GPS is on
+
+**Step 1:** The app opens the trip screen (Use Case 1.1), or the driver opens an order's page, with GPS on.
+
+**Step 2:** System shows the screen. Nothing about GPS shows.
+
+#### Use Case 5.2: Edge Case — GPS is off, and the driver turns it on
+
+Two things can be missing. The app asks the phone for each one, and the driver answers in the phone's own prompt, not in the phone's settings.
+
+| What is missing | What the phone's prompt asks the driver |
+|---|---|
+| The location permission. A new app does not have it, so this comes first | To allow the app to use the location. The app gives the reason "To follow your trip and the delivery of its orders." |
+| The phone's location is off | To turn the phone's location on |
+
+**Step 1:** Driver opens the trip screen or an order's page, and GPS is off. The same happens when GPS goes off while the driver is on one of them.
+
+**Step 2:** System shows the GPS screen in place of the page. It has the heading "GPS is off", the line "Turn on GPS to see your trip and orders." and the button "Turn On GPS". It has no back arrow, and the phone's back action does nothing on it. The driver cannot open the trip screen or an order's page.
+
+**Step 3:** At once, the app asks the phone for what is missing, as in the table. The phone shows its prompt. No message shows.
+
+**Step 4:** Driver allows it in the prompt. When something else is missing, the app asks for it the same way (Step 3).
+
+**Step 5:** When nothing is missing, GPS is on. System shows the screen the driver was on. When that was the camera or the review screen, it shows the order's page, and a photograph the driver had taken and not confirmed is dropped, with nothing saved. A proof the System already saved stays. When the order moved to another driver meanwhile, System shows the trip screen (Use Case 1.3).
+
+#### Use Case 5.3: Edge Case — the driver does not allow it
+
+**Step 1:** The phone shows its prompt (Use Case 5.2, Step 3), and the driver does not allow it.
+
+**Step 2:** The GPS screen stays. No message shows.
+
+**Step 3:** Driver selects "Turn On GPS". The app asks the phone again for what is still missing.
+
+**Step 4:** The app asks every time the GPS screen shows and every time the driver selects "Turn On GPS", until the driver allows it. The driver cannot open the trip screen or an order's page until then.
+
+#### Use Case 5.4: Edge Case — the phone does not show the prompt
+
+**Step 1:** The app asks, and the phone shows no prompt. This happens when the driver chose not to be asked again for the permission, when the driver turned the permission off in the phone's settings, and when the phone cannot show the prompt to turn its location on. Asking again changes nothing.
+
+**Step 2:** The GPS screen changes: the line is "Turn on GPS in your phone's settings." and the button is "Open Settings".
+
+**Step 3:** Driver selects "Open Settings". System opens the phone's settings for what is missing.
+
+**Step 4:** Driver turns it on and returns to the app. When nothing is missing, GPS is on, and the flow goes on from Use Case 5.2, Step 5.
+
+#### Use Case 5.5: Edge Case — the driver turns GPS off while the app is in the background
+
+**Step 1:** The driver turns the phone's location off, or takes the location permission back, while the app is in the background. The driver can do this from the phone at any time, and the app cannot prevent it.
+
+**Step 2:** The app is active (Terms), so it sees this at once. The phone sends no position while GPS is off (Use Case 6.2). The notification changes to "GPS is off. Turn on GPS to continue your trip."
+
+**Step 3:** Driver selects the notification, or opens the app. The app opens on the trip screen and Use Case 5.2 applies.
+
+### Use Case 6: Track the driver
+
+Who: System. Applies from the start of the trip (Use Case 2) until it ends.
+
+#### Use Case 6.1: Happy Case — the System follows the driver
+
+**Step 1:** Driver starts the trip (Use Case 2.1). The position the System records there is the first.
+
+**Step 2:** While the trip is started, the driver is logged in and GPS is on, the phone sends the driver's position to the System every 5 seconds. It does so when the app is on screen and when it is not, because the app stays active (Terms).
+
+**Step 3:** System records each position with the time it receives it. It holds the latest position as the driver's current position.
+
+**Step 4:** System holds the distance travelled in the trip, in kilometres: the sum of the straight-line distances from each position to the one before it, from the start.
+
+Result: for a started trip, the System holds the driver's current position and the distance travelled. The portal does not show them in this PRD (Side effects).
+
+#### Use Case 6.2: Edge Case — positions are missing
+
+**Step 1:** The phone sends no position: GPS is off, the app cannot reach the System, or the driver is logged out, for example by logging in on another phone.
+
+**Step 2:** System records no position for that time and estimates none. The trip stays started.
+
+**Step 3:** When the next position arrives, System adds the straight-line distance from the last position it received to the new one.
+
+### Use Case 7: See the trip history
+
+Who: a logged-in driver of type Last mile or Both, on the home screen, on duty or off duty. The driver has no trip then: while a driver has a trip, the driver cannot reach the home screen (Use Case 1), so the trip history cannot be opened during a trip. The trip history belongs to the driver, so any phone the driver logs in on shows the same trips.
+
+The home screen has a card "Trip History" with a chevron. With the card on it, the home screen no longer shows the text "You are on duty." or "You are off duty.", which was a placeholder: the label of the swipe control, "Go Off Duty" or "Go On Duty", tells the driver the duty status. Selecting the card opens the trip history: the trips the driver has taken, the latest first. Selecting a trip opens it: the distance the driver travelled in it and the orders that were on it. Nothing in the trip history can be changed.
+
+| Screen | Title | Shows |
+|---|---|---|
+| Home screen | None (the rest of the screen is in the Driver Login, Duty Start & End PRD) | The card "Trip History", with a chevron |
+| Trip history | "Trip History", with a back arrow to the home screen | One card for each trip, with a chevron: "Trip #{Trip ID}", and under it the date the driver started the trip, for example "28 Nov 2026". The whole card opens the trip |
+| A trip | "Trip #{Trip ID}", with a back arrow to the trip history | "Distance travelled" and the distance, for example "12.4 km", and one card for each order on the trip |
+
+| On an order's card in a trip | Shows |
+|---|---|
+| Order ID | The text "Order #{Order ID}" |
+| Type | The tag "Drop" or "Pickup" |
+| Payment Mode | The tag "COD" or "Prepaid" |
+| Cold Chain | The tag "Cold Chain", only on an order the System flags as needing cold-chain protection |
+| Status | A tag with the status the order had when the trip ended: "Delivered", "Rescheduled" or "Cancelled", or a status another initiative adds later |
+
+The tags show together under the order ID. An order's card has no chevron and does not open.
+
+| What | Rule |
+|---|---|
+| Which trips show | Every trip the driver has started and that has ended: the driver ended it with "End Trip" (Use Case 2.2), or an ops user moved every order off it (Use Case 1.6). A trip that ends in another way (Use Case 2.7, Note) shows the same way. A trip that was never started has no start date and no distance, and does not show |
+| The date | The date of the time recorded as the start of the trip (Use Case 2.1) |
+| The distance | The distance the System recorded for the trip (Use Case 6), in kilometres, to one decimal place. A trip with no position recorded shows "0.0 km" |
+| Which orders show | The orders that were on the trip when it ended, in the order they joined it, the earliest first. An order an ops user moved to another driver (Use Case 1.3) does not show, wherever it was moved and whatever its status was |
+| The order's status | The status the order had when the trip ended. It does not change afterwards: an order rescheduled on this trip and delivered later on another trip still shows "Rescheduled" here |
+| The order of the trips | The trip started last is at the top |
+| A trip every order left | Shows in the trip history like any other trip, with its date. Opened, it shows only the distance travelled (Use Case 7.2) |
+
+#### Use Case 7.1: Happy Case — the driver opens the trip history and a trip
+
+**Step 1:** Driver is on the home screen. The card "Trip History" shows, with a chevron.
+
+**Step 2:** Driver selects the card.
+
+**Step 3:** The app asks the System for the driver's trips.
+
+**Step 4:** System shows the trip history: the title "Trip History", a back arrow, and one card for each trip the driver has started and ended, the latest first. Each card shows "Trip #{Trip ID}", the date the driver started the trip and a chevron.
+
+**Step 5:** Driver selects a trip, anywhere on its card.
+
+**Step 6:** The app asks the System for the trip. System shows it: the title "Trip #{Trip ID}", a back arrow, "Distance travelled" with the distance, and one card for each order that was on the trip when it ended, as in the second table above. The order cards do not open.
+
+**Step 7:** Driver selects the back arrow. System shows the trip history. The back arrow there shows the home screen.
+
+Result: the driver has seen the date, the distance and the orders of a trip taken. Nothing was changed.
+
+#### Use Case 7.2: Edge Case — a trip every order left
+
+**Step 1:** An ops user moved every order off a trip the driver had started, to another driver (Use Case 1.6). The trip ended, and the distance recorded until then stays.
+
+**Step 2:** The trip shows in the trip history like any other: "Trip #{Trip ID}", the date the driver started it and a chevron.
+
+**Step 3:** Driver selects it. System shows the title "Trip #{Trip ID}", a back arrow, and "Distance travelled" with the distance. No order shows and no message shows.
+
+**Step 4:** A trip every order left before the driver started it was never started. It has no date and no distance, and it does not show (table above).
+
+#### Use Case 7.3: Edge Case — the driver has not taken a trip
+
+**Step 1:** Driver selects the card "Trip History", and the System holds no started and ended trip for the driver: the driver has not started a trip yet.
+
+**Step 2:** System shows the trip history with the title "Trip History", a back arrow and the line "No trips yet." in place of the cards.
+
+#### Use Case 7.4: Edge Case — the trip history cannot be opened
+
+**Step 1:** Driver selects the card "Trip History", or a trip in the trip history, and the app cannot open it.
+
+**Step 2:** The app stays on the screen the driver was on, the home screen or the trip history, and the notice shows:
+
+| When | Message |
+|---|---|
+| The app has no internet connection | "Trip History Not Opened. Check internet connection & try again." |
+| The System does not respond (Terms) | "Trip History Not Opened. Try again." |
+
+**Step 3:** The app does not keep the selection on the phone, as it does for a delivery (Terms): opening the trip history changes nothing, so there is nothing to send later. Driver selects the card or the trip again.
+
+#### Use Case 7.5: Edge Case — an ops user assigns a trip while the driver is in the trip history
+
+**Step 1:** Driver is on the trip history, or on a trip in it, and an ops user selects "Assign Driver" for the driver (Use Case 1.1).
+
+**Step 2:** System updates the driver's app as soon as the ops user acts. The app opens the trip screen, whichever screen the driver was on, as in Use Case 1.1, Step 3. The trip history closes.
+
+**Step 3:** The driver cannot open the trip history again until the trip ends (Use Case 1). The trip then shows in it, with its date, when the driver has started it.
+
+### Side effects
+
+- The System records the driver's current position and distance travelled. Showing them to a user in the portal is not in this PRD. The driver sees the distance of each trip that has ended in the trip history (Use Case 7).
+- While a driver has a trip, the driver cannot reach the home screen, so cannot go off duty, log out or open the trip history from it. The driver reaches it by ending the trip (Use Case 2.2), which needs no order in "Pending", or when an ops user moves every order off the trip (Use Case 1.6). Until then the driver delivers a "Pending" order (Use Case 4), or an ops user moves it (Use Case 1.3). The home screen of the Driver Login, Duty Start & End PRD is what the driver sees when there is no trip, with the card "Trip History" that this PRD adds to it and without its status text (Use Case 7).
+- Collecting payment on a COD order is not in this PRD. "Order Delivered" does not ask for payment. Dynamic QR and COD Reconciliation add it. The order's page shows the order's value on every order, so the driver knows the amount; how it is collected is not defined here.
+- Each order that joins a trip with no latitude and longitude costs one call to Google's Geocoding API, and so does an address that changes. The cost is not known.
+- A delivery that cannot be made now is not in this PRD. Delivery Reschedule Flow and Delivery Failed & RTO Management set the statuses "Rescheduled" and the others, and decide what the driver does with the parcel, including whether the driver must hand it back or report it before the trip can end. Until they do, the driver ends the trip as soon as no order on it is "Pending" (Use Case 2.2). A rescheduled order gets a proof of attempt, captured the way Use Case 4 captures a proof of delivery.
+- The position recorded at "Order Delivered" is the delivery location that Address Quality Interventions stores against the address. Checking that the driver is at the address (Geofencing) and the signal for the Control Tower when a delivery is marked far from it (Order Intake PRD, Use Case 2.6) are not in this PRD.
+- Return pickups are not in this PRD. The order's page shows the type "Pickup", but the steps a driver takes on a pickup order are not defined here. This PRD applies to Hyperlocal Forward only.
+- This PRD does not check in the app that the driver collected the parcels: the start of the trip and the proofs do not depend on a handover scan (Handover Validation). Whether the scan an ops user makes before "Assign Driver" is that handover scan is decided in System Assisted Driver Allocation.
+- A driver who does not allow the camera permission cannot deliver an order: the app asks again at every slide and shows no message (Use Case 4.4). The order stays "Pending" and holds up "End Trip" (Use Case 2.2) until the driver allows it or an ops user moves the order (Use Case 1.3).
+- A driver who does not allow the location permission, or the phone's location, cannot open the trip screen or an order's page. The GPS screen shows, and the app asks again each time (Use Cases 5.2, 5.3). The trip stays with the driver until the driver allows it or an ops user moves every order off it (Use Case 1.6).
+- Each delivery stores one image, the proof of delivery, and the System keeps it forever. A photograph the driver retakes is not stored. The app does not check what a photograph shows.
+- For each trip, the System keeps the orders that were on it when it ended and the status each order had then, so that the trip history does not change when an order's status changes later (Use Case 7). The list of trips has no limit and no paging in this PRD: it shows every trip the driver has taken.
+- An action the app kept on the phone reaches the System late, so the portal and the metrics see it late, with the time the driver took it (Terms).
+
+### Open points
+
+| Question | Decides |
+|---|---|
+| Which phones and settings keep the app active in the background? Some phones stop background apps to save battery, and the choice "Only this time" in the location prompt is taken back after a while. Either stops the positions of a started trip. Does the app ask the driver to exempt it from battery saving, and to choose "While using the app" or "Allow all the time"? | Tejas |
+
+## 4. Metrics
+
+| Metric Type | Metric | Definition |
+|---|---|---|
+| Success | Delivery completion | Orders marked "Delivered" ÷ orders on trips, with cancelled orders excluded and an order that moved to another driver counted once, on the trip it is on |
+| Success | Tracked trip time | Started-trip minutes in which the System received at least one position from the driver ÷ started-trip minutes |
+| Lead | Time to start the trip | Median time from the ops user selecting "Assign Driver" to the driver sliding "Start Trip" to its end, for trips started |
+| Lead | Time to deliver an order | Median time from the driver first opening an order's page to the order being "Delivered", for orders delivered |
+| Lead | Captures that fail | Slides of "Order Delivered" that end in a message of Use Case 4.4, 4.5 or 4.6 ÷ all such slides |
+| Lead | Retakes | "Retake" selections ÷ photographs taken |
+| Lead | Camera permission denials | Times the driver does not allow the camera permission ÷ times the app asks the phone for it |
+| Lead | Location prompts not allowed | Times the driver does not allow the location permission or the phone's location ÷ times the app asks the phone for either |
+| Check | Deliveries outside the rules | Count of orders marked "Delivered" without a proof of delivery, on an order that was not "Pending", on a trip that was not started, or more than once |
+| Check | Actions on an order that is not the driver's | Count of proofs and deliveries recorded for an order that was not on that driver's trip at that time |
+| Check | Actions kept on the phone | Actions the System received after the app kept them on the phone ÷ all actions the System received |
+| Check | Actions with GPS off | Count of deliveries and trip starts saved with no position |
+
+## 5. Rollout & Stage Gates
+
+| Stage | Intent | Rollout Description | Scale Criteria | Kill Criteria |
+|---|---|---|---|---|
+| 1 | Prove the trip flow with a few drivers | A few Last mile drivers of the first cutover location, logged in and on duty, get trips of test orders: an ops user scans the test orders in the portal and selects "Assign Driver". They start the trip, open each order, slide "Order Delivered", take and confirm the photograph, and end the trip. Shipsy still handles real orders. | Delivery completion: target to be set from baseline. Tracked trip time: target to be set from baseline. | Deliveries outside the rules: any. Actions on an order that is not the driver's: any. Actions with GPS off: any. |
+| 2 | Every driver of the first cutover location | The location's Last mile and Both drivers deliver its real orders in the rider app. | Same as Stage 1. | Same as Stage 1. |
+| 3 | Every cutover location | Each location's drivers deliver in the rider app from the location's cutover. | Same as Stage 1. | Same as Stage 1. |
