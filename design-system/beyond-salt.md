@@ -91,3 +91,19 @@ Implemented centrally 2026-10-15 (preview renders: `build/preview-2026-10-15/`).
 | Compact task header | `.tm-header-task--compact` (+ `__row`, `__title`, `__meta`, `--no-back`) | D-49 / §8.5 as a central component |
 | Link button height | `.tm-btn--link` min 48 | standalone link-buttons meet §8.6 |
 
+### [PROPOSED] Added 2026-11-29 for the Trip Flow design (rider app) — pending Apurva's approval
+Drawn from tokens only, in `src/components.css`; rendered in `preview.html`, section "Trip Flow additions". Not in SALT.
+| Item | Class / name | Why it exists |
+|---|---|---|
+| Outline tag | `.tm-tag--outline` | Tags carry the information a driver scans for. A filled tag is for the exception (colour means state, RULES §2.5); the usual case, such as Drop or Prepaid, is an outline tag, so exceptions stand out. |
+| Tag with a leading icon | `.tm-tag > .tm-icon` (14 px) | An icon is a second channel for the exceptions (glare, speed, colour blindness). Only exceptions carry one. |
+| Snowflake icon | `snowflake` in `icons/icons.txt` | Cold Chain. Tabler glyph, not in the bundle before. The glyphs for Drop (`home`), Pickup (`download`), COD (`currency-rupee`) were already in it; the design team should confirm the choice. |
+| Icon tile | `.tm-tile` (`--lg`, `--success`, `--warning`) | A round neutral tile that leads an item card, and a larger one for a blocked screen. |
+| Item card | `.tm-card-list`, `.tm-item` (`__main`, `__title`, `__sub`, `__tags`, `__chev`) with `.tm-card` | The rider app's order and trip cards: a separate white card for each thing, on the grey page, as tall as what it shows, tags wrapping under the title. |
+| Title row | `.tm-title-row` (`__title`) | The screen title sits below the app header, on the page, with the back arrow where there is one. The header does not change from screen to screen. |
+| State screen | `.tm-state` (`__title`, `__text`) | A blocked screen, such as "GPS is off": a tile, a title, one line, and a pinned primary button. |
+| Brand spinner | `.tm-spinner--brand` | A spinner on a light surface, for a card that is loading. |
+| Quiet scroll | `.tm-scroll-quiet` | No scroll bar inside a phone-sized scroll area. |
+| Swipe control | `.tm-swipe` (`--go`, `--off`, `--loading`; `__track`, `__fill`, `__label`, `__hint`, `__thumb`) | Swipe to confirm: go on and off duty, start and end a trip, mark an order delivered. A solid green "go" and a secondary "off"; drag and keyboard behaviour stay in the project. Moved here from the Rider App Prototype. |
+
+Not added, on purpose: the Truemeds logo with the name "Rider App" (a product lockup lives in its project, RULES §2.8), the phone's own prompts and the camera (the phone draws them), and the stand-ins for Google Maps, the call and the phone's settings (prototype aids).

@@ -103,3 +103,5 @@ vaccine
 fingerprint
 user-plus
 inbox
+# Delivery tags (Trip Flow, 2026-11-29) [PROPOSED]
+snowflake

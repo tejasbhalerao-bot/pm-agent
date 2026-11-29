@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Truemeds Design System — Preview</title>
-<!-- GENERATED from src/preview.template.html by scripts/build.py (2026-10-30) -->
+<!-- GENERATED from src/preview.template.html by scripts/build.py (2026-11-29) -->
 <link rel="stylesheet" href="truemeds.css">
 <script src="icons/icons.js"></script>
 <style>
@@ -44,14 +44,14 @@
   <strong class="tm-text-body-lg-strong">Truemeds Design System</strong>
   <a href="#colour">Colour</a><a href="#type">Type</a><a href="#scale">Spacing &amp; shape</a><a href="#icons">Icons</a>
   <a href="#buttons">Buttons</a><a href="#forms">Forms</a><a href="#labels">Chips &amp; tags</a><a href="#containers">Feedback</a><a href="#sheets">Sheets</a><a href="#headers">Headers</a>
-  <a href="#internal">Internal tools</a><a href="#examples">Examples</a>
+  <a href="#internal">Internal tools</a><a href="#tripflow">Trip Flow additions</a><a href="#examples">Examples</a>
 </div></nav>
 
 <main class="tm-page">
 
 <section>
   <h1 class="tm-text-h1-web" style="margin:0">Truemeds Design System</h1>
-  <p class="pv">Code copy of SALT (TRUEMEDS Design Library, App). Every project links <code>truemeds.css</code> + <code>icons/icons.js</code>. Rules: <code>RULES.md</code>. Built 2026-10-30.</p>
+  <p class="pv">Code copy of SALT (TRUEMEDS Design Library, App). Every project links <code>truemeds.css</code> + <code>icons/icons.js</code>. Rules: <code>RULES.md</code>. Built 2026-11-29.</p>
 </section>
 
 <section id="colour">
@@ -423,6 +423,54 @@
       </div>
     </div>
   </div>
+</section>
+
+<section id="tripflow">
+  <h2 class="pv tm-text-h2-web">Trip Flow additions <span class="tm-tag tm-tag--warning">Proposed</span></h2>
+  <p class="pv">Added 2026-11-29 for the rider app, pending Apurva's approval (<code>beyond-salt.md</code>). Tokens only. A filled tag is for the exception; the usual case is an outline tag.</p>
+  <div class="demo-row"><span class="demo-label">Tags</span>
+    <span class="tm-tag tm-tag--md tm-tag--info"><span class="tm-icon" data-icon="snowflake"></span>Cold Chain</span>
+    <span class="tm-tag tm-tag--md tm-tag--warning"><span class="tm-icon" data-icon="currency-rupee"></span>COD</span>
+    <span class="tm-tag tm-tag--md tm-tag--dark"><span class="tm-icon" data-icon="download"></span>Pickup</span>
+    <span class="tm-tag tm-tag--md tm-tag--outline">Drop</span>
+    <span class="tm-tag tm-tag--md tm-tag--outline">Prepaid</span>
+    <span class="tm-muted tm-text-body-sm">Filled with an icon for what changes what the person does; outline for the usual case.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">Icon tile</span>
+    <span class="tm-tile"><span class="tm-icon" data-icon="package"></span></span>
+    <span class="tm-tile tm-tile--lg tm-tile--warning"><span class="tm-icon" data-icon="map-pin"></span></span>
+    <span class="tm-tile tm-tile--lg tm-tile--success"><span class="tm-icon" data-icon="circle-check"></span></span>
+    <span class="tm-muted tm-text-body-sm">48 default, <code>--lg</code> 72, tones follow state.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">Item cards</span>
+    <div class="tm-card-list" style="width:342px;background:var(--tm-surface-secondary);padding:var(--tm-space-lg);border-radius:var(--tm-radius-xl)">
+      <button class="tm-card tm-item"><span class="tm-tile"><span class="tm-icon" data-icon="package"></span></span><span class="tm-item__main"><span class="tm-item__title">Order #10248163</span><span class="tm-item__tags"><span class="tm-tag tm-tag--md tm-tag--info"><span class="tm-icon" data-icon="snowflake"></span>Cold Chain</span><span class="tm-tag tm-tag--md tm-tag--warning"><span class="tm-icon" data-icon="currency-rupee"></span>COD</span><span class="tm-tag tm-tag--md tm-tag--outline">Drop</span></span></span><span class="tm-icon tm-item__chev" data-icon="chevron-right"></span></button>
+      <button class="tm-card tm-item"><span class="tm-tile"><span class="tm-icon" data-icon="package"></span></span><span class="tm-item__main"><span class="tm-item__title">Order #10248164</span><span class="tm-item__tags"><span class="tm-tag tm-tag--md tm-tag--outline">Drop</span><span class="tm-tag tm-tag--md tm-tag--outline">Prepaid</span></span></span><span class="tm-icon tm-item__chev" data-icon="chevron-right"></span></button>
+      <button class="tm-card tm-item"><span class="tm-tile"><span class="tm-icon" data-icon="truck"></span></span><span class="tm-item__main"><span class="tm-item__title">Trip #12343</span><span class="tm-item__sub">28 Nov 2026</span></span><span class="tm-icon tm-item__chev" data-icon="chevron-right"></span></button>
+    </div>
+    <span class="tm-muted tm-text-body-sm">A card is as tall as what it shows. Chevron only when it opens.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">Title row</span>
+    <div style="width:342px;background:var(--tm-surface-secondary);border-radius:var(--tm-radius-lg)">
+      <div class="tm-title-row"><button class="tm-btn tm-btn--quiet tm-btn--icon" aria-label="Back"><span class="tm-icon" data-icon="arrow-left"></span></button><h1 class="tm-title-row__title">Order #10248163</h1></div>
+    </div>
+    <span class="tm-muted tm-text-body-sm">Below the app header, on the page. No back arrow on a screen with nowhere to go back to.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">State screen</span>
+    <div style="width:342px;display:flex;flex-direction:column;background:var(--tm-surface-primary);border-radius:var(--tm-radius-lg);box-shadow:var(--tm-shadow-card)">
+      <div class="tm-state"><span class="tm-tile tm-tile--lg tm-tile--warning"><span class="tm-icon" data-icon="map-pin"></span></span><h1 class="tm-state__title tm-text-title-lg">GPS is off</h1><p class="tm-state__text tm-text-body-lg tm-muted">Turn on GPS to see your trip and orders.</p></div>
+    </div>
+    <span class="tm-muted tm-text-body-sm">A blocked screen; the one action is a pinned primary button.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">Swipe control</span>
+    <div class="tm-stack tm-stack--sm" style="width:342px">
+      <div class="tm-swipe tm-swipe--go"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">Start Trip</span><span class="tm-swipe__hint"><span class="tm-icon" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span><button class="tm-swipe__thumb" aria-label="Start Trip"><span class="tm-icon" data-icon="arrow-right"></span></button></div></div>
+      <div class="tm-swipe tm-swipe--off"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">End Trip</span><span class="tm-swipe__hint"><span class="tm-icon" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span><button class="tm-swipe__thumb" aria-label="End Trip"><span class="tm-icon" data-icon="arrow-right"></span></button></div></div>
+      <div class="tm-swipe tm-swipe--go tm-swipe--loading"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">Start Trip</span><button class="tm-swipe__thumb" disabled aria-label="Start Trip"><span class="tm-icon" data-icon="arrow-right"></span></button></div></div>
+    </div>
+    <span class="tm-muted tm-text-body-sm">Go (solid green), off (secondary), loading. Drag and keyboard behaviour stay in the project.</span>
+  </div>
+  <div class="demo-row"><span class="demo-label">Spinner</span><span class="tm-spinner--brand" aria-hidden="true"></span><span class="tm-muted tm-text-body-sm">Brand spinner, on a light surface.</span></div>
 </section>
 
 <section id="examples" style="padding-bottom: var(--tm-space-3xl)">

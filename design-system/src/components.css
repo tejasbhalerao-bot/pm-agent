@@ -475,3 +475,93 @@ h1, .tm-text-title-lg, .tm-text-h1 { text-wrap: balance; }
 
 /* [PROPOSED → decided D-51] Brand band: "On prescription" line. Text/background pair is AA in every state (blue-600 on brand-subtle = 5.5:1). Never a muted or darker band. */
 .tm-band--brand { background: var(--tm-surface-brand-subtle); color: var(--tm-content-brand); }
+
+/* ==========================================================================================================
+   [PROPOSED] Additions from the Trip Flow design review (2026-11-29). Not in SALT; pending Apurva's approval.
+   Tokens only. Listed in beyond-salt.md; rendered in preview.html, section "Trip Flow additions".
+   Used by: the rider app's trip screen, order page, trip history, GPS screen and swipe controls.
+   ========================================================================================================== */
+
+/* Tag: outline, and a leading icon. Colour means state, so a FILLED tag is for what changes what the person does
+   (needs action, special handling); the usual case is an outline tag. */
+.tm-tag--outline { background: var(--tm-surface-primary); box-shadow: inset 0 0 0 1px var(--tm-border-default); color: var(--tm-content-secondary); }
+.tm-tag > .tm-icon { width: 14px; height: 14px; flex: none; }
+
+/* Icon tile: a round, neutral tile that leads a card or a screen. 48 by default, --lg 72. Tones follow state (RULES §9.3). */
+.tm-tile { flex: none; width: var(--tm-space-3xl); height: var(--tm-space-3xl); border-radius: var(--tm-radius-full); display: inline-flex; align-items: center; justify-content: center; background: var(--tm-surface-tertiary); color: var(--tm-content-secondary); }
+.tm-tile .tm-icon { width: 24px; height: 24px; }
+.tm-tile--lg { width: calc(var(--tm-space-3xl) + var(--tm-space-xl)); height: calc(var(--tm-space-3xl) + var(--tm-space-xl)); }
+.tm-tile--lg .tm-icon { width: 32px; height: 32px; }
+.tm-tile--success { background: var(--tm-surface-success-subtle); color: var(--tm-content-success); box-shadow: inset 0 0 0 1px var(--tm-surface-success-medium); }
+.tm-tile--warning { background: var(--tm-surface-warning-subtle); color: var(--tm-content-warning); box-shadow: inset 0 0 0 1px var(--tm-surface-warning-medium); }
+
+/* Item card: one separate white card for each thing in a list, on the grey page (--tm-surface-secondary).
+   Use with .tm-card:  <button class="tm-card tm-item"> tile · main (title, sub or tags) · chevron </button>.
+   A card is as tall as what it shows: tags wrap under the title. A chevron only when the card opens something. */
+.tm-card-list { display: flex; flex-direction: column; gap: var(--tm-space-lg); }
+.tm-item { display: flex; align-items: center; gap: var(--tm-space-md); width: 100%; box-sizing: border-box; border: 0; border-radius: var(--tm-radius-xl); text-align: left; font: inherit; color: inherit; }
+button.tm-item { cursor: pointer; }
+button.tm-item:active { background: var(--tm-surface-secondary); }
+button.tm-item:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+button.tm-item:disabled { cursor: default; }
+.tm-item__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--tm-space-xs); }
+.tm-item__title { font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-primary); font-variant-numeric: tabular-nums; }
+.tm-item__sub { font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-secondary); }
+.tm-item__tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tm-space-sm); }
+.tm-item__chev { flex: none; width: 20px; height: 20px; color: var(--tm-content-tertiary); }
+.tm-item > .tm-tag { flex: none; }
+
+/* Title row: the screen title sits BELOW the app header, on the page, with a back arrow only where there is a screen to go back to.
+   The header itself stays the same on every screen (logo and name). */
+.tm-title-row { flex: none; display: flex; align-items: center; gap: var(--tm-space-xs); padding: var(--tm-space-md) var(--tm-space-page) var(--tm-space-xs); }
+.tm-title-row > .tm-btn--icon:first-child { margin-left: calc((20px - var(--tm-space-3xl)) / 2); }
+.tm-title-row__title { flex: 1; min-width: 0; margin: 0; font-size: var(--tm-font-size-title-sm); line-height: var(--tm-font-lineheight-lg); font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-primary); text-wrap: balance; }
+
+/* State screen: a tile, a title and one line, centred, for a screen that is blocked until something is done (for example GPS off).
+   The one action is a pinned primary button. */
+.tm-state { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-lg); text-align: center; padding: var(--tm-space-2xl) var(--tm-space-page); }
+.tm-state__title, .tm-state__text { margin: 0; text-wrap: balance; }
+
+/* Brand spinner: a plain spinner on a light surface (inside a card or a line), not on a button. */
+.tm-spinner--brand { display: inline-block; width: 20px; height: 20px; flex: none; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--tm-content-brand); border-top-color: transparent; animation: tm-spin 0.8s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .tm-spinner--brand { animation: none; } }
+
+/* Quiet scroll: a phone-sized scroll area shows no scroll bar, as on a phone. */
+.tm-scroll-quiet { scrollbar-width: none; -ms-overflow-style: none; }
+.tm-scroll-quiet::-webkit-scrollbar { display: none; width: 0; height: 0; }
+
+/* [PROPOSED] Swipe control: the swipe-to-confirm of the rider app (duty, start and end of a trip, delivery). Markup:
+   <div class="tm-swipe tm-swipe--go"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">Start Trip</span>
+   <span class="tm-swipe__hint">chevrons</span><button class="tm-swipe__thumb">arrow</button></div></div>. The drag and keyboard behaviour are the project's. */
+/* Swipe control (see the block header). Built from tokens only. A solid primary structure with the swipe inside it:
+   56px track (one action height), 48px thumb, 4px inset. Go On Duty uses the success green (the logo green fails AA with a label);
+   Go Off Duty is the secondary role. Swipe to the end to confirm; Enter, Space or Arrow Right on the thumb does the same. */
+.tm-swipe__track { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: pan-y; height: calc(var(--tm-space-3xl) + var(--tm-space-sm)); border-radius: var(--tm-radius-full); user-select: none; -webkit-user-select: none; }
+.tm-swipe__fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: var(--tm-radius-full); pointer-events: none; }
+.tm-swipe__label { position: relative; padding-left: var(--tm-space-3xl); font-size: var(--tm-font-size-body-xl); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-semibold); pointer-events: none; }
+.tm-swipe__hint { position: absolute; right: var(--tm-space-lg); top: 0; bottom: 0; display: flex; align-items: center; pointer-events: none; }
+.tm-swipe__hint .tm-icon { width: 20px; height: 20px; margin-left: calc(-1 * var(--tm-space-sm)); }
+.tm-swipe__hint .h1 { opacity: .4; } .tm-swipe__hint .h2 { opacity: .7; }
+.tm-swipe__thumb {
+  position: absolute; left: var(--tm-space-xs); top: var(--tm-space-xs); width: var(--tm-space-3xl); height: var(--tm-space-3xl);
+  display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: var(--tm-radius-full);
+  font-family: var(--tm-font); cursor: grab; touch-action: none; transition: transform 240ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.tm-swipe__thumb.is-dragging { transition: none; cursor: grabbing; }
+.tm-swipe__thumb:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+.tm-swipe__thumb:disabled { cursor: default; }
+.tm-swipe__thumb .tm-icon { width: 24px; height: 24px; }
+.tm-swipe__thumb .tm-spinner { display: inline-block; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--tm-content-inverse); border-top-color: transparent; animation: tm-spin 0.8s linear infinite; }
+.tm-swipe--go .tm-swipe__track { background: var(--tm-surface-success-strong); }
+.tm-swipe--go .tm-swipe__fill { background: var(--tm-border-success-strong); }
+.tm-swipe--go .tm-swipe__label, .tm-swipe--go .tm-swipe__hint { color: var(--tm-content-inverse); }
+.tm-swipe--go .tm-swipe__thumb { background: var(--tm-surface-primary); color: var(--tm-content-success); box-shadow: var(--tm-shadow-secondary); }
+.tm-swipe--go .tm-swipe__thumb .tm-spinner { border-color: var(--tm-content-success); border-top-color: transparent; }
+.tm-swipe--off .tm-swipe__track { background: var(--tm-surface-primary); box-shadow: inset 0 0 0 1px var(--tm-border-default), var(--tm-shadow-button-secondary); }
+.tm-swipe--off .tm-swipe__fill { background: var(--tm-surface-brand-subtle); }
+.tm-swipe--off .tm-swipe__label, .tm-swipe--off .tm-swipe__hint { color: var(--tm-content-brand); }
+.tm-swipe--off .tm-swipe__thumb { background: var(--tm-surface-brand-default); color: var(--tm-content-inverse); box-shadow: var(--tm-shadow-secondary); }
+.tm-swipe--loading .tm-swipe__track { background: var(--tm-surface-tertiary); box-shadow: inset 0 0 0 1px var(--tm-border-disabled); }
+.tm-swipe--loading .tm-swipe__label { color: var(--tm-content-disabled); }
+.tm-swipe--loading .tm-swipe__thumb { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .tm-swipe__thumb { transition: none; } .tm-swipe__thumb .tm-spinner { animation: none; } }
