@@ -1,0 +1,225 @@
+<title>Rider Orders</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Replica of a reference screenshot, built 1:1 at its native 738x1438 pixels.
+   The stage is scaled to fit the window. Raw values are intentional: the brief was
+   pixel-perfect reproduction of an existing third-party screen, not a Truemeds screen. */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--page:#dfe3ea;--ink:#27283a}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#14161c}}
+:root[data-theme="dark"]{--page:#14161c}
+body{background:var(--page);padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+#wrap{margin:0 auto;position:relative}
+#fit{transform-origin:top left;position:absolute;left:0;top:0}
+.stage{position:relative;width:738px;height:1438px;overflow:hidden;background:#f1f4f9;
+  font-family:'Inter',system-ui,sans-serif;color:#27283a;-webkit-font-smoothing:antialiased}
+.abs{position:absolute}
+.statusbar{left:0;top:0;width:738px;height:62px;background:#fafafa;z-index:7}
+.time{left:50px;top:22px;font-size:26px;font-weight:500;color:#4d4d4d;line-height:32px;letter-spacing:.2px}
+.batt{left:652px;top:24px;width:43px;height:27px;border-radius:14px;background:#515151;color:#fafafa;
+  font-size:22px;font-weight:600;text-align:center;line-height:27px}
+.scroll{left:0;top:112px;width:738px;height:1326px;overflow-y:auto;scrollbar-width:none;background:#f1f4f9}
+.scroll::-webkit-scrollbar{display:none}
+.inner-scroll{position:relative;width:738px;height:1500px}
+h1{position:absolute;left:25px;top:42px;font-size:30px;font-weight:600;line-height:36px;color:#27283a}
+.card{position:absolute;left:25px;width:688px;height:calc(402px + var(--x,0px));border-radius:30px;background:#fcfefd}
+.bike{position:absolute;left:37px;top:17px;width:96px;height:92px}
+.vt{position:absolute;left:147px;top:30px;font-size:24px;font-weight:600;line-height:30px;color:#27283a}
+.dt{position:absolute;left:147px;top:68px;font-size:23px;font-weight:400;line-height:28px;color:#6d7280;white-space:nowrap}
+.price{position:absolute;right:62px;top:46px;font-size:29px;font-weight:600;line-height:36px;color:#27283a}
+.chev{position:absolute;right:34px;top:56px}
+.route{position:absolute;left:24px;top:132px;width:640px;height:calc(146px + var(--x,0px));border-radius:26px;background:#f6f7fb}
+.dot{position:absolute;left:29px;width:34px;height:34px;border-radius:50%}
+.dot.g{top:44px;background:#34bc74}
+.dot.r{top:calc(124px + var(--x,0px));background:#f0455f}
+.dot svg{position:absolute;left:7px;top:7px}
+.dash{position:absolute;left:45px;top:84px;width:0;height:calc(40px + var(--x,0px));border-left:2px dotted #d3d6de}
+.name{position:absolute;left:28px;font-size:24px;font-weight:500;line-height:30px;color:#2c2e40;white-space:nowrap}
+.nav-btn{position:absolute;right:18px;width:64px;height:64px;border-radius:50%;background:#e8f0ff;border:0;display:flex;align-items:center;justify-content:center}
+.addr{position:absolute;left:28px;font-size:23px;font-weight:400;line-height:28px;color:#6d7280;width:516px;white-space:normal}
+.chip{position:absolute;left:24px;top:calc(324px + var(--x,0px));width:185px;height:40px;border-radius:8px;background:#d8f5e1}
+.chip svg{position:absolute;left:14px;top:9px}
+.chip span{position:absolute;left:45px;top:0;font-size:21px;font-weight:600;line-height:40px;color:#17713d;letter-spacing:.2px}
+.btn{position:absolute;left:360px;top:calc(312px + var(--x,0px));width:304px;height:65px;border-radius:14px;background:#0a57ff;
+  color:#fff;font-size:26px;font-weight:600;text-align:center;line-height:65px;border:0}
+.nav{left:0;top:1380px;width:738px;height:120px;background:#fcfdff;border-radius:34px 34px 0 0;
+  box-shadow:0 -4px 14px rgba(20,30,60,.06);z-index:4}
+.tab{position:absolute;top:0;width:140px;height:120px;text-align:center}
+.tab svg{position:absolute;left:50px;top:18px}
+.tab span{position:absolute;left:0;right:0;top:68px;font-size:21px;font-weight:600;line-height:28px;color:#5b6173}
+.tab.on span{color:#1456f0}
+.ind{position:absolute;left:244px;top:0;width:65px;height:3px;background:#0e54f0}
+.hdr{left:0;top:0;width:738px;height:112px;background:#fff;box-shadow:0 1px 0 #e6e9f0;z-index:4}
+.prof{position:absolute;left:25px;top:24px;width:64px;height:64px;border-radius:50%;background:#e8f0ff;border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.hl{position:absolute;left:112px;top:0;height:112px;font-size:28px;font-weight:600;line-height:112px;color:#27283a}
+.tgl{position:absolute;right:25px;top:28px;width:88px;height:56px;border-radius:28px;background:#cfd4de;border:0;padding:0;cursor:pointer;transition:background .2s}
+.tgl::after{content:"";position:absolute;left:6px;top:6px;width:44px;height:44px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.tgl[aria-checked="true"]{background:#1fa463}
+.tgl[aria-checked="true"]::after{transform:translateX(32px)}
+.card{cursor:pointer}
+.inner-scroll.off .card:not(.done){opacity:.5}
+.card.done{height:calc(302px + var(--x,0px));cursor:default}
+.card.done .btn,.card.done .nav-btn,.card.done .chev{display:none}
+.card.done .addr{width:590px}
+.card.done .price{right:34px}
+.sec{position:absolute;left:25px;font-size:30px;font-weight:600;line-height:36px;color:#27283a}
+.empty{position:absolute;left:25px;font-size:24px;line-height:30px;color:#6d7280}
+.cam{left:0;top:0;width:738px;height:1438px;background:#0b0d12;z-index:6;display:none;color:#fff}
+.cam.open{display:block}
+.cam-head{position:absolute;left:0;top:0;width:738px;height:130px;background:#0b0d12;z-index:2}
+.cam-back{position:absolute;left:18px;top:33px;width:64px;height:64px;border:0;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cam-title{position:absolute;left:96px;top:26px;font-size:30px;font-weight:600;line-height:40px}
+.cam-sub{position:absolute;left:96px;top:68px;font-size:22px;line-height:28px;color:#a9afbd}
+.cam video,.cam .cam-fallback{position:absolute;left:0;top:130px;width:738px;height:1308px;object-fit:cover;background:#1a1d26}
+.cam-fallback{display:flex;align-items:flex-end;justify-content:center;padding-bottom:300px;color:#7d8496;font-size:22px}
+.frame{position:absolute;left:84px;top:300px;width:570px;height:640px;z-index:1}
+.frame i{position:absolute;width:70px;height:70px;border:5px solid #fff;border-radius:6px}
+.frame i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-top-left-radius:26px}
+.frame i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-top-right-radius:26px}
+.frame i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-bottom-left-radius:26px}
+.frame i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-bottom-right-radius:26px}
+.cam-hint{position:absolute;left:0;width:738px;top:980px;text-align:center;font-size:24px;font-weight:500;z-index:1;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+.cam-bar{position:absolute;left:0;bottom:0;width:738px;height:300px;background:linear-gradient(transparent,rgba(0,0,0,.7));z-index:1}
+.shutter{z-index:2;position:absolute;left:309px;bottom:70px;width:120px;height:120px;border-radius:50%;border:8px solid #fff;background:transparent;padding:0;cursor:pointer}
+.shutter::after{content:"";position:absolute;inset:8px;border-radius:50%;background:#fff}
+.cap-label{position:absolute;left:0;width:738px;bottom:216px;text-align:center;font-size:30px;font-weight:600}
+.prev{position:absolute;left:0;top:0;width:738px;height:1438px;background:#0b0d12;z-index:3;display:none}
+.prev.open{display:block}
+.prev img{position:absolute;left:0;top:130px;width:738px;height:970px;object-fit:cover;background:#1a1d26}
+.pbtn{position:absolute;left:25px;width:688px;height:88px;border-radius:18px;font:600 28px/84px 'Inter',system-ui,sans-serif;text-align:center;cursor:pointer;padding:0}
+.pbtn.primary{bottom:150px;background:#0a57ff;color:#fff;border:0;line-height:88px}
+.pbtn.secondary{bottom:42px;background:#fff;color:#0a57ff;border:2px solid #d5dae6}
+.toast{left:25px;width:688px;bottom:70px;padding:24px 32px;border-radius:20px;background:#2b2e3b;color:#fff;font-size:26px;font-weight:500;line-height:36px;z-index:8;opacity:0;transform:translateY(12px);transition:opacity .2s,transform .2s;pointer-events:none}
+.toast.show{opacity:1;transform:none}
+.sys{left:0;top:1438px;width:738px;height:100px;background:#fafafa;z-index:7}
+</style>
+<div id="wrap"><div id="fit">
+<div class="stage" id="stage">
+
+  <div class="abs hdr">
+    <button class="prof" aria-label="Profile"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#3a4260" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg></button>
+    <div class="hl" id="hl">Go Online</div>
+    <button class="tgl" id="tgl" role="switch" aria-checked="false" aria-label="Go online"></button>
+  </div>
+
+  <div class="abs scroll" id="scroll">
+    <div class="inner-scroll">
+      <h1 id="title">Pending</h1><div id="secs"></div>
+    </div>
+  </div>
+
+  <div class="abs cam" id="cam" role="dialog" aria-label="Capture proof of delivery">
+    <div class="cam-head">
+      <button class="cam-back" id="camBack" aria-label="Back"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="cam-title">Capture proof of delivery</div>
+      <div class="cam-sub" id="camSub"></div>
+    </div>
+    <video id="camVideo" autoplay playsinline muted style="display:none"></video>
+    <div class="cam-fallback" id="camFallback">Camera preview</div>
+    <div class="frame"><i></i><i></i><i></i><i></i></div>
+    <div class="cam-hint">Keep the package and delivery spot in the frame</div>
+    <div class="cam-bar"></div>
+    <button class="shutter" id="shutter" aria-label="Capture photo"></button>
+    <div class="prev" id="prev">
+      <div class="cam-head">
+        <button class="cam-back" id="prevBack" aria-label="Back"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="cam-title">Proof of delivery</div>
+        <div class="cam-sub" id="prevSub"></div>
+      </div>
+      <img id="prevImg" alt="Captured proof of delivery">
+      <button class="pbtn primary" id="confirmBtn">Confirm</button>
+      <button class="pbtn secondary" id="retakeBtn">Retake</button>
+    </div>
+  </div>
+
+  <div class="abs toast" id="toast" role="status" aria-live="polite">Order has been delivered</div>
+</div>
+</div>
+</div>
+<template id="card">
+  <div class="card">
+    <svg class="bike" viewBox="0 0 96 92" aria-label="Drop"><circle cx="48" cy="46" r="32" fill="#f0455f"/><path d="M48 31v30M36 49l12 12 12-12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="vt"></div>
+    <div class="dt"></div>
+    <div class="price"></div>
+    <svg class="chev" width="14" height="24" viewBox="0 0 14 24" fill="none" stroke="#27283a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4l8 8-8 8"/></svg>
+    <div class="route">
+      <div class="name" style="top:28px">Tejas Bhalerao · 9080010576</div>
+      <div class="addr from" style="top:62px"></div>
+      <button class="nav-btn" style="top:calc(27px + var(--x,0px) / 2)" aria-label="Navigate"><svg width="40" height="40" viewBox="0 0 24 24" fill="#0a57ff" stroke="#0a57ff" stroke-width="2" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></button>
+    </div>
+    <button class="btn">Call customer</button>
+  </div>
+</template>
+
+<script>
+const orders=[
+ {id:10248,cold:1,d:'30 Oct 2026, 06:49 PM',p:'₹133',a:'Bellandur, Bengaluru, Karnataka 560103, India'},
+ {id:10211,pickup:1,d:'22 Sep 2026, 05:18 PM',p:'₹0',a:'Bellandur,&nbsp; Bengaluru,&nbsp; Karnataka 560103, India'},
+ {id:10096,d:'01 Jul 2026, 07:33 PM',p:'₹130',a:'Wework Vaishnavi Signature, WeWork, Varthur Hobli, Bengaluru, Karnataka 560087, India',tall:1}
+];
+const host=document.querySelector('.inner-scroll'),tpl=document.getElementById('card');
+const delivered=[];let cur=null,online=false;
+const cardEls=[];
+function buildCard(o){
+  const n=tpl.content.firstElementChild.cloneNode(true);
+  if(o.cold){const ic=n.querySelector('svg.bike');ic.insertAdjacentHTML('beforeend','<g transform="translate(75 68)"><circle r="15" fill="#fff" stroke="#f1f4f9" stroke-width="2"/><g stroke="#1e7bff" stroke-width="2.4" stroke-linecap="round" fill="none"><path d="M0-9V9M-7.8-4.5L7.8 4.5M-7.8 4.5L7.8-4.5"/><path d="M-3-7L0-4L3-7M-3 7L0 4L3 7M-8-1.5L-5.5 1.5L-8.5 3M8-1.5L5.5 1.5L8.5 3" stroke-width="1.6"/></g></g>');ic.setAttribute('aria-label','Drop, keep cold');}
+  if(o.pickup){const ic=n.querySelector('svg.bike');ic.setAttribute('aria-label','Pickup');ic.querySelector('circle').setAttribute('fill','#34bc74');ic.querySelector('path').setAttribute('d','M48 61V31M36 43l12-12 12 12');}
+  n.querySelector('.vt').textContent='Order #'+o.id;
+  n.querySelector('.dt').textContent=o.d;
+  n.querySelector('.price').textContent=o.p;
+  n.querySelector('.from').textContent=o.a.replace(/&nbsp;/g,'\u00a0');
+  return n;
+}
+function render(){
+  host.querySelectorAll('.card,.sec,.empty').forEach(e=>e.remove());
+  const pend=orders.filter(o=>!o.done);let t=115;
+  const title=document.getElementById('title');title.textContent='Pending ('+pend.length+')';
+  const place=(list,done)=>list.forEach(o=>{
+    const n=buildCard(o);if(done)n.classList.add('done');host.appendChild(n);
+    n.style.setProperty('--x',Math.max(0,n.querySelector('.from').offsetHeight-28)+'px');
+    n.style.top=t+'px';t+=n.offsetHeight+16;
+    if(!done)n.addEventListener('click',e=>{
+      if(!online){e.stopPropagation();e.preventDefault();toast('Go online to start your day');return;}
+      if(e.target.closest('button'))return;openCam(o);},true);
+  });
+  if(!pend.length){const e=document.createElement('div');e.className='empty';e.style.top=t+'px';e.textContent='No pending orders';host.appendChild(e);t+=60;}
+  place(pend,false);
+  if(delivered.length){t+=16;const h=document.createElement('div');h.className='sec';h.style.top=t+'px';h.textContent='Delivered ('+delivered.length+')';host.appendChild(h);t+=58;place(delivered,true);}
+  host.classList.toggle('off',!online);
+  host.style.height=Math.max(1326,t+24)+'px';
+}
+render();if(document.fonts)document.fonts.ready.then(render);
+const cam=document.getElementById('cam'),vid=document.getElementById('camVideo'),fb=document.getElementById('camFallback');let stream=null;
+async function openCam(o){
+  cur=o;
+  document.getElementById('camSub').textContent='Order #'+o.id;
+  cam.classList.add('open');
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    vid.srcObject=stream;vid.style.display='block';fb.style.display='none';}catch(e){vid.style.display='none';fb.style.display='flex';}
+}
+const prev=document.getElementById('prev'),prevImg=document.getElementById('prevImg');
+function snap(){
+  const c=document.createElement('canvas');c.width=738;c.height=970;const x=c.getContext('2d');
+  if(stream&&vid.videoWidth){const sc=Math.max(738/vid.videoWidth,970/vid.videoHeight),w=vid.videoWidth*sc,h=vid.videoHeight*sc;x.drawImage(vid,(738-w)/2,(970-h)/2,w,h);}
+  else{const g=x.createLinearGradient(0,0,738,970);g.addColorStop(0,'#8aa0b8');g.addColorStop(1,'#3d4a5c');x.fillStyle=g;x.fillRect(0,0,738,970);
+    x.fillStyle='rgba(255,255,255,.85)';x.fillRect(214,380,310,240);x.fillStyle='rgba(0,0,0,.18)';x.fillRect(214,560,310,60);
+    x.fillStyle='rgba(255,255,255,.7)';x.font='600 26px Inter,sans-serif';x.textAlign='center';x.fillText('Sample photo',369,700);}
+  prevImg.src=c.toDataURL('image/jpeg',.9);
+  document.getElementById('prevSub').textContent=document.getElementById('camSub').textContent;
+  prev.classList.add('open');
+}
+document.getElementById('shutter').onclick=snap;
+document.getElementById('retakeBtn').onclick=()=>prev.classList.remove('open');
+document.getElementById('prevBack').onclick=()=>prev.classList.remove('open');
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m||'Order has been delivered';t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),4000);}
+document.getElementById('confirmBtn').onclick=()=>{closeCam();if(cur){cur.done=1;delivered.unshift(cur);cur=null;render();}toast('Order has been delivered');};
+function closeCam(){prev.classList.remove('open');cam.classList.remove('open');if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}vid.srcObject=null;}
+document.getElementById('camBack').onclick=closeCam;
+document.getElementById('tgl').onclick=e=>{const on=e.currentTarget.getAttribute('aria-checked')!=='true';e.currentTarget.setAttribute('aria-checked',on);online=on;host.classList.toggle('off',!online);document.getElementById('hl').textContent=on?"You're online":'Go Online';};
+function fit(){const s=Math.min((innerWidth-32)/738,(innerHeight-32)/1438,0.62);const f=document.getElementById('fit'),w=document.getElementById('wrap');
+  f.style.transform='scale('+s+')';w.style.width=(738*s)+'px';w.style.height=(1438*s)+'px'}
+addEventListener('resize',fit);fit();
+</script>
