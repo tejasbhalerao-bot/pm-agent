@@ -1,0 +1,125 @@
+<title>Trip Flow Compact</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/*__TM_CSS__*/
+/* Sample page chrome. Light only: the Truemeds design system has no dark mode. All values are design-system tokens. */
+body{background:var(--tm-surface-tertiary);color:var(--tm-content-primary);font-family:var(--tm-font-family-plus-jakarta-sans);
+  padding-block:var(--tm-space-xl);padding-left:max(var(--tm-space-lg),env(safe-area-inset-left,0px));padding-right:max(var(--tm-space-lg),env(safe-area-inset-right,0px))}
+.intro{max-width:880px;margin:0 auto var(--tm-space-xl)}
+.intro h1{margin:0 0 var(--tm-space-sm);font-size:var(--tm-font-size-title-md);line-height:var(--tm-font-lineheight-xl);font-weight:var(--tm-font-weight-semibold);text-wrap:balance}
+.intro p{margin:0;color:var(--tm-content-secondary);font-size:var(--tm-font-size-body-lg);line-height:var(--tm-font-lineheight-md);max-width:65ch}
+.cols{display:flex;flex-wrap:wrap;gap:var(--tm-space-2xl);justify-content:center;align-items:flex-start}
+.col{min-width:0}
+.col h2{margin:0 0 var(--tm-space-xs);font-size:var(--tm-font-size-body-xl);line-height:var(--tm-font-lineheight-md);font-weight:var(--tm-font-weight-semibold)}
+.col .stat{margin:0 0 var(--tm-space-md);font-size:var(--tm-font-size-body-md);line-height:var(--tm-font-lineheight-sm);color:var(--tm-content-secondary);font-variant-numeric:tabular-nums}
+.col .stat b{color:var(--tm-content-primary)}
+.slot{position:relative}
+.frame{position:absolute;left:0;top:0;width:450px;height:800px;transform-origin:top left;display:flex;flex-direction:column;overflow:hidden;transform:translateZ(0);
+  background:var(--tm-surface-secondary);border:1px solid var(--tm-border-strong);border-radius:var(--tm-radius-3xl);box-shadow:var(--tm-shadow-secondary);box-sizing:border-box}
+.home-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:var(--tm-space-md);min-height:calc(var(--tm-space-3xl) + var(--tm-space-lg));padding:var(--tm-space-sm) var(--tm-space-sm) var(--tm-space-sm) var(--tm-space-page);background:var(--tm-surface-primary);box-shadow:var(--tm-shadow-header);position:relative;z-index:2}
+.home-head--slim{min-height:calc(var(--tm-space-3xl) + var(--tm-space-sm));padding-right:var(--tm-space-page)}
+.lockup{display:flex;align-items:center;gap:var(--tm-space-md)}
+.lockup img{display:block;width:130px;height:31px}
+.lockup span{padding-left:var(--tm-space-md);border-left:1px solid var(--tm-border-default);font-size:var(--tm-font-size-body-md);line-height:var(--tm-font-lineheight-sm);font-weight:var(--tm-font-weight-semibold);color:var(--tm-content-secondary)}
+.trip-id{display:flex;align-items:center;gap:var(--tm-space-sm);font-size:var(--tm-font-size-body-lg);line-height:var(--tm-font-lineheight-md);font-weight:var(--tm-font-weight-semibold);font-variant-numeric:tabular-nums}
+.title-row{flex:none;display:flex;align-items:center;padding:var(--tm-space-md) var(--tm-space-page) var(--tm-space-xs);background:var(--tm-surface-secondary)}
+.title-row h3{margin:0;font-size:var(--tm-font-size-title-sm);line-height:var(--tm-font-lineheight-lg);font-weight:var(--tm-font-weight-semibold)}
+.body{flex:1;min-height:0;overflow-y:auto;scrollbar-width:none;padding:var(--tm-space-lg) var(--tm-space-page) var(--tm-space-page);display:flex;flex-direction:column;gap:var(--tm-space-2xl)}
+.body::-webkit-scrollbar{display:none}
+.body--tight{padding-top:var(--tm-space-md);gap:var(--tm-space-md);padding-bottom:calc(var(--tm-space-3xl) + var(--tm-space-3xl) + var(--tm-space-sm))}
+.list{display:flex;flex-direction:column;gap:var(--tm-space-lg)}
+.body--tight .list{gap:var(--tm-space-md)}
+/* current card (as published) */
+.cx{box-sizing:border-box;display:flex;flex-direction:column;gap:var(--tm-space-md);padding:var(--tm-space-md);border-radius:var(--tm-radius-xl);flex:none}
+.cx-head{display:flex;align-items:center;gap:var(--tm-space-md);min-width:0}
+.cx-dir{flex:none;width:var(--tm-space-3xl);height:var(--tm-space-3xl);border-radius:var(--tm-radius-full);display:inline-flex;align-items:center;justify-content:center;background:var(--tm-surface-error-strong);color:var(--tm-content-inverse)}
+.cx-dir .tm-icon{width:var(--tm-space-xl);height:var(--tm-space-xl)}
+.cx-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:var(--tm-space-xs)}
+.cx-title{margin:0;font-size:var(--tm-font-size-body-lg);line-height:var(--tm-font-lineheight-md);font-weight:var(--tm-font-weight-semibold);font-variant-numeric:tabular-nums}
+.cx-tags{display:flex;flex-wrap:wrap;gap:var(--tm-space-xs)}
+.cx-amt{flex:none;font-size:var(--tm-font-size-body-lg);line-height:var(--tm-font-lineheight-md);font-weight:var(--tm-font-weight-semibold);font-variant-numeric:tabular-nums}
+.cx-addr{display:flex;align-items:center;gap:var(--tm-space-sm);padding:var(--tm-space-md);border-radius:var(--tm-radius-lg);background:var(--tm-surface-secondary)}
+.cx-addr p{flex:1;min-width:0;margin:0;font-size:var(--tm-font-size-body-md);line-height:var(--tm-font-lineheight-sm);color:var(--tm-content-secondary);overflow-wrap:anywhere}
+.cx-acts{display:grid;grid-template-columns:1fr 1fr}
+.cx-acts .tm-btn{grid-column:2;min-width:0;white-space:nowrap}
+/* proposed card: one address row that holds navigate and call */
+.pc{padding:var(--tm-space-md);gap:var(--tm-space-sm)}
+.pc .cx-addr{padding:var(--tm-space-xs) var(--tm-space-xs) var(--tm-space-xs) var(--tm-space-md);gap:var(--tm-space-xs)}
+.pc .cx-addr p{padding-block:var(--tm-space-xs)}
+.pc .tm-btn--icon{flex:none}
+.bar{flex:none;padding:var(--tm-space-page);background:var(--tm-surface-primary);border-radius:var(--tm-radius-lg) var(--tm-radius-lg) 0 0;box-shadow:0 -1px 0 var(--tm-border-default),0 -8px 24px rgb(16 24 40 / .10);position:relative;z-index:3}
+.float{position:absolute;left:var(--tm-space-page);right:var(--tm-space-page);bottom:var(--tm-space-page);z-index:3}
+.float .tm-swipe__track{box-shadow:var(--tm-shadow-secondary)}
+.note{max-width:880px;margin:var(--tm-space-xl) auto 0;color:var(--tm-content-secondary);font-size:var(--tm-font-size-body-md);line-height:var(--tm-font-lineheight-sm)}
+.note li{margin-bottom:var(--tm-space-xs)}
+</style>
+
+<div class="intro">
+  <h1>Trip screen: current and compact</h1>
+  <p>Same orders, same 9:16 phone frame, same design-system parts. The right frame merges the two header rows, drops the single section heading, puts navigate and call into the address row, and floats the swipe control instead of pinning a bar. Scroll inside either frame.</p>
+</div>
+
+<div class="cols">
+  <section class="col" id="colA">
+    <h2>Current</h2>
+    <p class="stat" id="statA"></p>
+    <div class="slot" id="slotA"><div class="frame" id="frameA">
+      <header class="home-head"><div class="lockup"><img src="__LOGO__" alt="Truemeds"><span>Rider App</span></div></header>
+      <div class="title-row"><h3>Trip #4821</h3></div>
+      <div class="body" id="bodyA"><section><h2 class="tm-section-title">Pending (5)</h2><div class="list" id="listA"></div></section></div>
+      <div class="bar" id="barA"><div class="tm-swipe tm-swipe--go"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">Start Trip</span><span class="tm-swipe__hint"><span class="tm-icon h1" data-icon="chevron-right"></span><span class="tm-icon h2" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span><button type="button" class="tm-swipe__thumb" aria-label="Start Trip. Swipe right to confirm."><span class="tm-icon" data-icon="arrow-right"></span></button></div></div></div>
+    </div></div>
+  </section>
+
+  <section class="col" id="colB">
+    <h2>Compact</h2>
+    <p class="stat" id="statB"></p>
+    <div class="slot" id="slotB"><div class="frame" id="frameB">
+      <header class="home-head home-head--slim"><div class="lockup"><img src="__LOGO__" alt="Truemeds"><span>Rider App</span></div><div class="trip-id">Trip #4821 <span class="tm-tag tm-tag--md tm-tag--warning">5 pending</span></div></header>
+      <div class="body body--tight" id="bodyB"><div class="list" id="listB"></div></div>
+      <div class="float" id="barB"><div class="tm-swipe tm-swipe--go"><div class="tm-swipe__track"><div class="tm-swipe__fill"></div><span class="tm-swipe__label">Start Trip</span><span class="tm-swipe__hint"><span class="tm-icon h1" data-icon="chevron-right"></span><span class="tm-icon h2" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span><button type="button" class="tm-swipe__thumb" aria-label="Start Trip. Swipe right to confirm."><span class="tm-icon" data-icon="arrow-right"></span></button></div></div></div>
+    </div></div>
+  </section>
+</div>
+
+<ul class="note">
+  <li>Both frames hold the same five pending orders. The card counts under each title are measured from the rendered frames, not typed in.</li>
+  <li>The navigate arrow is Tabler's "navigation" glyph, drawn inline because it is not in icons.js yet [PROPOSED]. Everything else comes from the design system.</li>
+  <li>The swipe control stays a swipe, so Start Trip is still deliberate. It floats over the list, so the last card scrolls clear of it.</li>
+</ul>
+
+<script>/*__TM_ICONS__*/</script>
+<script>
+var NAV='<span class="tm-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-8-8 18-2-8z"/></svg></span>';
+var ORDERS=[
+ {id:10248,amt:'₹133',pay:'COD',cold:1,addr:'Bellandur, Bengaluru, Karnataka 560103, India'},
+ {id:10211,amt:'₹0',pay:'Prepaid',addr:'12/3, 4th Cross, Ejipura, Bengaluru, Karnataka 560047'},
+ {id:10096,amt:'₹130',pay:'COD',addr:'Wework Vaishnavi Signature, WeWork, Varthur Hobli, Bengaluru, Karnataka 560087'},
+ {id:10302,amt:'₹240',pay:'COD',addr:'Flat 503, Sky Heights, 2nd Cross Road, Tavarekere, Bengaluru 560029'},
+ {id:10317,amt:'₹0',pay:'Prepaid',addr:'88, 5th Main, HSR Layout Sector 2, Bengaluru 560102'}
+];
+function tags(o){return '<span class="tm-tag tm-tag--md tm-tag--outline">Drop</span><span class="tm-tag tm-tag--md '+(o.pay==='COD'?'tm-tag--warning':'tm-tag--outline')+'">'+o.pay+'</span>'+(o.cold?'<span class="tm-tag tm-tag--md tm-tag--info"><span class="tm-icon" data-icon="snowflake"></span>Cold</span>':'');}
+function head(o){return '<div class="cx-head"><span class="cx-dir"><span class="tm-icon" data-icon="map-pin"></span></span><div class="cx-main"><p class="cx-title">Order #'+o.id+'</p><div class="cx-tags">'+tags(o)+'</div></div><div class="cx-amt">'+o.amt+'</div></div>';}
+function cur(o){return '<article class="tm-card cx" aria-label="Order #'+o.id+'">'+head(o)+'<div class="cx-addr"><p>'+o.addr+'</p><button type="button" class="tm-btn tm-btn--secondary tm-btn--icon" aria-label="Navigate to the address">'+NAV+'</button></div><div class="cx-acts"><button type="button" class="tm-btn tm-btn--secondary"><span class="tm-icon" data-icon="phone-call"></span>Call Customer</button></div></article>';}
+function pro(o){return '<article class="tm-card cx pc" aria-label="Order #'+o.id+'">'+head(o)+'<div class="cx-addr"><p>'+o.addr+'</p><button type="button" class="tm-btn tm-btn--secondary tm-btn--icon" aria-label="Navigate to the address">'+NAV+'</button><button type="button" class="tm-btn tm-btn--secondary tm-btn--icon" aria-label="Call the customer"><span class="tm-icon" data-icon="phone-call"></span></button></div></article>';}
+document.getElementById('listA').innerHTML=ORDERS.map(cur).join('');
+document.getElementById('listB').innerHTML=ORDERS.map(pro).join('');
+if(window.TMIcons)TMIcons.render(document);
+function count(bodyId,listId,coverId){
+  var body=document.getElementById(bodyId),cards=document.querySelectorAll('#'+listId+' > .tm-card');
+  var fs=document.getElementById(bodyId).closest('.frame').getBoundingClientRect().height/800; // frame is scaled: work in frame pixels
+  var bt=body.getBoundingClientRect().top, bb=body.getBoundingClientRect().bottom;
+  if(coverId){var c=document.getElementById(coverId).getBoundingClientRect();bb=Math.min(bb,c.top);}
+  var vis=0,full=0;
+  cards.forEach(function(el){var r=el.getBoundingClientRect();var o=Math.max(0,Math.min(r.bottom,bb)-Math.max(r.top,bt));vis+=o/r.height;if(r.top>=bt-1&&r.bottom<=bb+1)full++;});
+  return {vis:vis,full:full};
+}
+function fit(){
+  var s=Math.min(1,(window.innerWidth-48)/450);
+  ['A','B'].forEach(function(k){var sl=document.getElementById('slot'+k);sl.style.width=(450*s)+'px';sl.style.height=(800*s)+'px';document.getElementById('frame'+k).style.transform='scale('+s+')';});
+  var a=count('bodyA','listA','barA'),b=count('bodyB','listB','barB');
+  document.getElementById('statA').innerHTML='<b>'+a.vis.toFixed(1)+' cards</b> in the first view ('+a.full+' whole)';
+  document.getElementById('statB').innerHTML='<b>'+b.vis.toFixed(1)+' cards</b> in the first view ('+b.full+' whole)';
+}
+addEventListener('resize',fit);fit();if(document.fonts)document.fonts.ready.then(fit);
+</script>
