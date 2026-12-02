@@ -27,7 +27,7 @@ click('#screen .sec-toggle[data-v="Delivered"]'); t('C2 a second tap opens it ag
 const rid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Rescheduled')[0]; const rok = !!card(rid) && card(rid).querySelectorAll('button').length === 0; click('#screen .sec-toggle[data-v="Rescheduled"]');
 t('C2 Rescheduled is open and read-only at first, and closes the same way', rok && !card(rid)); click('#screen .sec-toggle[data-v="Rescheduled"]');
 const c0 = card(id), c1 = card(ids[1]);
-t('C3 a card: the line is the type, Cold and the payment mode', c0.querySelector('.rc__sub').innerText === 'Drop | Cold | COD' && c1.querySelector('.rc__sub').innerText === 'Drop | Prepaid' && !!c0.querySelector('.rc__pin--drop'));
+t('C3 a card: the line is the type, Cold and the payment mode', c0.querySelector('.rc__sub').innerText === 'Drop • Cold • COD' && c1.querySelector('.rc__sub').innerText === 'Drop • Prepaid' && !!c0.querySelector('.rc__pin--drop'));
 t('C3 a card: the address is in a grey box with the label "Address", gaps of 8', getComputedStyle(c0.querySelector('.rc__route')).backgroundColor !== 'rgba(0, 0, 0, 0)' && c0.querySelector('.rc__label').innerText === 'Address' && getComputedStyle(c0).rowGap === '8px');
 const ab = c0.querySelector('.cx-addrbtn'), nv = c0.querySelector('[data-act="nav"]');
 t('C4 the address is one button of at least 48 px, with the copy icon after its last word', ab.tagName === 'BUTTON' && ab.getBoundingClientRect().height >= 47.5 && !!ab.querySelector('.cx-nw .cx-copy-inline') && ab.querySelector('.cx-nw').innerText.trim() === '560038');

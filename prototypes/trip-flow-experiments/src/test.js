@@ -23,9 +23,9 @@ t('1.1 the Assigned cards are the shorter card, no button, no overlay; the botto
 X.setup('open'); ids = A().v.trip.orderIds; id = ids[0];       // the full card is checked on a started trip, where every order is Pending for delivery
 const c0 = card(id);
 t('card 1: ID, amount, address', c0.querySelector('.cx-title').innerText === 'Order #' + id && c0.querySelector('.cx-amt').innerText.includes('₹1,240') && c0.querySelector('.cx-addr__text').innerText.includes('Indiranagar'));
-t('card 1: the line under the order is "Drop | Cold | COD" (text, no tags)', c0.querySelector('.rc__sub').innerText === 'Drop | Cold | COD' && !c0.querySelector('.cx-tags, .tm-tag'));
+t('card 1: the line under the order is "Drop • Cold • COD" (text, no tags)', c0.querySelector('.rc__sub').innerText === 'Drop • Cold • COD' && !c0.querySelector('.cx-tags, .tm-tag'));
 t('card 1: a pin with a down arrow, a snowflake badge on a cold order', !!c0.querySelector('.rc__pin--drop .rc__body') && c0.querySelector('.rc__pin').getAttribute('aria-label') === 'Drop, keep cold' && !!c0.querySelector('.rc__pin .rc__arrow') && !!c0.querySelector('.rc__pin .rc__cold [data-icon="snowflake"]'));
-t('card 3 (Drop, Prepaid, not cold): the line "Drop | Prepaid", no snowflake badge', card(ids[1]).querySelector('.rc__sub').innerText === 'Drop | Prepaid' && !card(ids[1]).querySelector('.rc__cold'));
+t('card 3 (Drop, Prepaid, not cold): the line "Drop • Prepaid", no snowflake badge', card(ids[1]).querySelector('.rc__sub').innerText === 'Drop • Prepaid' && !card(ids[1]).querySelector('.rc__cold'));
 t('card: Navigate icon, the address button and Call Customer are on the card', !!c0.querySelector('[data-act="nav"]') && c0.querySelector('[data-act="nav"]').innerText.trim() === '' && c0.querySelector('[data-act="copy"]').innerText.includes('Indiranagar') && c0.querySelector('[data-act="call"]').innerText.trim() === 'Call Customer');
 { const nv = c0.querySelector('[data-act="nav"]').getBoundingClientRect(), cp = c0.querySelector('.cx-copy-inline').getBoundingClientRect(), cl = c0.querySelector('[data-act="call"]').getBoundingClientRect(), cr = c0.getBoundingClientRect(), ad = c0.querySelector('.rc__route').getBoundingClientRect(), tx = c0.querySelector('.cx-addr__text').getBoundingClientRect();
   t('card: the copy icon is in the address text, after the last word, on the same line; Navigate stands alone at the right', !!c0.querySelector('.cx-addrbtn .cx-addr__text .cx-nw .cx-copy-inline') && c0.querySelector('.cx-nw').innerText.trim() === '560038' && Math.abs((cp.top + cp.bottom) / 2 - (c0.querySelector('.cx-nw').getBoundingClientRect().top + c0.querySelector('.cx-nw').getBoundingClientRect().bottom) / 2) <= 12 && cp.right <= tx.right + 1 && nv.left >= tx.right - 1 && c0.querySelectorAll('.rc__row [data-act]').length === 2 && parseFloat(getComputedStyle(c0.querySelector('[data-act="nav"]')).borderRadius) >= 20);
@@ -57,7 +57,7 @@ document.querySelector('#screen .cx-card[aria-label="Order #' + A().v.trip.order
 t('3.1 copy icon: a tick on that card only, no toast', A().copied === A().v.trip.orderIds[1] && card(A().v.trip.orderIds[1]).querySelector('[data-act="copy"]').getAttribute('aria-label') === 'Address copied' && card(id).querySelector('[data-act="copy"]').getAttribute('aria-label') === 'Copy the address' && !toastText());
 await sleep(2300); t('3.1 the tick is gone after 2 seconds', A().copied === false && !document.querySelector('#screen .cx-copied'));
 X.ACT.addpick(); const pk = A().v.trip.orderIds[A().v.trip.orderIds.length - 1]; const pc = card(pk);
-t('3.1 Pickup card: a green pin with an up arrow, the line "Pickup | Prepaid", three buttons, no camera, no chevron', !!pc.querySelector('.rc__pin--pick .rc__body') && pc.querySelector('.rc__sub').innerText === 'Pickup | Prepaid' && !pc.querySelector('.rc__chev') && !pc.querySelector('.cx-open') && !!pc.querySelector('[data-act="nav"]') && !!pc.querySelector('[data-act="copy"]') && !!pc.querySelector('[data-act="call"]'));
+t('3.1 Pickup card: a green pin with an up arrow, the line "Pickup • Prepaid", three buttons, no camera, no chevron', !!pc.querySelector('.rc__pin--pick .rc__body') && pc.querySelector('.rc__sub').innerText === 'Pickup • Prepaid' && !pc.querySelector('.rc__chev') && !pc.querySelector('.cx-open') && !!pc.querySelector('[data-act="nav"]') && !!pc.querySelector('[data-act="copy"]') && !!pc.querySelector('[data-act="call"]'));
 openCam(pk); t('3.1 selecting a Pickup card does nothing', A().screen === 'trip' && !A().os);
 X.setup('broken'); X.ACT.mapsfail(); click('#screen [data-act="nav"]'); t('3.2 map message', failToast(M.mapFail));
 X.ACT.copyfail(); click('#screen [data-act="copy"]'); t('3.2 copy message, no tick', failToast(M.copyFail) && !document.querySelector('#screen .cx-copied')); X.ACT.callfail(); click('#screen [data-act="call"]'); t('3.2 call message', failToast(M.callFail));
@@ -122,14 +122,14 @@ openCam(A().v.trip.orderIds[1]); X.shutter(); X.ACT.cancelhere(); t('1.7 cancell
 
 // ---- the tags: the same form for Drop and Pickup, for COD and Prepaid
 { X.setup('open'); X.ACT.addpick(); const subs = [...document.querySelectorAll('#screen .rc__sub')].map(e => e.innerText);
-  t('the line under an order: the type, Cold when it is cold, then the payment mode, separated by " | "', subs.every(s => /^(Drop|Pickup)( \| Cold)? \| (COD|Prepaid)$/.test(s)) && subs.some(s => s.startsWith('Pickup')) && subs.some(s => s.includes('Cold')));
+  t('the line under an order: the type, Cold when it is cold, then the payment mode, separated by " • "', subs.every(s => /^(Drop|Pickup)( • Cold)? • (COD|Prepaid)$/.test(s)) && subs.some(s => s.startsWith('Pickup')) && subs.some(s => s.includes('Cold')));
   t('no tag on the card: the type, the payment mode and Cold are text', !document.querySelector('#screen .cx-card .tm-tag')); }
 
 // ---- 7 the trip history: the order card
 X.setup('hist'); click('[data-act="hist"]'); await sleep(1000); click('[data-act="histtrip"][data-id="12340"]'); await sleep(1000);
 { const hc = [...document.querySelectorAll('#screen .cx-card')]; const tg = c => c.querySelector('.rc__sub').innerText;
   t('7 history: one card for each order, with the trip screen\'s structure', hc.length === 3 && hc[0].querySelector('.cx-title').innerText === 'Order #10247901' && !!hc[0].querySelector('.rc__pin svg') && /₹/.test(hc[0].querySelector('.cx-amt').innerText) && hc[0].querySelector('.cx-addr__text').innerText.length > 20);
-  t('7 history: the status first, then type, Cold and payment mode', tg(hc[0]) === 'Delivered | Drop | Prepaid' && tg(hc[1]) === 'Delivered | Drop | Cold | COD' && tg(hc[2]) === 'Rescheduled | Pickup | Prepaid');
+  t('7 history: the status first, then type, Cold and payment mode', tg(hc[0]) === 'Delivered • Drop • Prepaid' && tg(hc[1]) === 'Delivered • Drop • Cold • COD' && tg(hc[2]) === 'Rescheduled • Pickup • Prepaid');
   t('7 history: the pickup has a green pin; the cards have no button, no chevron, no overlay', !!hc[2].querySelector('.rc__pin--pick') && hc.every(c => c.querySelectorAll('button').length === 0 && !c.querySelector('[data-icon="chevron-right"]') && !c.querySelector('.cx-open')));
   t('7 history: the cards do not open', (hc[0].click(), A().screen === 'histtrip')); }
 X.setup('end'); await slide('end'); { const h = S().history[S().history.length - 1];

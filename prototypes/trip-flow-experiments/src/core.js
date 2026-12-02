@@ -556,7 +556,7 @@ function dirTile(o) {                                    // a circle with a soli
   var pick = o.type === 'Pickup';
   return '<span class="cx-dir ' + (pick ? 'cx-dir--pick' : 'cx-dir--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + '">' + gp() + '</span>';
 }
-/* The order card of the "Rider Orders" artifact: PRD-free experiment. The pin with an arrow (red drop, green pickup, a snowflake badge when cold), "Order #id" with a line "Drop | Cold | Prepaid", the amount and, on a card that opens, a chevron; a grey box with the label "Address", the address and a round navigate button; "Call Customer" in the right half. */
+/* The order card of the "Rider Orders" artifact: PRD-free experiment. The pin with an arrow (red drop, green pickup, a snowflake badge when cold), "Order #id" with a line "Drop \u2022 Cold \u2022 Prepaid", the amount and, on a card that opens, a chevron; a grey box with the label "Address", the address and a round navigate button; "Call Customer" in the right half. */
 function pinSVG(pick) {
   return '<svg viewBox="0 0 96 92" aria-hidden="true"><ellipse class="rc__shadow" cx="48" cy="84" rx="26" ry="2.5"/><path class="rc__body" d="M48 80C46 77 18 58 18 36a30 30 0 0 1 60 0C78 58 50 77 48 80z"/>' +
     '<path class="rc__arrow" d="' + (pick ? 'M48 50V28M38 36l10-10 10 10' : 'M48 26v22M38 40l10 10 10-10') + '" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -565,7 +565,8 @@ function refPin(o) {
   var pick = o.type === 'Pickup';
   return '<span class="rc__pin ' + (pick ? 'rc__pin--pick' : 'rc__pin--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + (o.cold ? ', keep cold' : '') + '">' + pinSVG(pick) + (o.cold ? '<span class="rc__cold">' + icon('snowflake') + '</span>' : '') + '</span>';
 }
-function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if (o.cold) p.push('Cold'); p.push(o.pay === 'COD' ? 'COD' : 'Prepaid'); return p.join(' | '); }
+var SUBSEP = ' \u2022 ';                                  // the separator of the line under the order: a bullet, "Drop \u2022 Cold \u2022 COD"
+function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if (o.cold) p.push('Cold'); p.push(o.pay === 'COD' ? 'COD' : 'Prepaid'); return p.join(SUBSEP); }
 function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
