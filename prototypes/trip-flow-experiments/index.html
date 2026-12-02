@@ -1307,6 +1307,36 @@ html, body { background: var(--tm-surface-tertiary); }
 .tm-swipe--disabled.tm-swipe--off .tm-swipe__label, .tm-swipe--disabled.tm-swipe--off .tm-swipe__hint { color: var(--tm-content-disabled); }
 .tm-swipe--disabled.tm-swipe--off .tm-swipe__thumb { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); box-shadow: none; cursor: default; }
 
+/* The order card of the "Rider Orders" artifact (a replica of a third-party screen), on the design system's tokens. A pin with an arrow (red on a drop, green on a pickup, a snowflake badge on a cold order), the order and its line, the amount and a chevron; a grey box with the address and a round navigate button; "Call Customer" in the right half.
+   [PROPOSED] The pin with an arrow and the cold badge are drawn for this prototype; the round navigate button and the chevron on a card are not in the design system. Tokens only. */
+.rc { gap: var(--tm-space-sm); padding: var(--tm-space-md); }
+.rc__head { position: relative; display: flex; align-items: center; gap: var(--tm-space-sm); min-width: 0; }
+.rc__pin { position: relative; flex: none; display: inline-flex; width: var(--tm-space-3xl); height: calc(var(--tm-space-3xl) - var(--tm-space-2xs)); }
+.rc__pin svg { width: 100%; height: 100%; overflow: visible; }
+.rc__shadow { fill: var(--tm-content-primary); opacity: .08; }
+.rc__body { fill: var(--tm-surface-error-strong); }
+.rc__pin--pick .rc__body { fill: var(--tm-surface-success-strong); }
+.rc__arrow { stroke: var(--tm-content-inverse); }
+.rc__cold { position: absolute; right: calc(-1 * var(--tm-space-xs)); bottom: var(--tm-space-2xs); width: var(--tm-space-xl); height: var(--tm-space-xl); display: flex; align-items: center; justify-content: center; border-radius: var(--tm-radius-full); background: var(--tm-surface-primary); box-shadow: 0 0 0 2px var(--tm-surface-secondary); color: var(--tm-content-brand); }
+.rc__cold .tm-icon { width: var(--tm-space-lg); height: var(--tm-space-lg); }
+.rc__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--tm-space-2xs); }
+.rc .cx-title { position: relative; }
+.rc__sub { position: relative; margin: 0; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-secondary); overflow-wrap: anywhere; }
+.rc .cx-amt { position: relative; }
+.rc__chev { position: relative; flex: none; display: inline-flex; color: var(--tm-content-primary); }
+.rc__chev .tm-icon { width: var(--tm-space-lg); height: var(--tm-space-lg); }
+/* The grey box: the label, the address, the round navigate button. */
+.rc__route { position: relative; display: flex; flex-direction: column; gap: var(--tm-space-xs); padding: var(--tm-space-md); border-radius: var(--tm-radius-lg); background: var(--tm-surface-secondary); }
+.rc__label { margin: 0; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-primary); }
+.rc__row { display: flex; align-items: center; gap: var(--tm-space-sm); }
+.rc__route .cx-addrbtn { margin-left: 0; padding: 0; }
+.rc__nav { position: relative; z-index: 1; flex: none; width: var(--tm-space-3xl); height: var(--tm-space-3xl); min-height: var(--tm-space-3xl); padding: 0; border: 0; border-radius: var(--tm-radius-full); background: var(--tm-surface-brand-subtle); color: var(--tm-content-brand); box-shadow: none; }
+.rc__nav[aria-disabled="true"] { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); }
+/* A read-only card keeps the pin's colour and the title's weight, as in the artifact. */
+.rc.cx-card--done .cx-title, .rc.cx-card--done .cx-amt { color: var(--tm-content-primary); }
+.rc.cx-card--done .rc__sub { color: var(--tm-content-secondary); }
+.rc .cx-acts { margin-top: 0; }
+
 </style>
 <div class="tm proto has-dock" id="app">
   <div class="stage">
@@ -1904,22 +1934,33 @@ function dirTile(o) {                                    // a circle with a soli
   var pick = o.type === 'Pickup';
   return '<span class="cx-dir ' + (pick ? 'cx-dir--pick' : 'cx-dir--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + '">' + gp() + '</span>';
 }
-function cardHTML(id) {                                  // PRD v50: no box round the address, gaps of 8, the address is one button, Call Customer under it
+/* The order card of the "Rider Orders" artifact: PRD-free experiment. The pin with an arrow (red drop, green pickup, a snowflake badge when cold), "Order #id" with a line "Drop | Cold | Prepaid", the amount and, on a card that opens, a chevron; a grey box with the label "Address", the address and a round navigate button; "Call Customer" in the right half. */
+function pinSVG(pick) {
+  return '<svg viewBox="0 0 96 92" aria-hidden="true"><ellipse class="rc__shadow" cx="48" cy="84" rx="26" ry="2.5"/><path class="rc__body" d="M48 80C46 77 18 58 18 36a30 30 0 0 1 60 0C78 58 50 77 48 80z"/>' +
+    '<path class="rc__arrow" d="' + (pick ? 'M48 50V28M38 36l10-10 10 10' : 'M48 26v22M38 40l10 10 10-10') + '" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function refPin(o) {
+  var pick = o.type === 'Pickup';
+  return '<span class="rc__pin ' + (pick ? 'rc__pin--pick' : 'rc__pin--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + (o.cold ? ', keep cold' : '') + '">' + pinSVG(pick) + (o.cold ? '<span class="rc__cold">' + icon('snowflake') + '</span>' : '') + '</span>';
+}
+function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if (o.cold) p.push('Cold'); p.push(o.pay === 'COD' ? 'COD' : 'Prepaid'); return p.join(' | '); }
+function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
   var canOpen = st === 'Pending for delivery' && o.type === 'Drop';
-  var copied = A.copied === id, body, off = !(A.v.trip && A.v.trip.started) ? ' aria-disabled="true"' : '';   // PRD v51, Use Cases 1, 2.6: before the start Navigate, Call Customer and the address are shown disabled; each still shows the toast
-  if (done) body = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';
+  var copied = A.copied === id, route, acts = '', off = !(A.v.trip && A.v.trip.started) ? ' aria-disabled="true"' : '';   // before the start Navigate, Call Customer and the address are shown disabled; each still shows the toast
+  if (done) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';
   else {
     var i = o.addr.lastIndexOf(' '), tx = '<p class="cx-addr__text">' + esc(i < 0 ? '' : o.addr.slice(0, i) + ' ') + '<span class="cx-nw">' + esc(o.addr.slice(i + 1)) + '<span class="cx-copy-inline' + (copied ? ' cx-copied' : '') + '" aria-hidden="true">' + icon(copied ? 'check' : 'copy') + '</span></span></p>';
-    body = '<div class="cx-addr cx-addr--flat"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '"' + off + '>' + tx + '</button>' +
-      '<button type="button" class="tm-btn tm-btn--secondary tm-btn--icon" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address"' + off + '>' + gi('navigation') + '</button></div>' +
-      '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '"' + off + '>' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives (PRD v31, Use Case 1)
+    route = '<div class="rc__row"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '"' + off + '>' + tx + '</button>' +
+      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address"' + off + '>' + gi('navigation') + '</button></div>';
+    acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '"' + off + '>' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives
   }
-  return '<article class="tm-card cx-card cx-card--compact' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '">' +
+  return '<article class="tm-card cx-card rc' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '"' + (canOpen ? ' data-open="' + id + '"' : '') + '>' +
     (canOpen ? '<button type="button" class="cx-open" data-act="open" data-id="' + id + '" aria-label="Order #' + id + '. Deliver it: opens the camera"></button>' : '') +
-    '<div class="cx-head"><span class="cx-dirwrap">' + dirTile(o) + '</span><div class="cx-main"><p class="cx-title">Order #' + id + '</p><div class="cx-tags">' + pillsOf(o) + '</div></div>' +
-      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' + body + '</article>';
+    '<div class="rc__head">' + refPin(o) + '<div class="rc__main"><p class="cx-title">Order #' + id + '</p><p class="rc__sub">' + esc(refSub(o)) + '</p></div>' +
+      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div>' + (canOpen ? '<span class="rc__chev" aria-hidden="true">' + icon('chevron-right') + '</span>' : '') + '</div>' +
+    '<div class="rc__route"><p class="rc__label">Address</p>' + route + '</div>' + acts + '</article>';
 }
 function secIsOpen(st) { return !A.secShut[st]; }       // Use Case 1: every section is open; the driver may close "Rescheduled", "Cancelled" and "Delivered", and it stays closed until the trip ends
 function toggleSec(st) { A.secShut[st] = secIsOpen(st); render(); }
@@ -1933,11 +1974,10 @@ function firstView() {                                    // the cards in the fi
   });
   return { n: Math.round(sum * 10) / 10, whole: whole };
 }
-function roCardHTML(o) {                                 // PRD v32, Use Case 7: an order's card in a trip: the shorter card with the status first among the tags; no button, no chevron, nothing opens
-  return '<article class="tm-card cx-card cx-card--done" aria-label="Order #' + o.id + '">' +
-    '<div class="cx-head"><span class="cx-dirwrap">' + dirTile(o) + '</span><div class="cx-main"><p class="cx-title">Order #' + o.id + '</p><div class="cx-tags">' + statusTag(o.status) + pillsOf(o) + '</div></div>' +
-      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' +
-    '<div class="cx-addr"><p class="cx-addr__text">' + esc(o.addr) + '</p></div></article>';
+function roCardHTML(o) {                                 // Use Case 7: an order's card in a trip, in the same card: the status first in its line; no button, no chevron, nothing opens
+  return '<article class="tm-card cx-card rc cx-card--done" aria-label="Order #' + o.id + '">' +
+    '<div class="rc__head">' + refPin(o) + '<div class="rc__main"><p class="cx-title">Order #' + o.id + '</p><p class="rc__sub">' + esc(refSub(o, o.status)) + '</p></div><div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' +
+    '<div class="rc__route"><p class="rc__label">Address</p><p class="cx-addr__text">' + esc(o.addr) + '</p></div></article>';
 }
 function tripHTML() {
   var T = A.v.trip;
@@ -2253,7 +2293,7 @@ var CASES = [
   /* ---- Use Case 1 ---- */
   { id: 'assign', g: '1', no: '1.1', title: 'The trip opens when an ops user assigns it', brief: 'An ops user scans five orders, one of them a Pickup, and selects Assign Driver. The driver is on the home screen.',
     steps: [{ label: 'Ops user scans 5 orders and selects Assign Driver', act: 'assign' }, 'Look at the trip screen.', 'Look at the Pickup card, under "Pending for delivery". Select it.', { label: 'Close the app and open it again', act: 'reopen' }, { label: 'Log the driver out', act: 'relogin' }, 'Select Log in (a stand-in for the login of the Driver Login PRD).'],
-    see: ['The app opens the trip screen by itself, whichever screen the driver was on.', 'A light blue splash shows first for 2.5 seconds: a bike drives in from the left, pauses at the centre under "New Trip" and "5 orders", and drives off to the right.', 'The title is "Trip #12345". The four drops sit in "Assigned (4)" at the top, and the Pickup, which is not scanned, in "Pending for delivery (1)". An "Assigned" card is the shorter card: the order ID, the amount, the icon, the tags and the address, with no button and no chevron. A "Pending for delivery" card carries what the order page held: the order ID, the amount at the top right, a solid location pin in a red circle for a drop (a green circle for a pickup), the tags under the order ID (Drop or Pickup, COD or Prepaid, and Cold on a cold order, each with an icon), the address with the Navigate icon beside it and a small copy icon right after its last word, and the button "Call Customer" at the bottom right. The space on its left is empty on purpose. The card has no chevron.', 'The Pickup card: a solid location pin in a green circle, the tags "Pickup" and "Prepaid", and the three buttons. Selecting it does nothing: a pickup has no camera in this PRD.', 'The button "Scan orders" is at the bottom, in place of the slider "Start Trip" (case 9.1). There is no line of text under the header, no back arrow and no button to the home screen.', 'After the app is closed and opened, or the driver logs in again, it opens on the trip screen.'] },
+    see: ['The app opens the trip screen by itself, whichever screen the driver was on.', 'A light blue splash shows first for 2.5 seconds: a bike drives in from the left, pauses at the centre under "New Trip" and "5 orders", and drives off to the right.', 'The title is "Trip #12345". The four drops sit in "Assigned (4)" at the top, and the Pickup, which is not scanned, in "Pending for delivery (1)". An "Assigned" card is the shorter card: the pin, the order ID with its line, the amount and the address box, with no button and no chevron. A "Pending for delivery" card is the card of the Rider Orders artifact: a pin with an arrow (red, pointing down, for a drop; green, pointing up, for a pickup; a snowflake badge on a cold order), "Order #{Order ID}" with the line "Drop | Cold | COD" under it, the amount and a chevron at the right, a grey box with the label "Address", the address with a small copy icon right after its last word and a round Navigate button, and the button "Call Customer" at the bottom right. The space on its left is empty on purpose. A tap anywhere on the card, but on a button, opens it.', 'The Pickup card: a green pin with an up arrow, the line "Pickup | Prepaid", and the three buttons. It has no chevron, and selecting it does nothing: a pickup has no camera in this PRD.', 'The button "Scan orders" is at the bottom, in place of the slider "Start Trip" (case 9.1). There is no line of text under the header, no back arrow and no button to the home screen.', 'After the app is closed and opened, or the driver logs in again, it opens on the trip screen.'] },
   { id: 'add', g: '1', no: '1.2', title: 'An order is added to the trip', brief: 'An ops user adds an order to a trip that is already started.',
     steps: ['Select the first card, choose a pill and select Continue: the camera opens.', { label: 'Ops user adds an order', act: 'add' }, 'Select the close icon at the top left.', 'Select the new card.'],
     see: ['A toast reads "Order 10248186 was added to your trip." on the screen the driver is on, here the camera, and goes by itself after 4 seconds. The driver stays in the camera.', 'On the trip screen the new card is at the bottom of "Assigned", at the top of the screen. The trip is not started again: the slider still reads "End Trip", and the heading "Assigned (1)" has the button "Scan orders" (case 9.8).', 'The new card is "Assigned": selecting it does nothing. No splash shows.'] },
@@ -2311,7 +2351,7 @@ var CASES = [
   /* ---- Use Case 3 ---- */
   { id: 'open', g: '3', no: '3.1', title: 'The driver navigates, copies the address and calls, from the card', brief: 'The buttons on the card.',
     steps: ['Select the Navigate icon on a card, then Back to Rider App.', 'Select the copy icon after the address.', 'Select Call Customer, then End call.', { label: 'Ops user adds a Pickup order', act: 'addpick' }, 'Look at the Pickup card, and select it.'],
-    see: ['Navigate opens Google Maps with the order’s latitude and longitude as the destination.', 'The copy icon turns into a tick for 2 seconds. No toast shows.', 'Call Customer calls through the app. The number is not shown.', 'A Pickup card has the same three buttons, a solid pin in a green circle and the tag "Pickup". It does not open the camera.'] },
+    see: ['Navigate opens Google Maps with the order’s latitude and longitude as the destination.', 'The copy icon turns into a tick for 2 seconds. No toast shows.', 'Call Customer calls through the app. The number is not shown.', 'A Pickup card has the same three buttons, a green pin with an up arrow and the line "Pickup | Prepaid". It has no chevron and does not open the camera.'] },
   { id: 'broken', g: '3', no: '3.2', title: 'The map, the copy or the call does not work', brief: 'One toast each; nothing else changes.',
     steps: [{ label: 'Google Maps does not open', act: 'mapsfail' }, 'Select the Navigate icon on a card.', { label: 'The address cannot be copied', act: 'copyfail' }, 'Select the copy icon.', { label: 'The call cannot be placed', act: 'callfail' }, 'Select Call Customer.'],
     see: ['A toast reads "We couldn\'t open the map. Try again."', 'A toast reads "We couldn\'t copy the address. Try again." The copy icon does not turn into a tick.', 'A toast reads "We couldn\'t place the call. Try again."', 'The card does not change. Selecting the button again tries again.'] },
@@ -2386,7 +2426,7 @@ var CASES = [
   /* ---- Use Case 7 ---- */
   { id: 'hist', g: '7', no: '7.1', title: 'The driver opens the trip history and a trip', brief: 'The home screen, with four trips behind it. The driver has no trip.',
     steps: ['Look at the home screen.', 'Select the card Trip History.', 'Select a trip, anywhere on its card.', 'Select the back arrow twice.'],
-    see: ['The home screen shows the card "Trip History" with a clock in a light blue disc, the line "Last trip: {date}" under the title and a chevron. Under it, in grey, a bike with "No trip right now" and "Your next trip opens here by itself." The label of the slider, "Go Off Duty", tells the status.', 'The trip history has the title "Trip History", a back arrow, and one card for each trip the driver started and ended, the latest first. Each card shows a globe icon, "Trip #{Trip ID}", the date the driver started it, and a chevron. A fifth trip, assigned and moved away before it was started, does not show.', 'A trip shows one card for each order, in the order they were delivered (the ones not delivered after them), the shorter card of the trip screen: the pin, "Order #{Order ID}", the amount, the tags together under the ID with the status (Delivered, Rescheduled or Cancelled) first, then Drop or Pickup, COD or Prepaid and Cold, and the address. The cards have no button and do not open.', 'The back arrow returns to the trip history, then to the home screen.'] },
+    see: ['The home screen shows the card "Trip History" with a clock in a light blue disc, the line "Last trip: {date}" under the title and a chevron. Under it, in grey, a bike with "No trip right now" and "Your next trip opens here by itself." The label of the slider, "Go Off Duty", tells the status.', 'The trip history has the title "Trip History", a back arrow, and one card for each trip the driver started and ended, the latest first. Each card shows a globe icon, "Trip #{Trip ID}", the date the driver started it, and a chevron. A fifth trip, assigned and moved away before it was started, does not show.', 'A trip shows one card for each order, in the order they were delivered (the ones not delivered after them), the read-only card of the trip screen: the pin, "Order #{Order ID}" with its line (the status, Delivered, Rescheduled or Cancelled, first, then Drop or Pickup, Cold and COD or Prepaid), the amount, and the address in its box. The cards have no button and do not open.', 'The back arrow returns to the trip history, then to the home screen.'] },
   { id: 'historder', g: '7', no: '7.1', title: 'The order of the orders: the trip screen and the trip history', brief: 'Three orders on a started trip, delivered out of scan sequence: the third, then the first, then the second.',
     steps: ['Select the third card, take the photograph and select Confirm.', 'Select the first card, choose a pill and select Continue, take the photograph and select Confirm.', 'Select the second card, take the photograph and select Confirm.', 'Look at the section "Delivered".', 'Slide End Trip, then select the card Trip History and the top trip.'],
     see: ['On the trip screen the three cards in "Delivered" are in scan sequence: the first, the second, the third, whatever order they were delivered in.', 'In the trip history the same three cards are in the order they were delivered: the third, the first, the second.'] },
@@ -2453,7 +2493,7 @@ var CASES = [
   /* ---- Design proposal ---- */
   { id: 'compact', g: '1', no: '1', title: 'The trip screen: header, sections, address and slider', brief: 'Three pending orders, one delivered and one rescheduled, on a trip not started.',
     steps: ['Look at the trip screen.', 'Select "Delivered (1)" and "Rescheduled (1)": each closes, and opens again.', 'Select the address, Navigate and Call Customer: shown disabled before the start, each shows the toast.', { label: 'Start the trip', act: 'startnow' }, 'Select the address of a card, anywhere on its text.', 'Scroll to the end of the list.'],
-    see: ['One header row: the logo and "Rider App" on the left, "Trip #12345" on the right, and no title row. No count in the header.', '"Pending for delivery (3)" is open. "Delivered (1)" and "Rescheduled (1)" are open too, each a heading with a chevron: a tap closes it, and a tap opens it again. A section the driver closed stays closed until the trip ends. Their cards are read-only: no button and no copy.', 'A card has no box around the address, and gaps of 8. The tags are Drop, the payment mode and Cold. The address is one button of at least 48 px: a tap anywhere on its text copies it, and the copy icon after the last word turns into a green tick for 2 seconds. Navigate is a separate icon button on its right. Under the address, the button Call Customer is in the right half, as before; the left half stays free.', 'Before the start, the address, Navigate and Call Customer are shown disabled and show "Start trip first". Call Customer is a primary button.', 'The slider "Start Trip" floats over the list, with no bar. The list keeps room under it, so the last card clears it when the list is scrolled to its end.'] }
+    see: ['One header row: the logo and "Rider App" on the left, "Trip #12345" on the right, and no title row. No count in the header.', '"Pending for delivery (3)" is open. "Delivered (1)" and "Rescheduled (1)" are open too, each a heading with a chevron: a tap closes it, and a tap opens it again. A section the driver closed stays closed until the trip ends. Their cards are read-only: no button and no copy.', 'The card is the one of the Rider Orders artifact, on the tokens of the design system: a pin with an arrow, the order and its line (the type, Cold, the payment mode), the amount and a chevron; a grey box with the label "Address", the address and a round Navigate button. The address is one button of at least 48 px: a tap anywhere on its text copies it, and the copy icon after the last word turns into a green tick for 2 seconds. A tap on the title, the amount, the line or the label opens the card. Under the address, the button Call Customer is in the right half, as before; the left half stays free.', 'Before the start, the address, Navigate and Call Customer are shown disabled and show "Start trip first". Call Customer is a primary button.', 'The slider "Start Trip" floats over the list, with no bar. The list keeps room under it, so the last card clears it when the list is scrolled to its end.'] }
 ];
 function caseOf(id) { for (var i = 0; i < CASES.length; i++) if (CASES[i].id === id) return CASES[i]; return null; }
 
@@ -2607,7 +2647,7 @@ function listHTML() {
     return '<div class="dock__grp"><div class="tm-text-body-sm-strong tm-muted">' + esc(g.t) + '</div>' + items + '</div>';
   }).join('');
   return '<div class="dock__head"><div><div class="tm-text-body-lg-strong">Cases to try</div><div class="tm-text-body-sm tm-muted">One for each case in the PRD. Pick one: the prototype sets itself up, then tells you what to try and what you should see.</div></div>' + close + '</div>' +
-    '<div class="dock__body"><div class="tm-notice tm-notice--neutral">' + icon('info-circle') + '<span>A fork of the Trip Flow Prototype (Version 40, PRD v51) for experiments: nothing changed here is in the PRD. Unless a case says otherwise, the phone already allows the camera and the location.</span></div>' + groups + svHTML() + sysHTML() +
+    '<div class="dock__body"><div class="tm-notice tm-notice--neutral">' + icon('info-circle') + '<span>A fork of the Trip Flow Prototype (Version 40, PRD v51) for experiments: nothing changed here is in the PRD. The order cards are the cards of the Rider Orders artifact. Unless a case says otherwise, the phone already allows the camera and the location.</span></div>' + groups + svHTML() + sysHTML() +
     '<div><div class="tm-text-body-sm-strong tm-muted">Design system</div><ul class="proposed tm-text-body-md tm-muted" style="margin:var(--tm-space-sm) 0 0;padding-left:20px">' +
     '<li>[PROPOSED, pending Apurva] Added to the design system for this prototype: the outline tag, tags with an icon, the snowflake icon, the icon tile, the item card, the title row, the state screen, the brand spinner, the quiet scroll area and the swipe control. This prototype uses the design system with those additions, so the two stay the same</li>' +
     '<li>[PROPOSED, pending Apurva] The order card: a tinted address block inside the card (no border, no shadow; the rule says no card inside a card), a location-pin tile in red and green (colour means type here, not state), the glyphs navigation and the solid location pin, which the icon set lacks, and the tag icons: Drop uses home, Prepaid uses circle-check (for the design team to confirm). Call Customer is a secondary button. The camera screen follows the sample: a back arrow, a title, a frame, a line and a round button, in the design system\u2019s dark surface</li>' +
@@ -2790,7 +2830,8 @@ function bind() {
   document.addEventListener('pointerdown', function (e) { var sh = e.target.closest && e.target.closest('.tm-sheet__header'); sy = sh && A.screen === 'recipient' ? e.clientY : null; });
   document.addEventListener('pointerup', function (e) { if (sy !== null && e.clientY - sy > 60 && A.screen === 'recipient') sheetClose(); sy = null; });
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-act],[data-d],[data-sys]'); if (!t) return;
+    var t = e.target.closest('[data-act],[data-d],[data-sys]');
+    if (!t) { var oc = e.target.closest && e.target.closest('[data-open]'); if (oc) openOrder(oc.getAttribute('data-open')); return; }   // a tap anywhere on the card of a Pending for delivery drop opens it (the title, the amount and the address text sit above the overlay button)
     if (t.hasAttribute('data-d')) { dockAct(t.getAttribute('data-d'), { id: t.getAttribute('data-id'), i: t.getAttribute('data-i') }); return; }
     if (t.hasAttribute('data-sys')) { sysAct(t.getAttribute('data-sys')); return; }
     onAct(t.getAttribute('data-act'), t);

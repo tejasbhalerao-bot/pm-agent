@@ -556,22 +556,33 @@ function dirTile(o) {                                    // a circle with a soli
   var pick = o.type === 'Pickup';
   return '<span class="cx-dir ' + (pick ? 'cx-dir--pick' : 'cx-dir--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + '">' + gp() + '</span>';
 }
-function cardHTML(id) {                                  // PRD v50: no box round the address, gaps of 8, the address is one button, Call Customer under it
+/* The order card of the "Rider Orders" artifact: PRD-free experiment. The pin with an arrow (red drop, green pickup, a snowflake badge when cold), "Order #id" with a line "Drop | Cold | Prepaid", the amount and, on a card that opens, a chevron; a grey box with the label "Address", the address and a round navigate button; "Call Customer" in the right half. */
+function pinSVG(pick) {
+  return '<svg viewBox="0 0 96 92" aria-hidden="true"><ellipse class="rc__shadow" cx="48" cy="84" rx="26" ry="2.5"/><path class="rc__body" d="M48 80C46 77 18 58 18 36a30 30 0 0 1 60 0C78 58 50 77 48 80z"/>' +
+    '<path class="rc__arrow" d="' + (pick ? 'M48 50V28M38 36l10-10 10 10' : 'M48 26v22M38 40l10 10 10-10') + '" fill="none" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function refPin(o) {
+  var pick = o.type === 'Pickup';
+  return '<span class="rc__pin ' + (pick ? 'rc__pin--pick' : 'rc__pin--drop') + '" role="img" aria-label="' + (pick ? 'Pickup' : 'Drop') + (o.cold ? ', keep cold' : '') + '">' + pinSVG(pick) + (o.cold ? '<span class="rc__cold">' + icon('snowflake') + '</span>' : '') + '</span>';
+}
+function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if (o.cold) p.push('Cold'); p.push(o.pay === 'COD' ? 'COD' : 'Prepaid'); return p.join(' | '); }
+function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
   var canOpen = st === 'Pending for delivery' && o.type === 'Drop';
-  var copied = A.copied === id, body, off = !(A.v.trip && A.v.trip.started) ? ' aria-disabled="true"' : '';   // PRD v51, Use Cases 1, 2.6: before the start Navigate, Call Customer and the address are shown disabled; each still shows the toast
-  if (done) body = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';
+  var copied = A.copied === id, route, acts = '', off = !(A.v.trip && A.v.trip.started) ? ' aria-disabled="true"' : '';   // before the start Navigate, Call Customer and the address are shown disabled; each still shows the toast
+  if (done) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';
   else {
     var i = o.addr.lastIndexOf(' '), tx = '<p class="cx-addr__text">' + esc(i < 0 ? '' : o.addr.slice(0, i) + ' ') + '<span class="cx-nw">' + esc(o.addr.slice(i + 1)) + '<span class="cx-copy-inline' + (copied ? ' cx-copied' : '') + '" aria-hidden="true">' + icon(copied ? 'check' : 'copy') + '</span></span></p>';
-    body = '<div class="cx-addr cx-addr--flat"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '"' + off + '>' + tx + '</button>' +
-      '<button type="button" class="tm-btn tm-btn--secondary tm-btn--icon" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address"' + off + '>' + gi('navigation') + '</button></div>' +
-      '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '"' + off + '>' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives (PRD v31, Use Case 1)
+    route = '<div class="rc__row"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '"' + off + '>' + tx + '</button>' +
+      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address"' + off + '>' + gi('navigation') + '</button></div>';
+    acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '"' + off + '>' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives
   }
-  return '<article class="tm-card cx-card cx-card--compact' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '">' +
+  return '<article class="tm-card cx-card rc' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '"' + (canOpen ? ' data-open="' + id + '"' : '') + '>' +
     (canOpen ? '<button type="button" class="cx-open" data-act="open" data-id="' + id + '" aria-label="Order #' + id + '. Deliver it: opens the camera"></button>' : '') +
-    '<div class="cx-head"><span class="cx-dirwrap">' + dirTile(o) + '</span><div class="cx-main"><p class="cx-title">Order #' + id + '</p><div class="cx-tags">' + pillsOf(o) + '</div></div>' +
-      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' + body + '</article>';
+    '<div class="rc__head">' + refPin(o) + '<div class="rc__main"><p class="cx-title">Order #' + id + '</p><p class="rc__sub">' + esc(refSub(o)) + '</p></div>' +
+      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div>' + (canOpen ? '<span class="rc__chev" aria-hidden="true">' + icon('chevron-right') + '</span>' : '') + '</div>' +
+    '<div class="rc__route"><p class="rc__label">Address</p>' + route + '</div>' + acts + '</article>';
 }
 function secIsOpen(st) { return !A.secShut[st]; }       // Use Case 1: every section is open; the driver may close "Rescheduled", "Cancelled" and "Delivered", and it stays closed until the trip ends
 function toggleSec(st) { A.secShut[st] = secIsOpen(st); render(); }
@@ -585,11 +596,10 @@ function firstView() {                                    // the cards in the fi
   });
   return { n: Math.round(sum * 10) / 10, whole: whole };
 }
-function roCardHTML(o) {                                 // PRD v32, Use Case 7: an order's card in a trip: the shorter card with the status first among the tags; no button, no chevron, nothing opens
-  return '<article class="tm-card cx-card cx-card--done" aria-label="Order #' + o.id + '">' +
-    '<div class="cx-head"><span class="cx-dirwrap">' + dirTile(o) + '</span><div class="cx-main"><p class="cx-title">Order #' + o.id + '</p><div class="cx-tags">' + statusTag(o.status) + pillsOf(o) + '</div></div>' +
-      '<div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' +
-    '<div class="cx-addr"><p class="cx-addr__text">' + esc(o.addr) + '</p></div></article>';
+function roCardHTML(o) {                                 // Use Case 7: an order's card in a trip, in the same card: the status first in its line; no button, no chevron, nothing opens
+  return '<article class="tm-card cx-card rc cx-card--done" aria-label="Order #' + o.id + '">' +
+    '<div class="rc__head">' + refPin(o) + '<div class="rc__main"><p class="cx-title">Order #' + o.id + '</p><p class="rc__sub">' + esc(refSub(o, o.status)) + '</p></div><div class="cx-amt"><span>' + fmtRs(o.amt) + '</span></div></div>' +
+    '<div class="rc__route"><p class="rc__label">Address</p><p class="cx-addr__text">' + esc(o.addr) + '</p></div></article>';
 }
 function tripHTML() {
   var T = A.v.trip;

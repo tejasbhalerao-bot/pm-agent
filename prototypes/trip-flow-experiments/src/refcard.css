@@ -1,0 +1,29 @@
+/* The order card of the "Rider Orders" artifact (a replica of a third-party screen), on the design system's tokens. A pin with an arrow (red on a drop, green on a pickup, a snowflake badge on a cold order), the order and its line, the amount and a chevron; a grey box with the address and a round navigate button; "Call Customer" in the right half.
+   [PROPOSED] The pin with an arrow and the cold badge are drawn for this prototype; the round navigate button and the chevron on a card are not in the design system. Tokens only. */
+.rc { gap: var(--tm-space-sm); padding: var(--tm-space-md); }
+.rc__head { position: relative; display: flex; align-items: center; gap: var(--tm-space-sm); min-width: 0; }
+.rc__pin { position: relative; flex: none; display: inline-flex; width: var(--tm-space-3xl); height: calc(var(--tm-space-3xl) - var(--tm-space-2xs)); }
+.rc__pin svg { width: 100%; height: 100%; overflow: visible; }
+.rc__shadow { fill: var(--tm-content-primary); opacity: .08; }
+.rc__body { fill: var(--tm-surface-error-strong); }
+.rc__pin--pick .rc__body { fill: var(--tm-surface-success-strong); }
+.rc__arrow { stroke: var(--tm-content-inverse); }
+.rc__cold { position: absolute; right: calc(-1 * var(--tm-space-xs)); bottom: var(--tm-space-2xs); width: var(--tm-space-xl); height: var(--tm-space-xl); display: flex; align-items: center; justify-content: center; border-radius: var(--tm-radius-full); background: var(--tm-surface-primary); box-shadow: 0 0 0 2px var(--tm-surface-secondary); color: var(--tm-content-brand); }
+.rc__cold .tm-icon { width: var(--tm-space-lg); height: var(--tm-space-lg); }
+.rc__main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--tm-space-2xs); }
+.rc .cx-title { position: relative; }
+.rc__sub { position: relative; margin: 0; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-secondary); overflow-wrap: anywhere; }
+.rc .cx-amt { position: relative; }
+.rc__chev { position: relative; flex: none; display: inline-flex; color: var(--tm-content-primary); }
+.rc__chev .tm-icon { width: var(--tm-space-lg); height: var(--tm-space-lg); }
+/* The grey box: the label, the address, the round navigate button. */
+.rc__route { position: relative; display: flex; flex-direction: column; gap: var(--tm-space-xs); padding: var(--tm-space-md); border-radius: var(--tm-radius-lg); background: var(--tm-surface-secondary); }
+.rc__label { margin: 0; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-primary); }
+.rc__row { display: flex; align-items: center; gap: var(--tm-space-sm); }
+.rc__route .cx-addrbtn { margin-left: 0; padding: 0; }
+.rc__nav { position: relative; z-index: 1; flex: none; width: var(--tm-space-3xl); height: var(--tm-space-3xl); min-height: var(--tm-space-3xl); padding: 0; border: 0; border-radius: var(--tm-radius-full); background: var(--tm-surface-brand-subtle); color: var(--tm-content-brand); box-shadow: none; }
+.rc__nav[aria-disabled="true"] { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); }
+/* A read-only card keeps the pin's colour and the title's weight, as in the artifact. */
+.rc.cx-card--done .cx-title, .rc.cx-card--done .cx-amt { color: var(--tm-content-primary); }
+.rc.cx-card--done .rc__sub { color: var(--tm-content-secondary); }
+.rc .cx-acts { margin-top: 0; }

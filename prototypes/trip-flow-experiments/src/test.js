@@ -23,16 +23,16 @@ t('1.1 the Assigned cards are the shorter card, no button, no overlay; the botto
 X.setup('open'); ids = A().v.trip.orderIds; id = ids[0];       // the full card is checked on a started trip, where every order is Pending for delivery
 const c0 = card(id);
 t('card 1: ID, amount, address', c0.querySelector('.cx-title').innerText === 'Order #' + id && c0.querySelector('.cx-amt').innerText.includes('₹1,240') && c0.querySelector('.cx-addr__text').innerText.includes('Indiranagar'));
-t('card 1: tags Drop, COD, Cold, each filled with an icon', [...c0.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join() === 'Drop,COD,Cold' && [...c0.querySelectorAll('.cx-tags .tm-tag')].every(e => !e.classList.contains('tm-tag--outline') && !!e.querySelector('svg')));
-t('card 1: a solid location pin in a red circle, with nothing else on it (no snowflake, no arrow)', !!c0.querySelector('.cx-dir--drop [data-glyph="pin"]') && c0.querySelector('.cx-dir').getAttribute('aria-label') === 'Drop' && !c0.querySelector('.cx-snow') && c0.querySelector('.cx-dir').querySelectorAll('svg').length === 1 && !!c0.querySelector('.cx-tags [data-icon="snowflake"]'));
-t('card 3 (Drop, Prepaid, not cold): the tags Drop and Prepaid, no Cold', [...card(ids[1]).querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join() === 'Drop,Prepaid');
+t('card 1: the line under the order is "Drop | Cold | COD" (text, no tags)', c0.querySelector('.rc__sub').innerText === 'Drop | Cold | COD' && !c0.querySelector('.cx-tags, .tm-tag'));
+t('card 1: a pin with a down arrow, a snowflake badge on a cold order', !!c0.querySelector('.rc__pin--drop .rc__body') && c0.querySelector('.rc__pin').getAttribute('aria-label') === 'Drop, keep cold' && !!c0.querySelector('.rc__pin .rc__arrow') && !!c0.querySelector('.rc__pin .rc__cold [data-icon="snowflake"]'));
+t('card 3 (Drop, Prepaid, not cold): the line "Drop | Prepaid", no snowflake badge', card(ids[1]).querySelector('.rc__sub').innerText === 'Drop | Prepaid' && !card(ids[1]).querySelector('.rc__cold'));
 t('card: Navigate icon, the address button and Call Customer are on the card', !!c0.querySelector('[data-act="nav"]') && c0.querySelector('[data-act="nav"]').innerText.trim() === '' && c0.querySelector('[data-act="copy"]').innerText.includes('Indiranagar') && c0.querySelector('[data-act="call"]').innerText.trim() === 'Call Customer');
-{ const nv = c0.querySelector('[data-act="nav"]').getBoundingClientRect(), cp = c0.querySelector('.cx-copy-inline').getBoundingClientRect(), cl = c0.querySelector('[data-act="call"]').getBoundingClientRect(), cr = c0.getBoundingClientRect(), ad = c0.querySelector('.cx-addr').getBoundingClientRect(), tx = c0.querySelector('.cx-addr__text').getBoundingClientRect();
-  t('card: the copy icon is in the address text, after the last word, on the same line; Navigate stands alone at the right', !!c0.querySelector('.cx-addrbtn .cx-addr__text .cx-nw .cx-copy-inline') && c0.querySelector('.cx-nw').innerText.trim() === '560038' && Math.abs((cp.top + cp.bottom) / 2 - (c0.querySelector('.cx-nw').getBoundingClientRect().top + c0.querySelector('.cx-nw').getBoundingClientRect().bottom) / 2) <= 12 && cp.right <= tx.right + 1 && nv.left >= tx.right - 1 && c0.querySelectorAll('.cx-addr [data-act]').length === 2);
-  t('card: no box round the address: no background, and the row is as tall as the address text or Navigate', getComputedStyle(c0.querySelector('.cx-addr')).backgroundColor === 'rgba(0, 0, 0, 0)' && ad.height <= Math.max(72, tx.height + 24) + 1);
+{ const nv = c0.querySelector('[data-act="nav"]').getBoundingClientRect(), cp = c0.querySelector('.cx-copy-inline').getBoundingClientRect(), cl = c0.querySelector('[data-act="call"]').getBoundingClientRect(), cr = c0.getBoundingClientRect(), ad = c0.querySelector('.rc__route').getBoundingClientRect(), tx = c0.querySelector('.cx-addr__text').getBoundingClientRect();
+  t('card: the copy icon is in the address text, after the last word, on the same line; Navigate stands alone at the right', !!c0.querySelector('.cx-addrbtn .cx-addr__text .cx-nw .cx-copy-inline') && c0.querySelector('.cx-nw').innerText.trim() === '560038' && Math.abs((cp.top + cp.bottom) / 2 - (c0.querySelector('.cx-nw').getBoundingClientRect().top + c0.querySelector('.cx-nw').getBoundingClientRect().bottom) / 2) <= 12 && cp.right <= tx.right + 1 && nv.left >= tx.right - 1 && c0.querySelectorAll('.rc__row [data-act]').length === 2 && parseFloat(getComputedStyle(c0.querySelector('[data-act="nav"]')).borderRadius) >= 20);
+  t('card: the address sits in a grey box under the label "Address"', getComputedStyle(c0.querySelector('.rc__route')).backgroundColor !== 'rgba(0, 0, 0, 0)' && c0.querySelector('.rc__label').innerText === 'Address' && c0.querySelector('.rc__label').getBoundingClientRect().bottom <= tx.top + 1 && ad.top <= c0.querySelector('.rc__label').getBoundingClientRect().top);
   t('card: the copy icon is 16 px and the address button is at least 48 px tall', cp.width <= 16.5 && c0.querySelector('.cx-addrbtn').getBoundingClientRect().height >= 47.5);
   t('card: Call Customer is at the bottom right, the left half of its row is empty', cl.top >= ad.bottom && cl.left >= cr.left + cr.width / 2 - 2 && cl.right <= cr.right);
-  t('card: no chevron on any card', document.querySelectorAll('#screen .cx-card [data-icon="chevron-right"]').length === 0 && !document.querySelector('#screen .tm-item__chev')); }
+  t('card: the chevron shows on a card that opens, and on no other', document.querySelectorAll('#screen .cx-card .rc__chev [data-icon="chevron-right"]').length === document.querySelectorAll('#screen .cx-card[data-open]').length && document.querySelectorAll('#screen .cx-card[data-open]').length > 0 && !document.querySelector('#screen .tm-item__chev')); }
 t('card: no order page, no Order Delivered slider, no back arrow, the one header row with the trip', !document.querySelector('.ord__rows') && !txt().includes('Order Delivered') && !document.querySelector('#screen [data-act="back"]') && !!document.querySelector('#screen .home-head--trip .trip-id') && !document.querySelector('#screen .tm-title-row'));
 t('card: the whole card opens the camera (an overlay button, one tab stop)', c0.querySelectorAll('.cx-open').length === 1 && c0.querySelector('.cx-open').getBoundingClientRect().height >= c0.getBoundingClientRect().height - 2);
 t('card: every button is at least 48 px tall', [...document.querySelectorAll('#screen .cx-card .tm-btn')].every(b => b.getBoundingClientRect().height >= 47.5));
@@ -57,7 +57,7 @@ document.querySelector('#screen .cx-card[aria-label="Order #' + A().v.trip.order
 t('3.1 copy icon: a tick on that card only, no toast', A().copied === A().v.trip.orderIds[1] && card(A().v.trip.orderIds[1]).querySelector('[data-act="copy"]').getAttribute('aria-label') === 'Address copied' && card(id).querySelector('[data-act="copy"]').getAttribute('aria-label') === 'Copy the address' && !toastText());
 await sleep(2300); t('3.1 the tick is gone after 2 seconds', A().copied === false && !document.querySelector('#screen .cx-copied'));
 X.ACT.addpick(); const pk = A().v.trip.orderIds[A().v.trip.orderIds.length - 1]; const pc = card(pk);
-t('3.1 Pickup card: a pin in a green circle, the tags Pickup and Prepaid, three buttons, no camera', !!pc.querySelector('.cx-dir--pick [data-glyph="pin"]') && [...pc.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join() === 'Pickup,Prepaid' && !pc.querySelector('.cx-open') && !!pc.querySelector('[data-act="nav"]') && !!pc.querySelector('[data-act="copy"]') && !!pc.querySelector('[data-act="call"]'));
+t('3.1 Pickup card: a green pin with an up arrow, the line "Pickup | Prepaid", three buttons, no camera, no chevron', !!pc.querySelector('.rc__pin--pick .rc__body') && pc.querySelector('.rc__sub').innerText === 'Pickup | Prepaid' && !pc.querySelector('.rc__chev') && !pc.querySelector('.cx-open') && !!pc.querySelector('[data-act="nav"]') && !!pc.querySelector('[data-act="copy"]') && !!pc.querySelector('[data-act="call"]'));
 openCam(pk); t('3.1 selecting a Pickup card does nothing', A().screen === 'trip' && !A().os);
 X.setup('broken'); X.ACT.mapsfail(); click('#screen [data-act="nav"]'); t('3.2 map message', failToast(M.mapFail));
 X.ACT.copyfail(); click('#screen [data-act="copy"]'); t('3.2 copy message, no tick', failToast(M.copyFail) && !document.querySelector('#screen .cx-copied')); X.ACT.callfail(); click('#screen [data-act="call"]'); t('3.2 call message', failToast(M.callFail));
@@ -82,7 +82,7 @@ X.shutter(); t('4.1 review screen: the same header with "Proof of delivery", Con
 click('[data-act="retake"]'); t('4.2 retake returns to the camera, nothing sent', A().screen === 'camera' && !S().orders[id].proof);
 X.shutter(); X.confirm(); await sleep(1000);
 t('4.1 delivered: trip screen, the card is in the open section Delivered (1), no toast', A().screen === 'trip' && secs().join() === 'Pending for delivery (4),Delivered (1)' && !!card(id) && inSec(id, 'Delivered') && !toastText() && S().orders[id].status === 'Delivered' && !!S().orders[id].proof);
-const dc = card(id); t('4.1 the delivered card is read-only: no buttons, no chevron, no overlay', dc.querySelectorAll('button').length === 0 && !dc.querySelector('[data-icon="chevron-right"]') && dc.classList.contains('cx-card--done'));
+const dc = card(id); t('4.1 the delivered card is read-only: no buttons, no chevron, no overlay', dc.querySelectorAll('button').length === 0 && !dc.querySelector('[data-icon="chevron-right"]') && !dc.querySelector('.rc__chev') && dc.classList.contains('cx-card--done'));
 X.setup('leave'); id = A().v.trip.orderIds[0]; openCam(id); X.shutter(); click('[data-act="camclose"]');
 t('4.3 close drops the photo, back on the trip screen', A().screen === 'trip' && !A().photo && S().orders[id].status === 'Pending for delivery' && !S().orders[id].proof);
 openCam(id); X.ACT.back(); t('4.3 back action from the camera: the trip screen', A().screen === 'trip');
@@ -121,18 +121,16 @@ openCam(id); t('1.7 selecting it does nothing', A().screen === 'trip' && !A().os
 openCam(A().v.trip.orderIds[1]); X.shutter(); X.ACT.cancelhere(); t('1.7 cancelled in the review: the trip screen, a toast, nothing saved', A().screen === 'trip' && !A().photo && toastText().includes('was cancelled') && !Object.values(S().orders).some(o => o.proof));
 
 // ---- the tags: the same form for Drop and Pickup, for COD and Prepaid
-{ X.setup('open'); X.ACT.addpick(); const all = [...document.querySelectorAll('#screen .cx-tags .tm-tag')];
-  const by = n => all.filter(e => e.innerText.trim() === n)[0]; const form = e => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.paddingLeft, s.borderRadius, s.fontSize, s.fontWeight].join('|'); };
-  t('tags: Drop and Pickup have the same form (filled, an icon, same colours and size)', form(by('Drop')) === form(by('Pickup')) && !!by('Drop').querySelector('svg') && !!by('Pickup').querySelector('svg') && by('Drop').innerHTML !== by('Pickup').innerHTML);
-  t('tags: COD and Prepaid have the same form', form(by('COD')) === form(by('Prepaid')) && !!by('COD').querySelector('svg') && !!by('Prepaid').querySelector('svg') && by('COD').innerHTML !== by('Prepaid').innerHTML);
-  t('tags: none is an outline tag on the trip screen', !document.querySelector('#screen .tm-tag--outline')); }
+{ X.setup('open'); X.ACT.addpick(); const subs = [...document.querySelectorAll('#screen .rc__sub')].map(e => e.innerText);
+  t('the line under an order: the type, Cold when it is cold, then the payment mode, separated by " | "', subs.every(s => /^(Drop|Pickup)( \| Cold)? \| (COD|Prepaid)$/.test(s)) && subs.some(s => s.startsWith('Pickup')) && subs.some(s => s.includes('Cold')));
+  t('no tag on the card: the type, the payment mode and Cold are text', !document.querySelector('#screen .cx-card .tm-tag')); }
 
 // ---- 7 the trip history: the order card
 X.setup('hist'); click('[data-act="hist"]'); await sleep(1000); click('[data-act="histtrip"][data-id="12340"]'); await sleep(1000);
-{ const hc = [...document.querySelectorAll('#screen .cx-card')]; const tg = c => [...c.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join();
-  t('7 history: one card for each order, with the trip screen\'s structure', hc.length === 3 && hc[0].querySelector('.cx-title').innerText === 'Order #10247901' && !!hc[0].querySelector('.cx-dir [data-glyph="pin"]') && /₹/.test(hc[0].querySelector('.cx-amt').innerText) && hc[0].querySelector('.cx-addr__text').innerText.length > 20);
-  t('7 history: the status first, then type, payment mode and Cold', tg(hc[0]) === 'Delivered,Drop,Prepaid' && tg(hc[1]) === 'Delivered,Drop,COD,Cold' && tg(hc[2]) === 'Rescheduled,Pickup,Prepaid');
-  t('7 history: the pickup has a green pin; the cards have no button, no chevron, no overlay', !!hc[2].querySelector('.cx-dir--pick') && hc.every(c => c.querySelectorAll('button').length === 0 && !c.querySelector('[data-icon="chevron-right"]') && !c.querySelector('.cx-open')));
+{ const hc = [...document.querySelectorAll('#screen .cx-card')]; const tg = c => c.querySelector('.rc__sub').innerText;
+  t('7 history: one card for each order, with the trip screen\'s structure', hc.length === 3 && hc[0].querySelector('.cx-title').innerText === 'Order #10247901' && !!hc[0].querySelector('.rc__pin svg') && /₹/.test(hc[0].querySelector('.cx-amt').innerText) && hc[0].querySelector('.cx-addr__text').innerText.length > 20);
+  t('7 history: the status first, then type, Cold and payment mode', tg(hc[0]) === 'Delivered | Drop | Prepaid' && tg(hc[1]) === 'Delivered | Drop | Cold | COD' && tg(hc[2]) === 'Rescheduled | Pickup | Prepaid');
+  t('7 history: the pickup has a green pin; the cards have no button, no chevron, no overlay', !!hc[2].querySelector('.rc__pin--pick') && hc.every(c => c.querySelectorAll('button').length === 0 && !c.querySelector('[data-icon="chevron-right"]') && !c.querySelector('.cx-open')));
   t('7 history: the cards do not open', (hc[0].click(), A().screen === 'histtrip')); }
 X.setup('end'); await slide('end'); { const h = S().history[S().history.length - 1];
   t('7 history: the System keeps the amount and the address with the trip', h.orders.length === 4 && h.orders.every(o => o.amt > 0 && o.addr && o.addr.length > 10));
@@ -140,10 +138,11 @@ X.setup('end'); await slide('end'); { const h = S().history[S().history.length -
   t('7 history: the amount and the address do not change when the order changes later', JSON.stringify(S().history[S().history.length - 1].orders.map(o => [o.amt, o.addr])) === before); }
 
 // ---- the solid pin: a filled shape with a hole, in the tile's colour, centred
-{ X.setup('open'); const c = card(A().v.trip.orderIds[0]), tile = c.querySelector('.cx-dir'), sv = tile.querySelector('svg'), pa = sv.querySelector('path');
-  const tr = tile.getBoundingClientRect(), sr = sv.getBoundingClientRect(), br = pa.getBoundingClientRect();
-  t('the pin is solid (filled, no stroke), with a hole (even-odd), in the colour of the tile\'s text', getComputedStyle(sv).fill === getComputedStyle(tile).color && getComputedStyle(sv).stroke === 'none' && pa.getAttribute('fill-rule') === 'evenodd' && /a2\.9/.test(pa.getAttribute('d')));
-  t('the pin is centred in its circle and at least 22 px high', Math.abs((br.left + br.right) / 2 - (tr.left + tr.right) / 2) <= 1.5 && Math.abs((br.top + br.bottom) / 2 - (tr.top + tr.bottom) / 2) <= 1.5 && br.height >= 22); }
+{ X.setup('open'); const c = card(A().v.trip.orderIds[0]), pin = c.querySelector('.rc__pin'), body = pin.querySelector('.rc__body'), arrow = pin.querySelector('.rc__arrow');
+  const probe = v => { const s = document.createElement('span'); s.style.color = 'var(' + v + ')'; document.body.appendChild(s); const col = getComputedStyle(s).color; s.remove(); return col; };
+  t('the pin is filled with the red of the design system, with a white arrow', getComputedStyle(body).fill === probe('--tm-surface-error-strong') && getComputedStyle(arrow).stroke === probe('--tm-content-inverse') && getComputedStyle(arrow).fill === 'none');
+  t('the pin is at least 40 px wide', pin.getBoundingClientRect().width >= 40);
+  X.ACT.addpick(); const pk = card(A().v.trip.orderIds[A().v.trip.orderIds.length - 1]); t('a pickup pin is green', getComputedStyle(pk.querySelector('.rc__body')).fill === probe('--tm-surface-success-strong')); }
 
 // ---- 5 GPS
 X.setup('gpson'); t('5.1 GPS on: nothing about GPS on the trip screen', !txt().includes('GPS'));
@@ -171,12 +170,12 @@ t('the trip screen keeps its place after the camera closes (' + before + ' to ' 
 
 // ---- the copy icon follows the last word, whatever the address
 { X.setup('deliver'); const ids2 = A().v.trip.orderIds; const addrs = ['A-304, Mantri Residency, Bellandur, Bengaluru 560103', 'Flat 402, Shree Krishna Apartments, 15th Cross, Indiranagar, Bengaluru 560038', 'Wework Vaishnavi Signature, WeWork, Varthur Hobli, Bengaluru, Karnataka 560087, India', 'Plot 56'];
-  let okLast = true, okBlock = true, okAlone = true; for (const a of addrs) { A().v.orders[ids2[0]].addr = a; X.render(); const c = card(ids2[0]), cp = c.querySelector('.cx-copy-inline').getBoundingClientRect(), nw = c.querySelector('.cx-nw'), nr = nw.getBoundingClientRect(), ad = c.querySelector('.cx-addr').getBoundingClientRect(), tx = c.querySelector('.cx-addr__text').getBoundingClientRect();
-    okLast = okLast && nw.innerText.trim() === a.split(' ').pop() && cp.left >= nr.left - 1 && cp.right <= nr.right + 1 && ad.height < 125;
-    okBlock = okBlock && ad.height <= Math.max(72, tx.height + 24) + 1;
+  let okLast = true, okBlock = true, okAlone = true; for (const a of addrs) { A().v.orders[ids2[0]].addr = a; X.render(); const c = card(ids2[0]), cp = c.querySelector('.cx-copy-inline').getBoundingClientRect(), nw = c.querySelector('.cx-nw'), nr = nw.getBoundingClientRect(), ad = c.querySelector('.rc__route').getBoundingClientRect(), tx = c.querySelector('.cx-addr__text').getBoundingClientRect();
+    okLast = okLast && nw.innerText.trim() === a.split(' ').pop() && cp.left >= nr.left - 1 && cp.right <= nr.right + 1 && ad.height < 170;
+    okBlock = okBlock && ad.height <= Math.max(tx.height + 8, 56) + c.querySelector('.rc__label').getBoundingClientRect().height + 44;
     okAlone = okAlone && nr.height < 24 && cp.top >= nr.top - 4; }
   t('the copy icon stays with the last word, never alone on a line, for 4 addresses (one word too)', okLast && okAlone);
-  t('the address block never has more than the text plus its padding, or 72 px', okBlock); }
+  t('the address box is the label, the text and its padding, no more', okBlock); }
 
 // ---- the guide
 let bad = [];
@@ -205,7 +204,7 @@ t('2.7 the message is as the PRD says', M.endPos === "Trip Not Ended. Can't read
 // PRD v40: a Pickup in case 1.1; scan sequence on the trip screen; delivery order in the history; no distance (Use Cases 1, 1.1, 6, 7)
 X.setup('assign'); X.ACT.assign(); { const ids = A().v.trip.orderIds, pc = card(ids[1]);
   t('1.1 the five orders: four drops and, second, a Pickup', ids.length === 5 && S().orders[ids[1]].type === 'Pickup' && ids.filter(i => S().orders[i].type === 'Drop').length === 4);
-  t('1.1 the Pickup card: green pin, the tag Pickup, three buttons, nothing opens', !!pc.querySelector('.cx-dir--pick') && [...pc.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).includes('Pickup') && pc.querySelectorAll('[data-act="nav"], [data-act="copy"], [data-act="call"]').length === 3 && !pc.querySelector('.cx-open')); }
+  t('1.1 the Pickup card: green pin, the line starts with Pickup, three buttons, nothing opens', !!pc.querySelector('.rc__pin--pick') && pc.querySelector('.rc__sub').innerText.startsWith('Pickup') && pc.querySelectorAll('[data-act="nav"], [data-act="copy"], [data-act="call"]').length === 3 && !pc.querySelector('.cx-open')); }
 X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orderIds.slice(), order = () => { openSec('Delivered'); return [...document.querySelectorAll('#screen .cx-card')].map(c => c.getAttribute('aria-label').replace('Order #', '')); };
   for (const k of [2, 0, 1]) { openCam(ids[k]); X.shutter(); X.confirm(); await sleep(1100); }
   t('1 the trip screen shows the delivered cards in scan sequence, not in the order they were delivered', order().join() === ids.join());

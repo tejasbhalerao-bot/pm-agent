@@ -5,7 +5,7 @@ logo = (d/"logo-data-uri.txt").read_text().strip()
 globe = "data:image/png;base64," + (d/"globe.b64").read_text().strip()
 core = (d/"core.js").read_text().replace("__LOGO__", logo).replace("__GLOBE__", globe).replace("__BIKE__", json.dumps((d/"bike.svg.txt").read_text())).replace("__FLAG__", json.dumps((d/"flag.svg.txt").read_text()))
 cases = (d/"cases.js").read_text()
-css = (d/"tm.css").read_text() + "\n" + (d/"base_proto.css").read_text() + "\n" + (d/"trip.css").read_text() + "\n" + (d/"card.css").read_text() + "\n" + (d/"splash.css").read_text() + "\n" + (d/"home.css").read_text() + "\n" + (d/"gallery.css").read_text() + "\n" + (d/"sheet.css").read_text() + "\n" + (d/"scan.css").read_text() + "\n" + (d/"compact.css").read_text()
+css = (d/"tm.css").read_text() + "\n" + (d/"base_proto.css").read_text() + "\n" + (d/"trip.css").read_text() + "\n" + (d/"card.css").read_text() + "\n" + (d/"splash.css").read_text() + "\n" + (d/"home.css").read_text() + "\n" + (d/"gallery.css").read_text() + "\n" + (d/"sheet.css").read_text() + "\n" + (d/"scan.css").read_text() + "\n" + (d/"compact.css").read_text() + "\n" + (d/"refcard.css").read_text()
 icons = (d/"tm-icons.js").read_text()
 html = f"""<meta charset="utf-8">
 <title>Trip Flow Experiments</title>
