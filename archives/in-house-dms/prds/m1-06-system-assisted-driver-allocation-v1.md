@@ -43,27 +43,59 @@ Every later part of the delivery journey starts from an order on a driver's trip
 
 ## 3. Use Cases
 
-This PRD adds one module to the Hyperlocal Fleet Management Portal: Trip management. A user creates a trip, scans the orders that go on it and assigns it to a driver. The System checks each scan and each driver, and a user cannot override a check. It applies to every user whose role holds Trip management, in Hyperlocal Forward.
+**What this PRD covers**
+
+This PRD adds one module to the Hyperlocal Fleet Management Portal, Trip management:
+
+- How a user sees and finds trips (Use Case 1).
+- How a user creates a trip: chooses the trip leg, the hub and the driver, scans the orders and creates the trip (Use Case 2).
+- How a user assigns a trip to its driver, and what happens when something changes first (Use Case 3).
+
+**Who it applies to**
+
+- Every user whose role holds Trip management, in Hyperlocal Forward.
 
 **Not in this PRD**
 
 - Return pickups. A pickup has no parcel at the hub to scan.
-- Moving an order to another driver or taking it off a trip (Manual Trip Replanning).
-- The System grouping orders into trips, sequencing the stops and choosing the driver (Batch Creation, Route Optimisation and Automated Driver Allocation, Milestone 2).
-- What the driver sees and does on the trip (Trip Flow), and login and duty (Driver Login, Duty Start & End).
-- The handover scans between people (Handover Validation).
-- Changing the driver or the orders of a Created trip. A user cancels the trip and creates a new one (Use Case 3.5).
 - Hyperlocal Reverse.
+- Changing the driver or the orders of a Created trip. A user cancels the trip and creates a new one (Use Case 3.5).
+
+**Covered in other PRDs**
+
+- Moving an order to another driver or taking it off a trip: Manual Trip Replanning.
+- The System grouping orders into trips, sequencing the stops and choosing the driver: Batch Creation, Route Optimisation and Automated Driver Allocation (Milestone 2).
+- What the driver sees and does on the trip: Trip Flow. Login and duty: Driver Login, Duty Start & End.
+- The handover scans between people: Handover Validation.
 
 **Terms**
 
-- A user is a person whose role holds Trip management. At launch the roles are Admin, Central Logistics Ops, Control Tower, Regional Manager and Executive. Finance does not hold it. The menu shows "Trip management" only to these roles (User Management PRD, Use Case 6). Inside it, every user can do everything for the hubs on their own list.
-- A hub, a user's own list and the serving location dropdown are as in the User Management and Driver Management PRDs.
-- An order is the shipment of the Order Intake PRD. Its AWB has two barcodes: the AWB barcode and the order barcode, which holds the Order ID. The user scans the order barcode.
-- A trip is the orders one driver takes from one hub for one trip leg. It has a Trip ID. The Order Intake PRD calls it a batch.
-- A trip leg is Mid mile or Last mile. A Mid mile trip takes orders from the hub to the next DC on their path. A Last mile trip takes orders from the hub to the Customer. A driver's type is Last mile, Mid mile or Both (Driver Management PRD).
-- A trip is open from the moment it is created until it Ends or is Cancelled. An order is on one open trip at a time.
-- A scan is the user reading an order barcode with a gun scanner connected to their computer, on the scan screen (Handover Validation). The System records the time it receives each scan, from its own clock.
+| Term | Meaning |
+|---|---|
+| User | A person who signs in to the portal and whose role holds Trip management. |
+| Hub | A serving location: a warehouse or a DC (User Management PRD). |
+| Own list | The hubs set for the user's email in User Management. A user with "All locations" has every hub on their own list. |
+| Serving location dropdown | The dropdown in the top bar of the portal. It narrows a screen to one hub, or to all of the user's hubs when "All serving locations" is selected (User Management PRD, Use Case 5). |
+| Order | The shipment the System creates for an order placed on Truemeds. It carries one AWB (Order Intake, AWB Generation & Print PRD). |
+| Order barcode, AWB barcode | The two barcodes on an AWB label. The order barcode is the second one and holds the Order ID. The AWB barcode holds the AWB number. The user scans the order barcode. |
+| Gun scanner | A barcode scanner connected to the user's computer. It enters the code it reads into the scan field. |
+| Scan | The user reading an order barcode with the gun scanner on page 2 of Create trip (Handover Validation). |
+| Path | How an order moves, which the System resolves from its delivery pincode: direct from the warehouse to the Customer, via one DC, or via two DCs (Order Intake PRD). A DC after the hub is a DC that comes later on the order's path than the trip's hub. |
+| Driver type | Last mile, Mid mile or Both (Driver Management PRD). Only a Last mile or Both driver can use the rider app. |
+| Rider app | The app drivers use (Driver Login, Duty Start & End PRD). |
+| On duty | The duty status a Last mile or Both driver sets in the rider app. A Mid mile driver has no duty status (Driver Login, Duty Start & End PRD). |
+| Pincode served | A Last mile or Both driver serves at least one and at most 100 pincodes, set in Driver Management. A Mid mile driver serves none. |
+| Trip | The orders one driver takes from one hub for one trip leg. The Order Intake PRD calls it a batch. |
+| Trip ID | The number the System gives a trip when the user creates it. It shows as "Trip #{Trip ID}". |
+| Trip leg | Mid mile or Last mile. A Mid mile trip takes orders from the hub to the next DC on their path. A Last mile trip takes orders from the hub to the Customer. |
+| Mid-Mile Driver | The driver of a Mid mile trip, whether the driver's type is Mid mile or Both. |
+| Trip status | Created, Assigned, Started, Ended or Cancelled (table below). |
+| Open trip | A trip from the moment it is created until it Ends or is Cancelled. |
+| Ready to go on a trip | An order the System holds at the trip's hub, with no open trip having it: handed over at a warehouse, scanned in at a DC, or back at the hub after a failed delivery. |
+| Order status "Assigned" | The status an order has on the driver's trip until the driver scans it in the rider app (Trip Flow PRD). |
+| Page 1, page 2 | The two pages of Create trip: page 1, Trip details, and page 2, Scan orders (Use Case 2.1). |
+| Chevron | The arrow at the end of a row of a list. Selecting it opens the row. |
+| Sheet | A box that opens over the page and asks the user to choose before anything happens (Use Case 3.5). |
 
 | Trip status | The trip has it when | Set by |
 |---|---|---|
@@ -73,9 +105,22 @@ This PRD adds one module to the Hyperlocal Fleet Management Portal: Trip managem
 | Ended | The Last mile driver ended it, or every order moved off it | Trip Flow |
 | Cancelled | A user cancelled it, or every order left it, while it was Created | Use Cases 3.5, 3.6 |
 
+**Rules for every use case**
+
+| Rule | What happens |
+|---|---|
+| Who can act | Trip management is held at launch by Admin, Central Logistics Ops, Control Tower, Regional Manager and Executive, and not by Finance (User Management PRD, Use Case 6). Every user whose role holds it can do everything in it for the hubs on their own list. |
+| Hubs | The Hub field offers only the hubs on the user's own list. The trip dashboard shows only the hubs the serving location dropdown covers. A trip of another hub shows "You don't have access to this location." (Use Case 1.5). |
+| Checks | The System rejects a scan, a driver or an action that does not fit, says why and records nothing. No user can override it. |
+| One trip for an order | An order is on one open trip at a time. |
+| Time of a scan | The System records the time it receives each scan, from its own clock. |
+| The driver's app | The rider app shows what a user does here as soon as the user does it (Trip Flow PRD). |
+
 **Messages and limits**
 
-- A message in quotes is shown on the screen. A message about a field shows under the field. A message that refuses an action shows as a toast that clears after about 4 seconds. A word in braces, such as {Order ID}, is filled in by the System.
+- A message in quotes is shown on the screen. A word in braces, such as {Order ID}, is filled in by the System.
+- A message about a field shows under the field.
+- A toast is a short message at the bottom of the screen that clears after about 4 seconds. A message that confirms or refuses an action shows as a toast.
 - A message about a scan shows in a notice above the scan field with the button "OK". The scan field takes no scan until the user selects "OK" (Handover Validation).
 - While a button waits for the System, its label changes and it cannot be selected again: "Creating trip…" for "Create trip", "Assigning…" for "Assign trip" and "Cancelling…" for "Cancel trip" in its sheet.
 - The limits are fixed values: 10, 20, 50 or 100 trips to a page. A trip has no limit on its orders.
@@ -246,12 +291,12 @@ Result: a trip with the status Created and its orders on it. Its orders cannot g
 | 3 | The order is already in the table of page 2 | Both | "Order {Order ID} is already scanned." |
 | 4 | The order is cancelled | Both | "Order {Order ID} was cancelled." |
 | 5 | The order is on an open trip | Both | "Order {Order ID} is already on Trip #{Trip ID}." |
-| 6 | The System does not hold the order at the trip's hub, ready to go on a trip | Both | "Order {Order ID} cannot go on this trip. The System shows it {place}." |
+| 6 | The order is not ready to go on a trip at the trip's hub | Both | "Order {Order ID} cannot go on this trip. The System shows it {place}." |
 | 7 | The order's path has no DC after the trip's hub, or the order has no resolved path | Mid mile | "Order {Order ID} has no DC to go to after {Hub name}." |
 | 8 | The order's path has a DC after the trip's hub | Last mile | "Order {Order ID} goes to {DC name} first. Put it on a Mid mile trip." |
 | 9 | The order's delivery pincode is not one the driver serves | Last mile | "Order {Order ID} is for pincode {Pincode}. {Driver name} does not serve it." |
 
-{place} is the System's record of where the order is, in words, for example "at Pune DC", "with a driver", "on hold" or "delivered". An order is ready to go on a trip when the System holds it at the trip's hub (with the Dispatcher at a warehouse, at a DC, or back at the hub after a failed delivery) and no open trip has it.
+{place} is the System's record of where the order is, in words, for example "at Pune DC", "with a driver", "on hold" or "delivered".
 
 #### Use Case 2.5: Edge Case — a scan cannot be checked
 
