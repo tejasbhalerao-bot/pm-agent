@@ -57,8 +57,7 @@ This PRD adds one module to the Hyperlocal Fleet Management Portal, Trip managem
 
 **Not in this PRD**
 
-- Return pickups. A pickup has no parcel at the hub to scan.
-- Hyperlocal Reverse.
+- Return Pickups (part of Returns & RTO).
 - Changing the driver or the orders of a Created trip. A user cancels the trip and creates a new one (Use Case 3.5).
 
 **Covered in other PRDs**
@@ -72,37 +71,28 @@ This PRD adds one module to the Hyperlocal Fleet Management Portal, Trip managem
 
 | Term | Meaning |
 |---|---|
-| User | A person who signs in to the portal and whose role holds Trip management. |
 | Hub | A serving location: a warehouse or a DC (User Management PRD). |
 | Own list | The hubs set for the user's email in User Management. A user with "All locations" has every hub on their own list. |
-| Serving location dropdown | The dropdown in the top bar of the portal. It narrows a screen to one hub, or to all of the user's hubs when "All serving locations" is selected (User Management PRD, Use Case 5). |
 | Order | The shipment the System creates for an order placed on Truemeds. It carries one AWB (Order Intake, AWB Generation & Print PRD). |
 | Order barcode, AWB barcode | The two barcodes on an AWB label. The order barcode is the second one and holds the Order ID. The AWB barcode holds the AWB number. The user scans the order barcode. |
-| Gun scanner | A barcode scanner connected to the user's computer. It enters the code it reads into the scan field. |
-| Scan | The user reading an order barcode with the gun scanner on page 2 of Create trip (Handover Validation). |
 | Path | How an order moves, which the System resolves from its delivery pincode: direct from the warehouse to the Customer, via one DC, or via two DCs (Order Intake PRD). A DC after the hub is a DC that comes later on the order's path than the trip's hub. |
 | Driver type | Last mile, Mid mile or Both (Driver Management PRD). Only a Last mile or Both driver can use the rider app. |
-| Rider app | The app drivers use (Driver Login, Duty Start & End PRD). |
 | On duty | The duty status a Last mile or Both driver sets in the rider app. A Mid mile driver has no duty status (Driver Login, Duty Start & End PRD). |
 | Pincode served | A Last mile or Both driver serves at least one and at most 100 pincodes, set in Driver Management. A Mid mile driver serves none. |
 | Trip | The orders one driver takes from one hub for one trip leg. The Order Intake PRD calls it a batch. |
-| Trip ID | The number the System gives a trip when the user creates it. It shows as "Trip #{Trip ID}". |
 | Trip leg | Mid mile or Last mile. A Mid mile trip takes orders from the hub to the next DC on their path. A Last mile trip takes orders from the hub to the Customer. |
 | Mid-Mile Driver | The driver of a Mid mile trip, whether the driver's type is Mid mile or Both. |
-| Trip status | Created, Assigned, Started, Ended or Cancelled (table below). |
 | Open trip | A trip from the moment it is created until it Ends or is Cancelled. |
 | Ready to go on a trip | An order the System holds at the trip's hub, with no open trip having it: handed over at a warehouse, scanned in at a DC, or back at the hub after a failed delivery. |
 | Order status "Assigned" | The status an order has on the driver's trip until the driver scans it in the rider app (Trip Flow PRD). |
 | Page 1, page 2 | The two pages of Create trip: page 1, Trip details, and page 2, Scan orders (Use Case 2.1). |
-| Chevron | The arrow at the end of a row of a list. Selecting it opens the row. |
-| Sheet | A box that opens over the page and asks the user to choose before anything happens (Use Case 3.5). |
 
 | Trip status | The trip has it when | Set by |
 |---|---|---|
 | Created | A user created it and has not assigned it. Its orders are on it. No driver sees it | Use Case 2 |
-| Assigned | A user assigned it. A Last mile driver has not started it | Use Case 3 |
-| Started | The Last mile driver started it | Trip Flow |
-| Ended | The Last mile driver ended it, or every order moved off it | Trip Flow |
+| Assigned | A user gave it to its driver. On a Last mile trip it stays Assigned until the driver starts it | Use Case 3 |
+| Started | The driver started a Last mile trip | Trip Flow, for a Last mile trip |
+| Ended | The driver ended a Last mile trip, or every order moved off it | Trip Flow, for a Last mile trip |
 | Cancelled | A user cancelled it, or every order left it, while it was Created | Use Cases 3.5, 3.6 |
 
 **Rules for every use case**
@@ -119,9 +109,6 @@ This PRD adds one module to the Hyperlocal Fleet Management Portal, Trip managem
 **Messages and limits**
 
 - A message in quotes is shown on the screen. A word in braces, such as {Order ID}, is filled in by the System.
-- A message about a field shows under the field.
-- A toast is a short message at the bottom of the screen that clears after about 4 seconds. A message that confirms or refuses an action shows as a toast.
-- A message about a scan shows in a notice above the scan field with the button "OK". The scan field takes no scan until the user selects "OK" (Handover Validation).
 - While a button waits for the System, its label changes and it cannot be selected again: "Creating trip…" for "Create trip", "Assigning…" for "Assign trip" and "Cancelling…" for "Cancel trip" in its sheet.
 - The limits are fixed values: 10, 20, 50 or 100 trips to a page. A trip has no limit on its orders.
 
