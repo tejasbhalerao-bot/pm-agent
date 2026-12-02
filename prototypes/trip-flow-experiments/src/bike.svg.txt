@@ -1,0 +1,16 @@
+<svg class="art-bike" viewBox="28 62 640 400" aria-hidden="true" focusable="false">
+<g fill="currentColor" stroke="none">
+<circle cx="140" cy="360" r="98"/><circle cx="575" cy="365" r="92"/>
+<path d="M62 160L192 178L198 200L312 224L300 264L252 252L112 196Z"/>
+<path d="M300 264C302 212 332 172 380 156C418 160 452 172 470 180L492 206L508 238L472 300L464 326C468 352 464 384 440 399L276 401L238 344L258 324L228 302Z"/>
+<path d="M486 152L522 140L560 232L514 252L480 202Z"/>
+<path d="M98 304L226 350L226 380L118 336Z"/>
+<ellipse cx="452" cy="84" rx="12" ry="19"/>
+<path d="M432 148L472 164" stroke="currentColor" stroke-width="17" stroke-linecap="round" fill="none"/>
+<path d="M452 152L451 100" stroke="currentColor" stroke-width="9" stroke-linecap="round" fill="none"/>
+<path d="M512 250L566 346" stroke="currentColor" stroke-width="15" stroke-linecap="round" fill="none"/>
+<path d="M30 266L84 206" stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none"/>
+</g>
+<circle cx="140" cy="360" r="68" fill="var(--sp-bg)"/><circle cx="575" cy="365" r="62" fill="var(--sp-bg)"/>
+<circle cx="140" cy="360" r="35" fill="currentColor"/><circle cx="575" cy="365" r="32" fill="currentColor"/>
+</svg>

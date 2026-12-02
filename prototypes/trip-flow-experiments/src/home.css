@@ -1,0 +1,8 @@
+/* [PROPOSED] The home screen (PRD v42, Use Case 7): a brand tile and the waiting message. Tokens only. */
+.tile--brand { background: var(--tm-surface-brand-subtle); color: var(--tm-content-brand); }
+.ft__art { display: block; --sp-bg: var(--tm-surface-secondary); color: var(--tm-content-tertiary); }
+.ft__art svg { display: block; width: 100%; height: auto; }
+.ft--wait { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-md); text-align: center; }
+.ft--wait .ft__art { width: calc(var(--tm-space-3xl) * 2.4); }
+.ft--wait p { margin: 0; }
+.ft__sub { color: var(--tm-content-secondary); }

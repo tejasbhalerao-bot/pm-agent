@@ -1,0 +1,38 @@
+/* The trip screen (PRD v50, Use Case 1): one header row, folding sections, one address button, a floating slider. Tokens only. Anything the design system lacks is marked [PROPOSED]. */
+/* One header row: the logo and "Rider App" on the left, "Trip #id" on the right. */
+.home-head--trip { padding-right: var(--tm-space-page); }
+.home-head--trip .trip-id { flex: none; font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-semibold); font-variant-numeric: tabular-nums; color: var(--tm-content-primary); }
+/* The slider (or the button) floats over the list, with no bar; the list keeps room under it so the last card clears it. */
+.scr--float { position: relative; }
+.scr--float .scr__body { padding-bottom: calc(var(--tm-space-3xl) + var(--tm-space-3xl) + var(--tm-space-sm)); }
+.scr--float .tm-actionbar { position: absolute; left: 0; right: 0; bottom: 0; background: transparent; box-shadow: none; border-radius: 0; pointer-events: none; }
+.scr--float .tm-actionbar > * { pointer-events: auto; }
+.scr--float .tm-swipe__track, .scr--float .tm-actionbar > .tm-btn { box-shadow: var(--tm-shadow-secondary); }
+/* [PROPOSED] A section heading that folds: "Rescheduled", "Cancelled" and "Delivered" are closed at first, a row with a chevron. */
+.sect--fold .sec-h { margin: 0; }
+.sec-toggle { width: 100%; min-height: var(--tm-space-3xl); display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-sm); padding: 0; margin: 0; border: 0; background: transparent; font: inherit; text-align: left; cursor: pointer; color: var(--tm-content-primary); }
+.sec-toggle .t { font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-semibold); }
+.sec-toggle .tm-icon { color: var(--tm-content-secondary); }
+.sec-toggle:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; border-radius: var(--tm-radius-sm); }
+.sect--fold .tm-card-list { margin-top: var(--tm-space-xs); }
+/* The card: no box around the address, gaps of 8. */
+.cx-card--compact { gap: var(--tm-space-sm); }
+.cx-addr--flat { padding: 0; background: transparent; gap: var(--tm-space-sm); }
+.cx-addrbtn { position: relative; z-index: 1; flex: 1; min-width: 0; display: flex; align-items: center; min-height: var(--tm-space-3xl); margin: 0; padding: var(--tm-space-xs); margin-left: calc(-1 * var(--tm-space-xs)); border: 0; border-radius: var(--tm-radius-sm); background: transparent; font: inherit; text-align: left; cursor: pointer; color: var(--tm-content-secondary); }
+.cx-addrbtn .cx-addr__text { flex: none; width: 100%; }
+.cx-addrbtn:active { background: var(--tm-surface-tertiary); }
+.cx-addrbtn:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+.cx-addrbtn .cx-copy-inline { pointer-events: none; }
+.cx-addrbtn .cx-copy-inline::before { content: none; }
+.cx-addrbtn.cx-copied { color: var(--tm-content-secondary); }
+.cx-addrbtn.cx-copied .cx-copy-inline { color: var(--tm-content-success); }
+.cx-card--compact.cx-card--done .cx-addr__text { padding: 0; }
+
+/* Before the start: the address is shown disabled, like Navigate and Call Customer (PRD v51). A tap on any of them still shows the toast. */
+.cx-addrbtn[aria-disabled="true"] { color: var(--tm-content-disabled); }
+.cx-addrbtn[aria-disabled="true"]:active { background: transparent; }
+.cx-addrbtn[aria-disabled="true"] .cx-copy-inline { color: var(--tm-content-disabled); }
+/* [PROPOSED] A disabled swipe: the grey look of the design system's loading swipe, with no movement. "End Trip" while an order is Assigned or Pending for delivery. */
+.tm-swipe--disabled.tm-swipe--off .tm-swipe__track, .scr--float .tm-swipe--disabled.tm-swipe--off .tm-swipe__track { background: var(--tm-surface-tertiary); box-shadow: inset 0 0 0 1px var(--tm-border-disabled); }
+.tm-swipe--disabled.tm-swipe--off .tm-swipe__label, .tm-swipe--disabled.tm-swipe--off .tm-swipe__hint { color: var(--tm-content-disabled); }
+.tm-swipe--disabled.tm-swipe--off .tm-swipe__thumb { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); box-shadow: none; cursor: default; }

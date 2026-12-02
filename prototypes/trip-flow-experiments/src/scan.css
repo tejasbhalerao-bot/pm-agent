@@ -1,0 +1,27 @@
+/* Scan screen (PRD v47, Use Case 9). [PROPOSED] a camera surface with a wide frame, as the camera screen has, and a light panel with the counter and the list "Left to scan". */
+.scan { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--tm-content-primary); color: var(--tm-content-inverse); }
+.scan__view { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-sm); padding: var(--tm-space-sm) var(--tm-space-xl) var(--tm-space-md); overflow: hidden; }
+.scan__frame { flex: none; position: relative; width: 100%; height: calc(var(--tm-space-3xl) * 1.5); }
+.scan__frame i { position: absolute; width: var(--tm-space-xl); height: var(--tm-space-xl); border: var(--tm-space-2xs) solid var(--tm-content-inverse); }
+.scan__frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: var(--tm-radius-lg); }
+.scan__frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: var(--tm-radius-lg); }
+.scan__frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: var(--tm-radius-lg); }
+.scan__frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: var(--tm-radius-lg); }
+.scan__frame b { position: absolute; left: var(--tm-space-md); right: var(--tm-space-md); top: 50%; height: var(--tm-space-2xs); background: var(--tm-content-inverse); opacity: .55; }
+.scan__line { margin: 0; text-align: center; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-inverse); text-wrap: balance; }
+.scan__stand { margin: 0; text-align: center; font-size: var(--tm-font-size-body-sm); line-height: var(--tm-font-lineheight-xs); color: var(--tm-content-tertiary); }
+.scan__bag { width: 100%; display: flex; flex-direction: column; align-items: center; gap: var(--tm-space-xs); }
+.scan__bag .tm-chip-group { justify-content: center; gap: var(--tm-space-xs); }
+.scan__panel { flex: none; display: flex; flex-direction: column; background: var(--tm-surface-primary); color: var(--tm-content-primary); border-top-left-radius: var(--tm-radius-xl); border-top-right-radius: var(--tm-radius-xl); padding-top: var(--tm-space-md); padding-bottom: var(--tm-space-page); }
+.scan__count { margin: 0; padding: 0 var(--tm-space-page) var(--tm-space-xs); }
+.scan__head { margin: 0; padding: 0 var(--tm-space-page) var(--tm-space-2xs); color: var(--tm-content-secondary); }
+.scan__list { list-style: none; margin: 0; padding: 0 var(--tm-space-page); display: flex; flex-direction: column; max-height: calc(var(--tm-space-3xl) * 4.7); overflow-y: auto; }
+.scan__row { display: flex; align-items: center; justify-content: flex-start; gap: var(--tm-space-md); min-height: calc(var(--tm-space-3xl) - var(--tm-space-sm)); font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-variant-numeric: tabular-nums; }
+.scan__row + .scan__row { border-top: 1px solid var(--tm-border-subtle); }
+.scan__row .tm-tag { margin-left: auto; }
+.scan .off { padding-bottom: var(--tm-space-lg); }
+.scan .off .tm-btn--secondary { background: var(--tm-surface-primary); }
+/* [PROPOSED] A section heading with a button on its right: "Assigned" on a started trip. */
+.sect__head { display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-md); margin-bottom: var(--tm-space-xs); }
+.sect__head .tm-section-title { margin: 0; }
+.sect__head .tm-btn--sm { flex: none; min-height: var(--tm-space-2xl); padding: var(--tm-space-xs) var(--tm-space-md); }

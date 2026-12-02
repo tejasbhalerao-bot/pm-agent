@@ -1,0 +1,142 @@
+/* ============================================================================
+   Prototype layer. Tokens only: no hex, no --tm-core-*. Layout per RULES section 7
+   (9:16 phone frame, one scroll area, overlays inside the frame, panels beside it).
+   Anything not in the design system is marked [PROPOSED] and listed in the guide panel.
+   ============================================================================ */
+html, body { background: var(--tm-surface-tertiary); }
+.proto {
+  min-height: 100vh; box-sizing: border-box;
+  padding-block: var(--tm-space-xl);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.stage { display: flex; justify-content: center; align-items: flex-start; }
+.frame-wrap { display: flex; justify-content: center; }
+/* The cases dock sits on the right, as in the portal prototype; the frame stays centred in what is left */
+.proto { --dockw: clamp(300px, 34vw, 380px); }
+@media (min-width: 720px) { .proto.has-dock .stage { margin-right: var(--dockw); } }
+
+/* Phone frame (RULES section 7) */
+.frame {
+  --fh: clamp(640px, calc(100vh - 48px), 800px);
+  position: relative; display: flex; flex-direction: column; overflow: hidden; transform: translateZ(0);
+  height: var(--fh); width: calc(var(--fh) * 9 / 16);
+  background: var(--tm-surface-primary);
+  border: 1px solid var(--tm-border-strong); border-radius: var(--tm-radius-3xl); box-shadow: var(--tm-shadow-secondary);
+}
+@media (max-width: 767px) {
+  /* RULES section 7.1: below 768px the app is the screen, edge to edge; the dock follows below it */
+  .proto { padding-inline: 0; padding-block: 0; }
+  .frame { width: 100%; height: min(100vh, 820px); border-radius: var(--tm-radius-none); border-width: 0 0 1px 0; box-shadow: none; }
+}
+#screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+
+/* Screens */
+.scr { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--tm-surface-primary); }
+.scr--grey { background: var(--tm-surface-secondary); }
+.scr__top { flex: none; display: flex; align-items: center; padding: var(--tm-space-xs) var(--tm-space-sm); }
+.scr__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--tm-space-page) var(--tm-space-page); display: flex; flex-direction: column; }
+.scr__title { margin: 0; text-wrap: balance; }
+.scr__lead { margin: var(--tm-space-sm) 0 0; }
+.gap-section { margin-top: var(--tm-space-2xl); }
+.gap-related { margin-top: var(--tm-space-lg); }
+.num { font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-primary); white-space: nowrap; }
+
+/* Welcome */
+.welcome__logo { flex: 1; display: flex; align-items: center; justify-content: center; }
+.welcome__foot { flex: none; padding: var(--tm-space-page) var(--tm-space-page) calc(var(--tm-space-page) + env(safe-area-inset-bottom, 0px)); }
+
+/* Inline link inside the resend line: brand colour, underline, hit area grown not the text (RULES 8.6) */
+.link-inline {
+  display: inline-block; padding: var(--tm-space-md) var(--tm-space-sm); margin: calc(-1 * var(--tm-space-md)) calc(-1 * var(--tm-space-sm));
+  background: transparent; border: 0; cursor: pointer; font: inherit; font-weight: var(--tm-font-weight-semibold);
+  color: var(--tm-content-brand); text-decoration: underline; text-underline-offset: 3px;
+}
+.link-inline:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; border-radius: var(--tm-radius-xs); }
+
+/* Home */
+.home-head {
+  flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-md);
+  min-height: calc(var(--tm-space-3xl) + var(--tm-space-lg)); padding: var(--tm-space-sm) var(--tm-space-sm) var(--tm-space-sm) var(--tm-space-page);
+  background: var(--tm-surface-primary); box-shadow: var(--tm-shadow-header);
+}
+.home-head img { display: block; width: 130px; height: 31px; }
+.scr__body--home { padding-top: var(--tm-space-page); gap: var(--tm-space-lg); }
+/* Home hero: the duty status is the screen. Composed from tokens and existing classes (icon tile as hero, value display, supporting line). */
+.duty { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-lg); text-align: center; padding: var(--tm-space-2xl) 0; }
+.duty__tile { width: calc(var(--tm-space-3xl) + var(--tm-space-xl)); height: calc(var(--tm-space-3xl) + var(--tm-space-xl)); border-radius: var(--tm-radius-full); display: flex; align-items: center; justify-content: center; }
+.duty__tile .tm-icon { width: 32px; height: 32px; }
+.duty__tile--on { background: var(--tm-surface-success-subtle); color: var(--tm-content-success); box-shadow: inset 0 0 0 1px var(--tm-surface-success-medium); }
+.duty__tile--off { background: var(--tm-surface-tertiary); color: var(--tm-content-secondary); box-shadow: inset 0 0 0 1px var(--tm-border-default); }
+.duty__text { display: flex; flex-direction: column; gap: var(--tm-space-xs); }
+.duty__notice { align-self: stretch; text-align: left; }
+
+
+/* Brand lockup (logo, unchanged, plus the product name as text) [PROPOSED: needs the design team's approval] */
+.lockup { display: flex; align-items: center; gap: var(--tm-space-sm); min-width: 0; }
+.lockup--lg { gap: var(--tm-space-md); }
+.lockup img { display: block; width: 130px; height: 31px; flex: none; }
+.lockup__sep { width: 1px; height: 24px; background: var(--tm-border-default); flex: none; }
+.lockup--lg .lockup__sep { height: 32px; }
+.lockup__name { font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-primary); white-space: nowrap; }
+.lockup__name--lg { font-size: var(--tm-font-size-title-sm); line-height: var(--tm-font-lineheight-lg); }
+.scr__notice { flex: none; padding: var(--tm-space-page) var(--tm-space-page) 0; }
+.resend-line { display: block; }
+.duty--flip .duty__tile, .duty--flip .duty__text { animation: dutyIn 280ms ease-out both; }
+@keyframes dutyIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .duty--flip .duty__tile, .duty--flip .duty__text { animation: none; } }
+.frame .tm-overlay, .frame .tm-sheet { position: absolute; }
+
+/* Mock OS number keypad: exempt from the design system (RULES checklist, approved exceptions) but built from tokens */
+.kb { flex: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--tm-space-sm); padding: var(--tm-space-sm); background: var(--tm-surface-tertiary); }
+.kb__key {
+  height: var(--tm-space-3xl); border: 0; border-radius: var(--tm-radius-md); cursor: pointer; font-family: var(--tm-font);
+  font-size: var(--tm-font-size-title-sm); line-height: var(--tm-font-lineheight-lg); font-weight: var(--tm-font-weight-medium);
+  background: var(--tm-surface-primary); color: var(--tm-content-primary); box-shadow: var(--tm-shadow-tertiary);
+  display: flex; align-items: center; justify-content: center;
+}
+.kb__key:active { background: var(--tm-surface-secondary); }
+.kb__key--blank { visibility: hidden; }
+.kb[hidden] { display: none; }
+@media (pointer: coarse) { .kb { display: none !important; } }
+
+/* Toast sits inside the frame, above the action bar */
+.frame > .tm-toast { position: absolute; }
+
+/* Cases dock (demo aid, not part of the app). Same pattern as the portal prototype: a docked right pane, a list of cases,
+   then one case at a time with what to try and what you should see. */
+.dock {
+  position: fixed; top: 0; right: 0; bottom: 0; width: var(--dockw); z-index: 800; box-sizing: border-box;
+  display: flex; flex-direction: column; background: var(--tm-surface-primary); border-left: 1px solid var(--tm-border-subtle);
+}
+.dock[hidden] { display: none; }
+.dock__head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tm-space-sm); padding: var(--tm-space-lg); border-bottom: 1px solid var(--tm-border-subtle); }
+.dock__body { flex: 1; min-height: 0; overflow: auto; padding: var(--tm-space-lg); display: flex; flex-direction: column; gap: var(--tm-space-lg); }
+.dock__foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: var(--tm-space-md); padding: var(--tm-space-md) var(--tm-space-lg); border-top: 1px solid var(--tm-border-subtle); }
+.dock__grp { display: flex; flex-direction: column; gap: var(--tm-space-xs); }
+.dock p, .dock ol, .dock ul { margin: 0; }
+.dock__steps, .dock__see { margin: var(--tm-space-sm) 0 0; padding-left: var(--tm-space-xl); display: flex; flex-direction: column; gap: var(--tm-space-sm); font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); }
+.dock__done { display: inline-flex; vertical-align: middle; margin-left: var(--tm-space-xs); color: var(--tm-content-success); }
+.dock__open { position: fixed; right: var(--tm-space-lg); bottom: var(--tm-space-lg); z-index: 800; }
+.dock__open[hidden] { display: none; }
+.dock details { border-top: 1px solid var(--tm-border-subtle); padding-top: var(--tm-space-md); }
+.dock summary { cursor: pointer; font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-primary); min-height: var(--tm-space-3xl); display: flex; align-items: center; }
+.dock summary { justify-content: space-between; }
+.dock details[open] summary .tm-icon { transform: rotate(180deg); }
+.dock summary:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+.dock__sys { display: flex; flex-direction: column; gap: var(--tm-space-lg); padding-bottom: var(--tm-space-sm); }
+.dock__sys h3 { margin: 0 0 var(--tm-space-sm); }
+.btn-row { display: flex; flex-wrap: wrap; gap: var(--tm-space-sm); }
+.sms { display: flex; flex-direction: column; gap: var(--tm-space-2xs); padding: var(--tm-space-md); border: 1px solid var(--tm-border-subtle); border-radius: var(--tm-radius-md); background: var(--tm-surface-secondary); }
+.sms__meta { display: flex; justify-content: space-between; gap: var(--tm-space-sm); color: var(--tm-content-secondary); }
+.sms__code { font-weight: var(--tm-font-weight-semibold); font-variant-numeric: tabular-nums; color: var(--tm-content-primary); }
+.sys-table { width: 100%; border-collapse: collapse; }
+.sys-table th { text-align: left; font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-secondary); padding: var(--tm-space-xs) var(--tm-space-sm) var(--tm-space-xs) 0; }
+.sys-table td { padding: var(--tm-space-xs) var(--tm-space-sm) var(--tm-space-xs) 0; border-top: 1px solid var(--tm-border-subtle); vertical-align: middle; }
+.sys-table .tm-num { font-variant-numeric: tabular-nums; }
+.proposed li + li { margin-top: var(--tm-space-xs); }
+@media (max-width: 719px) {
+  .dock { position: static; width: auto; border-left: 0; border-top: 1px solid var(--tm-border-subtle); }
+  .dock__body { overflow: visible; }
+}
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

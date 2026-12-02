@@ -1,0 +1,7 @@
+/* The recipient sheet (PRD v46, Use Case 4): the design system's bottom sheet and overlay inside the phone frame. Tokens only. */
+.frame .tm-overlay { position: absolute; inset: 0; z-index: 34; }
+.frame .tm-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 35; max-height: 92%; overflow-y: auto; }
+.tm-sheet .tm-sheet__body { display: flex; flex-direction: column; gap: var(--tm-space-lg); }
+.tm-sheet .tm-chip-group { gap: var(--tm-space-sm); }
+.tm-sheet .tm-field { gap: var(--tm-space-xs); }
+.tm-sheet .tm-sheet__actions { margin-top: var(--tm-space-lg); }

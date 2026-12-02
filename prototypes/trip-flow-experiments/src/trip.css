@@ -1,0 +1,110 @@
+/* ============================================================================
+   Trip Flow layer. Tokens only: no hex, no --tm-core-*. Anything the design system does not have
+   is marked [PROPOSED] here and listed in the guide panel.
+   ============================================================================ */
+
+/* Trip screen: sections of order cards */
+.scr__body--list { padding-top: var(--tm-space-lg); gap: var(--tm-space-2xl); }
+.sect { display: flex; flex-direction: column; }
+.sect > .tm-section-title { margin-bottom: var(--tm-space-xs); }
+.ordrow { width: 100%; box-sizing: border-box; background: transparent; border: 0; border-radius: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.ordrow:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; border-radius: var(--tm-radius-sm); }
+.ordrow .tm-row__main, .ordrow .tm-row__title { display: block; }
+.ordrow .tm-row__title { font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-variant-numeric: tabular-nums; }
+.ordrow .tm-row__line { margin-top: var(--tm-space-xs); justify-content: flex-start; gap: var(--tm-space-md); }
+.ordrow .tm-row__chevron { width: 20px; height: 20px; }
+.sect > .ordrow + .ordrow { border-top: 1px solid var(--tm-border-subtle); }
+
+/* Order page */
+/* Order page: a grey page with white cards. [PROPOSED] Detail rows (name left, value right), not yet in the design system. */
+.ord { gap: var(--tm-space-lg); }
+.ord .tm-card { border-radius: var(--tm-radius-xl); }
+.ord__addr { display: flex; align-items: flex-start; gap: var(--tm-space-sm); }
+.ord__addr-text { flex: 1; min-width: 0; }
+.ord__addr-text .lbl { display: block; color: var(--tm-content-secondary); font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-semibold); }
+.ord__addr-text .val { display: block; margin-top: var(--tm-space-xs); font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); }
+.ord__addr .tm-btn--icon { flex: none; margin: calc(-1 * var(--tm-space-md)) calc(-1 * var(--tm-space-md)) 0 0; }
+.ord__acts { display: grid; grid-template-columns: 1fr 1fr; gap: var(--tm-space-sm); }
+.ord__acts .tm-btn { min-width: 0; white-space: nowrap; }
+.ord__rows { display: flex; flex-direction: column; padding-block: var(--tm-space-sm); }
+.ord__row { display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-md); min-height: var(--tm-space-3xl); }
+.ord__row + .ord__row { border-top: 1px solid var(--tm-border-subtle); }
+.ord__k { font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-secondary); }
+.ord__v { font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-primary); text-align: right; }
+.ord__tick { color: var(--tm-content-success); }
+.ord__final { margin: 0; color: var(--tm-content-secondary); }
+
+/* [PROPOSED] Camera and review screens. In the real app these are the phone's own camera; here they stand in for it.
+   The viewer header is the design system's; the shutter is the one new element. No illustration: the photograph is a plain stand-in. */
+.cam { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--tm-content-primary); color: var(--tm-content-inverse); }
+/* The camera screen (PRD v31, Use Case 4): a back arrow, the title and the order ID, a frame, one line, a round button. [PROPOSED] stand-in for the camera's view. */
+.cam__head { flex: none; display: flex; align-items: center; gap: var(--tm-space-sm); padding: var(--tm-space-sm) var(--tm-space-page) var(--tm-space-sm) var(--tm-space-sm); }
+.cam__titles { min-width: 0; }
+.cam__title { font-size: var(--tm-font-size-title-sm); line-height: var(--tm-font-lineheight-lg); font-weight: var(--tm-font-weight-semibold); color: var(--tm-content-inverse); }
+.cam__sub { font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-tertiary); }
+.cam__view { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: var(--tm-space-lg); padding: var(--tm-space-2xl) var(--tm-space-xl) var(--tm-space-xl); }
+.cam__frame { position: relative; flex: 1; min-height: 0; width: 100%; }
+.cam__frame i { position: absolute; width: var(--tm-space-2xl); height: var(--tm-space-2xl); border: var(--tm-space-2xs) solid var(--tm-content-inverse); }
+.cam__frame i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: var(--tm-radius-lg); }
+.cam__frame i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: var(--tm-radius-lg); }
+.cam__frame i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: var(--tm-radius-lg); }
+.cam__frame i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: var(--tm-radius-lg); }
+.cam__line { margin: 0; text-align: center; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-medium); color: var(--tm-content-inverse); text-wrap: balance; }
+.cam__stand { margin: 0; text-align: center; font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); color: var(--tm-content-tertiary); }
+.cam__bar { flex: none; display: flex; justify-content: center; padding: var(--tm-space-lg) var(--tm-space-page) calc(var(--tm-space-xl) + env(safe-area-inset-bottom, 0px)); }
+.shutter { position: relative; width: calc(var(--tm-space-3xl) + var(--tm-space-xl)); height: calc(var(--tm-space-3xl) + var(--tm-space-xl)); box-sizing: border-box; border-radius: var(--tm-radius-full); border: var(--tm-space-xs) solid var(--tm-content-inverse); background: transparent; cursor: pointer; padding: 0; }
+.shutter::after { content: ""; position: absolute; inset: var(--tm-space-xs); border-radius: var(--tm-radius-full); background: var(--tm-content-inverse); }
+.shutter:active::after { background: var(--tm-surface-tertiary); }
+.shutter:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 4px; }
+.photo { flex: 1; min-height: 0; margin: var(--tm-space-page); border-radius: var(--tm-radius-lg); background: var(--tm-surface-tertiary); color: var(--tm-content-secondary); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-sm); }
+.photo .tm-icon { width: 32px; height: 32px; }
+.cam--review { background: var(--tm-surface-primary); color: var(--tm-content-primary); }
+.cam--review .cam__title { color: var(--tm-content-primary); }
+.cam--review .cam__sub { color: var(--tm-content-secondary); }
+.cam--review .tm-btn--on-dark { color: var(--tm-content-primary); }
+/* Stand-ins for what the phone does: its own prompts, other apps, its notification tray, its settings.
+   Prototype aids, not app screens; built from tokens, like the mock keypad. */
+.os-scrim { position: absolute; inset: 0; z-index: 30; background: rgb(0 0 0 / calc(var(--tm-overlay-default) * 1%)); display: flex; align-items: center; justify-content: center; padding: var(--tm-space-xl); }
+.os-dialog { width: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: var(--tm-space-md); padding: var(--tm-space-lg); border-radius: var(--tm-radius-lg); background: var(--tm-surface-primary); box-shadow: var(--tm-shadow-secondary); }
+.os-dialog__tag { color: var(--tm-content-secondary); }
+.os-dialog__title { margin: 0; font-size: var(--tm-font-size-body-lg); line-height: var(--tm-font-lineheight-md); font-weight: var(--tm-font-weight-semibold); }
+.os-dialog__why { margin: 0; color: var(--tm-content-secondary); }
+.os-dialog__acts { display: flex; flex-direction: column; gap: var(--tm-space-xs); margin-top: var(--tm-space-xs); }
+.os-dialog__acts .tm-btn { width: 100%; }
+.os-full { position: absolute; inset: 0; z-index: 25; display: flex; flex-direction: column; background: var(--tm-surface-secondary); }
+.os-full__bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--tm-space-sm); padding: var(--tm-space-md) var(--tm-space-page); background: var(--tm-surface-tertiary); color: var(--tm-content-secondary); }
+.os-full__body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--tm-space-page); display: flex; flex-direction: column; gap: var(--tm-space-lg); }
+.os-full__foot { flex: none; padding: var(--tm-space-page) var(--tm-space-page) calc(var(--tm-space-page) + env(safe-area-inset-bottom, 0px)); }
+.os-full__center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-sm); text-align: center; padding: var(--tm-space-page); }
+.os-card { display: flex; flex-direction: column; gap: var(--tm-space-xs); padding: var(--tm-space-md); border-radius: var(--tm-radius-md); background: var(--tm-surface-primary); box-shadow: var(--tm-shadow-tertiary); }
+.os-card--tap { cursor: pointer; text-align: left; border: 0; font: inherit; color: inherit; width: 100%; box-sizing: border-box; }
+.os-card--tap:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+.os-card__head { display: flex; align-items: center; gap: var(--tm-space-sm); color: var(--tm-content-secondary); }
+.os-card__head .tm-icon { width: 16px; height: 16px; }
+.os-card__text { font-size: var(--tm-font-size-body-md); line-height: var(--tm-font-lineheight-sm); font-weight: var(--tm-font-weight-semibold); }
+.os-set { display: flex; flex-direction: column; gap: var(--tm-space-sm); }
+.os-set .tm-check { min-height: var(--tm-space-3xl); }
+
+/* Dock: live system view and controls */
+.sv { display: flex; flex-direction: column; gap: var(--tm-space-md); }
+.sv h3 { margin: 0 0 var(--tm-space-xs); }
+.sv p { margin: 0; }
+.sv .sys-table td, .sv .sys-table th { font-size: var(--tm-font-size-body-sm); line-height: var(--tm-font-lineheight-sm); }
+.ctl { display: flex; flex-direction: column; gap: var(--tm-space-xs); }
+.ctl .tm-check { min-height: var(--tm-space-3xl); }
+.tm-notice--neutral { align-items: flex-start; }
+
+
+/* Trip History: the distance card and the empty line */
+.hist__globe { flex: none; width: var(--tm-space-3xl); height: var(--tm-space-3xl); display: inline-flex; align-items: center; justify-content: center; }   /* [PROPOSED] the globe picture, not in the icon set */
+.hist__globe img { width: 40px; height: 40px; display: block; }
+.hist__empty { margin: var(--tm-space-2xl) 0 0; text-align: center; }
+/* The header is the home screen's, without Log out: the logo and "Rider App". The title row (design system) sits below it. */
+
+.ord__v { font-variant-numeric: tabular-nums; }
+
+/* The cases pane never scrolls sideways: tables and long step buttons wrap. */
+.dock__body { overflow-x: hidden; }
+.sys-table { table-layout: auto; width: 100%; }
+.sys-table th, .sys-table td { overflow-wrap: anywhere; }
+.dock__steps .tm-btn { max-width: 100%; white-space: normal; height: auto; min-height: var(--tm-space-xl); text-align: left; }

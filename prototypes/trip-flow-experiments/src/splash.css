@@ -1,0 +1,29 @@
+/* [PROPOSED] Splash screens (PRD v41, Use Case 8): a full-screen surface, a drawn picture and movement. Tokens only. */
+.sp { position: absolute; inset: 0; z-index: 100; box-sizing: border-box; overflow: hidden; border-radius: inherit; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-lg); padding: var(--tm-space-xl); text-align: center; cursor: pointer; --len: 2500ms; }
+.sp__text { display: flex; flex-direction: column; align-items: center; gap: var(--tm-space-xs); }
+.sp__text p, .sp__text h4 { margin: 0; }
+.sp__art { display: block; color: var(--tm-content-primary); }
+.sp__art svg { display: block; width: 100%; height: auto; }
+.sp__art--bike { width: calc(var(--tm-space-3xl) * 2.6); color: var(--tm-content-brand); }
+.sp__art--flag { width: calc(var(--tm-space-3xl) * 2); }
+.sp__disc { flex: none; width: calc(var(--tm-space-3xl) * 2); height: calc(var(--tm-space-3xl) * 2); border-radius: var(--tm-radius-full); display: inline-flex; align-items: center; justify-content: center; background: var(--tm-surface-success-strong); }
+.sp__disc .tm-icon { width: var(--tm-space-3xl); height: var(--tm-space-3xl); color: var(--tm-content-inverse); }
+.sp--assign { --sp-bg: var(--tm-surface-brand-subtle); background: var(--sp-bg); color: var(--tm-content-primary); }
+.sp--deliver { background: var(--tm-surface-success-subtle); color: var(--tm-content-success-strong); }
+.sp--end { --sp-bg: var(--tm-surface-primary); background: var(--sp-bg); color: var(--tm-content-primary); }
+@keyframes sp-assign-in { 0% { opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sp-bike { 0% { transform: translateX(-190%); animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1); } 38% { transform: translateX(0); } 66% { transform: translateX(0); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); } 100% { transform: translateX(210%); } }
+@keyframes sp-assign-text { 0%, 30% { opacity: 0; transform: translateY(8px); } 44%, 100% { opacity: 1; transform: translateY(0); } }
+@keyframes sp-deliver-in { 0% { clip-path: circle(0% at 50% 50%); opacity: 1; } 14% { clip-path: circle(150% at 50% 50%); opacity: 1; } 86% { clip-path: circle(150% at 50% 50%); opacity: 1; } 100% { clip-path: circle(150% at 50% 50%); opacity: 0; } }
+@keyframes sp-deliver-icon { 0%, 10% { transform: scale(0.5); opacity: 0; } 22% { transform: scale(1.12); opacity: 1; } 30%, 100% { transform: scale(1); opacity: 1; } }
+@keyframes sp-end-in { 0% { opacity: 0; } 14% { opacity: 1; } 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes sp-flag { 0%, 6% { transform: translateY(-130%) rotate(-10deg); opacity: 0; } 24% { transform: translateY(4%) rotate(3deg); opacity: 1; } 34%, 100% { transform: translateY(0) rotate(0); opacity: 1; } }
+@keyframes sp-end-text { 0%, 22% { opacity: 0; } 34%, 100% { opacity: 1; } }
+.sp--assign { animation: sp-assign-in var(--len) linear both; }
+.sp--assign .sp__art { animation: sp-bike var(--len) linear both; }
+.sp--assign .sp__text { animation: sp-assign-text var(--len) ease-out both; }
+.sp--deliver { animation: sp-deliver-in var(--len) cubic-bezier(0.3, 0.7, 0.3, 1) both; }
+.sp--deliver .sp__disc { animation: sp-deliver-icon var(--len) ease-out both; }
+.sp--end { animation: sp-end-in var(--len) linear both; }
+.sp--end .sp__art { animation: sp-flag var(--len) ease-out both; transform-origin: 14% 100%; }
+.sp--end .sp__text { animation: sp-end-text var(--len) ease-out both; }

@@ -1,0 +1,19 @@
+/* [PROPOSED] The gallery (PRD v45, Use Cases 4, 4.4, 4.10): a round Gallery button, the state "Camera is off", the review tag, the picker stand-in. Tokens only. */
+.cam__bar--3 { justify-content: space-between; align-items: center; }
+.gal { flex: none; width: calc(var(--tm-space-3xl) + var(--tm-space-sm)); display: flex; flex-direction: column; align-items: center; gap: var(--tm-space-xs); background: transparent; border: 0; padding: 0; color: var(--tm-content-inverse); font: inherit; cursor: pointer; }
+.gal:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 4px; border-radius: var(--tm-radius-md); }
+.gal__disc { width: var(--tm-space-3xl); height: var(--tm-space-3xl); border-radius: var(--tm-radius-full); display: inline-flex; align-items: center; justify-content: center; background: var(--tm-surface-inverse); border: 1px solid var(--tm-content-tertiary); }
+.gal__disc .tm-icon { width: 24px; height: 24px; }
+.gal__spacer { flex: none; width: calc(var(--tm-space-3xl) + var(--tm-space-sm)); }
+.off { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-md); padding: var(--tm-space-xl); text-align: center; color: var(--tm-content-inverse); }
+.off > .tm-icon { width: 32px; height: 32px; color: var(--tm-content-tertiary); }
+.off p { margin: 0; }
+.off__line { color: var(--tm-content-tertiary); }
+.off__btns { width: 100%; display: flex; flex-direction: column; gap: var(--tm-space-sm); margin-top: var(--tm-space-sm); }
+.off__btns .tm-icon { width: 24px; height: 24px; }
+.rev__tag { flex: none; padding: 0 var(--tm-space-page); display: flex; }
+.rev__tag .tm-icon { width: 16px; height: 16px; }
+.pick { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--tm-space-sm); margin-top: var(--tm-space-md); }
+.pick__tile { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--tm-space-xs); border: 1px solid var(--tm-border-default); border-radius: var(--tm-radius-lg); background: var(--tm-surface-tertiary); color: var(--tm-content-secondary); font: inherit; cursor: pointer; }
+.pick__tile:focus-visible { outline: 2px solid var(--tm-border-focus); outline-offset: 2px; }
+.pick__tile .tm-icon { width: 24px; height: 24px; }

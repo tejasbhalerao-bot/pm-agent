@@ -1,0 +1,65 @@
+(async () => {
+const X = window.__proto, out = [];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const t = (name, cond) => out.push((cond ? 'PASS ' : 'FAIL ') + name);
+const A = () => X.A, S = () => X.SYS, M = X.MSG;
+X.CFG.SPLASH_MS = 1;
+const txt = () => document.querySelector('#screen').innerText;
+const toastText = () => (document.querySelector('#frame > .tm-toast') || {}).innerText;
+const click = sel => { const e = document.querySelector(sel); if (!e) throw new Error('no element ' + sel); e.click(); };
+const card = id => [...document.querySelectorAll('#screen .cx-card')].filter(c => c.getAttribute('aria-label') === 'Order #' + id)[0];
+const secs = () => [...document.querySelectorAll('#screen .tm-section-title')].map(h => h.innerText.trim());
+const px = v => parseFloat(v);
+let ids, id;
+try {
+X.setup('compact'); ids = A().v.trip.orderIds; id = ids[0];
+const hd = document.querySelector('#screen .home-head--trip');
+t('C1 one header row: the logo and "Rider App" on the left, "Trip #12345" on the right, no title row, no count', !!hd && !document.querySelector('#screen .tm-title-row') && hd.querySelector('.lockup').innerText.includes('Rider App') && hd.querySelector('.trip-id').innerText === 'Trip #12345' && hd.querySelector('.trip-id').getBoundingClientRect().left > hd.querySelector('.lockup').getBoundingClientRect().right && !/\(\d\)/.test(hd.innerText));
+t('C2 every section is open at first: Pending for delivery (3), Rescheduled (1) and Delivered (1) show their cards; the two read-only ones have a chevron up', secs().join() === 'Pending for delivery (3),Rescheduled (1),Delivered (1)' && document.querySelectorAll('#screen .cx-card').length === 5 && [...document.querySelectorAll('#screen .sec-toggle')].length === 2 && [...document.querySelectorAll('#screen .sec-toggle')].every(b => b.getAttribute('aria-expanded') === 'true' && b.querySelector('[data-icon="chevron-up"]')));
+const tg = document.querySelector('#screen .sec-toggle[data-v="Delivered"]');
+t('C2 the heading of a read-only section is a button at least 48 px tall', tg.getBoundingClientRect().height >= 47.5 && tg.tagName === 'BUTTON');
+const did = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Delivered')[0];
+t('C2 the open read-only card has no button, no copy, no grey box', !!card(did) && card(did).querySelectorAll('button').length === 0 && !card(did).querySelector('.cx-addr, [data-act="copy"]'));
+tg.click();
+t('C2 a tap closes it: the chevron turns down and its card goes', !card(did) && document.querySelector('#screen .sec-toggle[data-v="Delivered"]').getAttribute('aria-expanded') === 'false' && !!document.querySelector('#screen .sec-toggle[data-v="Delivered"] [data-icon="chevron-down"]'));
+X.render(); t('C2 a section the driver closed stays closed when the screen is drawn again', !card(did));
+click('#screen .sec-toggle[data-v="Delivered"]'); t('C2 a second tap opens it again', !!card(did) && document.querySelector('#screen .sec-toggle[data-v="Delivered"]').getAttribute('aria-expanded') === 'true');
+const rid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Rescheduled')[0]; const rok = !!card(rid) && card(rid).querySelectorAll('button').length === 0; click('#screen .sec-toggle[data-v="Rescheduled"]');
+t('C2 Rescheduled is open and read-only at first, and closes the same way', rok && !card(rid)); click('#screen .sec-toggle[data-v="Rescheduled"]');
+const c0 = card(id), c1 = card(ids[1]);
+t('C3 a card: the tags are Drop, the payment mode and Cold', [...c0.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join() === 'Drop,COD,Cold' && [...c1.querySelectorAll('.cx-tags .tm-tag')].map(e => e.innerText.trim()).join() === 'Drop,Prepaid' && !!c0.querySelector('.cx-dir--drop'));
+t('C3 a card: no grey box round the address, gaps of 8', getComputedStyle(c0.querySelector('.cx-addr--flat')).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(c0).rowGap === '8px' && !c0.querySelector('.cx-addr:not(.cx-addr--flat)'));
+const ab = c0.querySelector('.cx-addrbtn'), nv = c0.querySelector('[data-act="nav"]');
+t('C4 the address is one button of at least 48 px, with the copy icon after its last word', ab.tagName === 'BUTTON' && ab.getBoundingClientRect().height >= 47.5 && !!ab.querySelector('.cx-nw .cx-copy-inline') && ab.querySelector('.cx-nw').innerText.trim() === '560038');
+t('C4 Navigate is a separate secondary icon button of at least 48 px, to the right of the address', !ab.contains(nv) && nv.getBoundingClientRect().height >= 47.5 && nv.getBoundingClientRect().width >= 47.5 && nv.getBoundingClientRect().left >= ab.getBoundingClientRect().right - 1 && nv.classList.contains('tm-btn--secondary'));
+const cb = c0.querySelector('[data-act="call"]');
+t('C5 under the address one secondary button, Call Customer, in the right half; the left half is free; no Reschedule', cb.innerText.trim() === 'Call Customer' && cb.getBoundingClientRect().height >= 47.5 && cb.getBoundingClientRect().left >= c0.getBoundingClientRect().left + c0.getBoundingClientRect().width / 2 - 2 && cb.getBoundingClientRect().top >= ab.getBoundingClientRect().bottom - 1 && !!cb.querySelector('[data-icon="phone-call"]') && cb.classList.contains('tm-btn--primary') && !cb.classList.contains('tm-btn--secondary') && !c0.querySelector('[data-act="resched"]') && !/Reschedule\s*$/.test(c0.innerText.trim().split('\n').pop()) && !c0.innerText.includes('Reschedule'));
+t('C4 before the start the address, Navigate and Call Customer are shown disabled, and each shows "Start trip first" and does nothing else', [ab, nv, cb].every(b => b.getAttribute('aria-disabled') === 'true' && !b.disabled) && (() => { let ok = true; for (const k of ['copy', 'nav', 'call']) { document.querySelector('#frame > .tm-toast') && document.querySelector('#frame > .tm-toast').remove(); document.querySelector('#screen .cx-card [data-act="' + k + '"]').click(); ok = ok && toastText() === M.startSlide; } return ok && !A().copied && !A().ext && !A().os; })());
+X.ACT.startnow(); await sleep(100);
+t('C4 after the start they are enabled', [...card(id).querySelectorAll('[data-act="copy"], [data-act="nav"], [data-act="call"]')].length === 3 && [...card(id).querySelectorAll('[data-act="copy"], [data-act="nav"], [data-act="call"]')].every(b => !b.hasAttribute('aria-disabled') && !b.disabled));
+{ const a2 = card(id).querySelector('.cx-addrbtn'); a2.click();
+  const probe = document.createElement('span'); probe.style.color = 'var(--tm-content-success)'; document.body.appendChild(probe); const green = getComputedStyle(probe).color; probe.remove();
+  t('C4 after the start a tap on the address copies it: the icon after the last word turns into a green tick', A().copied === id && !!card(id).querySelector('.cx-addrbtn .cx-copy-inline [data-icon="check"]') && card(id).querySelector('.cx-addrbtn').getAttribute('aria-label') === 'Address copied' && getComputedStyle(card(id).querySelector('.cx-copy-inline')).color === green);
+  await sleep(2300); t('C4 the tick is gone after 2 seconds', A().copied === false && !!card(id).querySelector('.cx-addrbtn [data-icon="copy"]')); }
+t('C6 selecting the card (not a button, not the address) still opens the recipient sheet after the start', (() => { X.openOrder(id); const ok = A().screen === 'recipient'; X.sheetClose(); return ok; })());
+
+// floating slider
+X.setup('open'); const bar = document.querySelector('#bar'), body = document.querySelector('#screen .scr__body');
+t('C7 the slider floats over the list: no bar of its own, no background, no shadow; it does not push the list', getComputedStyle(bar).position === 'absolute' && getComputedStyle(bar).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(bar).boxShadow === 'none' && body.getBoundingClientRect().bottom >= bar.getBoundingClientRect().bottom - 1);
+body.scrollTop = body.scrollHeight; await sleep(50);
+{ const cards = [...document.querySelectorAll('#screen .cx-card')], last = cards[cards.length - 1], ctl = bar.firstElementChild;
+  t('C7 scrolled to the end, the last card clears the slider', body.scrollHeight > body.clientHeight && last.getBoundingClientRect().bottom <= ctl.getBoundingClientRect().top - 7); }
+t('C7 the slider still works: Start Trip', (() => { const r = X.onSlide('start'); return r !== undefined; })());
+
+// first view, measured from the screen
+X.setup('compact'); const cm = X.firstView();
+t('C8 cards in the first view, measured: ' + cm.n.toFixed(1) + ' (' + cm.whole + ' whole)', cm.whole >= 2 && cm.n >= 2.5);
+// the scan screen and the sections with Assigned in compact
+X.setup('scan'); t('C9 a trip with Assigned orders: Assigned and Pending for delivery stay open, "Scan orders" floats at the bottom', secs().join() === 'Assigned (4),Pending for delivery (1)' && !!document.querySelector('#bar [data-act="scanopen"]') && getComputedStyle(document.querySelector('#bar')).position === 'absolute' && [...document.querySelectorAll('#screen .sect:first-child .cx-card')].every(c => c.querySelectorAll('button').length === 0));
+// a delivery: the card goes into the open section "Delivered (1)"
+X.setup('open'); id = A().v.trip.orderIds[0]; X.openOrder(id); X.sheetPick('Customer'); X.sheetGo(); X.shutter(); X.confirm(); await sleep(1100);
+t('C11 delivered: the trip screen shows the section "Delivered (1)" open, with the card read-only in it', A().screen === 'trip' && secs().includes('Delivered (1)') && !!card(id) && card(id).querySelectorAll('button').length === 0 && S().orders[id].status === 'Delivered');
+} catch (e) { out.push('ERROR ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')); }
+out.push(out.filter(x => x.startsWith('PASS')).length + ' of ' + out.filter(x => !x.startsWith('ERROR')).length + ' checks pass');
+return out;
+})()
