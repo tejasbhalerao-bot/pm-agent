@@ -85,7 +85,6 @@ This PRD adds one module to the Hyperlocal Fleet Management Portal, Trip managem
 | Open trip | A trip from the moment it is created until it Ends or is Cancelled. |
 | Ready to go on a trip | An order the System holds at the trip's hub, with no open trip having it: handed over at a warehouse, scanned in at a DC, or back at the hub after a failed delivery. |
 | Order status "Assigned" | The status an order has on the driver's trip until the driver scans it in the rider app (Trip Flow PRD). |
-| Page 1, page 2 | The two pages of Create trip: page 1, Trip details, and page 2, Scan orders (Use Case 2.1). |
 
 | Trip status | The trip has it when | Set by |
 |---|---|---|
@@ -122,30 +121,30 @@ Who: any user whose role holds Trip management and who has at least one hub on t
 
 **Step 2:** System shows the trip dashboard: one row per trip of the hubs on the user's own list that the serving location dropdown covers.
 
-**Step 3:** Each row shows: Trip ID, Trip leg, Hub, Driver, Orders (the number of orders on the trip), Status and Created (date and time), and a chevron.
+**Step 3:** Each row shows: Trip ID, Trip leg, Driver, Orders (the number of orders on the trip), Status and Created (date and time), and a chevron.
 
-**Step 4:** The list shows the newest trips first. Above it are four filters, Trip ID, Driver name, Trip leg and Status, a choice of trips to a page (10, 20, 50 or 100, starting on 20), and the button "Create trip".
+**Step 4:** System always shows the trips in this order: open trips first (Created, Assigned or Started), then Ended and Cancelled trips. Inside each of the two groups, the newest trip by Created time comes first. The user cannot change the order.
 
-#### Use Case 1.2: Happy Case — a user filters the list
+**Step 5:** Above the list are a search field, a Trip leg filter, a choice of trips to a page (10, 20, 50 or 100, starting on 20), and the button "Create trip".
 
-**Step 1:** User types in the Trip ID or Driver name filter, or chooses a Trip leg or a Status. Trip ID and Driver name start empty. Trip leg and Status start on "All".
+#### Use Case 1.2: Happy Case — a user searches the list
 
-**Step 2:** System shows the trips that match every filter that has a value, together:
+**Step 1:** User types in the search field, or chooses a Trip leg. The search field starts empty. Trip leg starts on "All".
 
-| Filter | Matches |
+**Step 2:** System shows the trips that match both, together, in the order of Use Case 1.1, Step 4:
+
+| Control | Matches |
 |---|---|
-| Trip ID | Trips whose Trip ID contains the text |
-| Driver name | Trips whose driver's name contains the text, ignoring letter case and spaces |
+| Search | Trips whose Trip ID contains the text, or whose driver's name contains the text, ignoring letter case and spaces |
 | Trip leg | Trips of that trip leg |
-| Status | Trips with that status: Created, Assigned, Started, Ended or Cancelled |
 
-**Step 3:** User clears a filter, or sets Trip leg or Status back to "All". System widens the list again.
+**Step 3:** User clears the search, or sets Trip leg back to "All". System widens the list again.
 
 #### Use Case 1.3: Edge Case — no trip to show
 
-**Step 1:** The hubs the dropdown covers have no trip at all. System shows only "No trips yet." and the button "Create trip", with no filters or page size.
+**Step 1:** The hubs the dropdown covers have no trip at all. System shows only "No trips yet." and the button "Create trip", with no search, filter or page size.
 
-**Step 2:** A filter matches no trip. System shows "No trips found." and keeps the filters.
+**Step 2:** The search and the Trip leg match no trip. System shows "No trips found." and keeps the search field and the Trip leg.
 
 #### Use Case 1.4: Happy Case — a user opens a trip
 
@@ -412,7 +411,7 @@ Result: the trip is with the driver, and its orders are on their way to the DC.
 
 **Step 2:** The trip stays Created. Its orders stay on it and cannot go on another trip. System does nothing by itself and nobody is told.
 
-**Step 3:** Any user who has the trip's hub on their own list finds the trip on the trip dashboard with the Status filter "Created", opens it, and assigns it (Use Case 3.1) or cancels it (Use Case 3.5).
+**Step 3:** Any user who has the trip's hub on their own list finds the trip among the open trips on the trip dashboard, with the Status "Created", opens it, and assigns it (Use Case 3.1) or cancels it (Use Case 3.5).
 
 ### Side effects
 
