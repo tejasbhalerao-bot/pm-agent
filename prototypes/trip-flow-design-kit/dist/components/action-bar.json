@@ -1,0 +1,151 @@
+{
+ "block": "action-bar",
+ "name": "ActionBar",
+ "rn": "<ActionBar />",
+ "web": "#bar",
+ "parts": {
+  "container": {
+   "states": {
+    "default": {
+     "seenIn": "trip_ready-to-start",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "position",
+       "value": "sticky",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "bottom",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "z-index",
+       "value": "10",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "padding",
+       "value": "var(--tm-space-page) var(--tm-space-page) calc(var(--tm-space-page) + env(safe-area-inset-bottom))",
+       "tokens": [
+        {
+         "native": "tokens.space.lg",
+         "web": "--tm-space-page",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "background",
+       "value": "var(--tm-surface-primary)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.primary",
+         "web": "--tm-surface-primary",
+         "value": "#FFFFFF"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "0 -1px 0 var(--tm-border-default), 0 -8px 24px rgba(16, 24, 40, 0.10)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.default",
+         "web": "--tm-border-default",
+         "value": "#D8DBDF"
+        }
+       ]
+      },
+      {
+       "property": "border-radius",
+       "value": "var(--tm-radius-lg) var(--tm-radius-lg) 0 0",
+       "tokens": [
+        {
+         "native": "tokens.radius.lg",
+         "web": "--tm-radius-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "display",
+       "value": "flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex-direction",
+       "value": "column",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-sm)",
+       "tokens": [
+        {
+         "native": "tokens.space.sm",
+         "web": "--tm-space-sm",
+         "value": 8
+        }
+       ]
+      }
+     ],
+     "size": "329×88"
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "section": "Kit",
+   "text": "Holds one control: the swipe, or Scan orders. Nothing floats over the list."
+  }
+ ],
+ "pictures": [],
+ "usedIn": [
+  "home_on-duty",
+  "home_history",
+  "history_list",
+  "trip_assigned",
+  "trip_ready-to-start",
+  "trip_sections",
+  "trip_ready-to-end",
+  "review_default",
+  "splash_new-trip"
+ ],
+ "states": {
+  "default": [
+   "container"
+  ]
+ },
+ "layer": "molecule",
+ "interactive": false,
+ "stateSpec": {
+  "default": {
+   "look": "As the screens draw it: see the parts below.",
+   "tokens": [
+    "tokens.color.border.default",
+    "tokens.color.surface.primary",
+    "tokens.radius.lg",
+    "tokens.space.lg",
+    "tokens.space.sm"
+   ],
+   "source": "measured from the built screens"
+  },
+  "pressed": "no change",
+  "focus": "no change",
+  "disabled": "no change",
+  "note": "Not tappable itself. Any button, chip or option inside it is its own block, with its own states."
+ }
+}

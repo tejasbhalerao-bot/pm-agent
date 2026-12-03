@@ -1,0 +1,281 @@
+{
+ "block": "state-screen",
+ "name": "StateScreen",
+ "rn": "<StateScreen />",
+ "web": ".ft--wait",
+ "parts": {
+  "container": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "1",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex-direction",
+       "value": "column",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "justify-content",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-md)",
+       "tokens": [
+        {
+         "native": "tokens.space.md",
+         "web": "--tm-space-md",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "property": "text-align",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "size": "317.7×140"
+    }
+   }
+  },
+  "art": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "block",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-tertiary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.tertiary",
+         "web": "--tm-content-tertiary",
+         "value": "#8E95A2"
+        }
+       ]
+      },
+      {
+       "property": "width",
+       "value": "calc(var(--tm-space-3xl) * 2.4)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      }
+     ],
+     "size": "115.2×72"
+    }
+   }
+  },
+  "title": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "text-wrap",
+       "value": "pretty",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-size",
+       "value": "16px",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "line-height",
+       "value": "24px",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-weight",
+       "value": "600",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "margin",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ],
+       "inherited": true
+      }
+     ],
+     "size": "126.9×24"
+    }
+   }
+  },
+  "hint": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "font-size",
+       "value": "14px",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "line-height",
+       "value": "20px",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-weight",
+       "value": "400",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "text-wrap",
+       "value": "pretty",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "margin",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-secondary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.secondary",
+         "web": "--tm-content-secondary",
+         "value": "#5B616E"
+        }
+       ]
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ],
+       "inherited": true
+      }
+     ],
+     "size": "220.6×20"
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "section": "Kit",
+   "text": "The empty state under the home card: an illustration, a line and a hint. \"No trip right now\" on duty, \"You're off duty\" off duty."
+  }
+ ],
+ "pictures": [],
+ "usedIn": [
+  "home_on-duty",
+  "home_history",
+  "history_list"
+ ],
+ "states": {
+  "default": [
+   "container",
+   "art",
+   "title",
+   "hint"
+  ]
+ },
+ "layer": "molecule",
+ "interactive": false,
+ "stateSpec": {
+  "default": {
+   "look": "As the screens draw it: see the parts below.",
+   "tokens": [
+    "tokens.color.content.secondary",
+    "tokens.color.content.tertiary",
+    "tokens.font.family",
+    "tokens.space.md",
+    "tokens.space['3xl']"
+   ],
+   "source": "measured from the built screens"
+  },
+  "pressed": "no change",
+  "focus": "no change",
+  "disabled": "no change",
+  "note": "Not tappable itself. Any button, chip or option inside it is its own block, with its own states."
+ }
+}

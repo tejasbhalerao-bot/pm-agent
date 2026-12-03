@@ -110,8 +110,8 @@ function nameOf(el){for(var i=0;i<NAMES.length;i++){var c=el.closest&&el.closest
 /* ---------- Foundation ---------- */
 function nativeName(n){
   if(n==='--tm-content-success-strong')return 'tokens.color.content.successStrong';
-  if(n==='--tm-font')return 'tokens.font.family (alias)';
-  if(n==='--tm-space-page')return 'tokens.space.lg (alias)';
+  if(n==='--tm-font')return 'tokens.font.family';
+  if(n==='--tm-space-page')return 'tokens.space.lg';
   var g=n.replace('--tm-',''),p=g.split('-');
   function seg(x){return /^\d/.test(x)?"['"+x+"']":'.'+x}
   function join(a){return a.map(function(x,i){return i===0?x:seg(x)}).join('')}
@@ -274,11 +274,11 @@ async function buildKit(progress){
   z.file(top+'fonts/README.txt',FILES['fonts/README.txt']);z.file(top+'logo/README.txt',FILES['logo/README.txt']);
   z.file(top+'logo/truemeds-logo.svg',FILES['logo/truemeds-logo.svg']);z.file(top+'logo/truemeds-icon.svg',FILES['logo/truemeds-icon.svg']);
   z.file(top+'prototype/trip-flow-prototype.html',PROTO);
-  var comps=[];
-  for(var i=0;i<BLOCKS.length;i++){progress('Reading building block '+(i+1)+' of '+BLOCKS.length+'…');var c=await readBlock(i);if(c){comps.push({name:c.n,webClass:c.sel,usedOn:c.used,rules:c.note,spec:c.rows.map(function(r){return {property:r[0],value:r[1],token:r[2]||null}}),markup:c.html});z.file(top+'components/'+c.n+'.md',compMd(c))}}
-  z.file(top+'components.json',JSON.stringify(comps,null,2));
+  var cn=Object.keys(FILES).filter(function(k){return k.indexOf('components/')===0});
+  cn.forEach(function(k){z.file(top+k,FILES[k])});
+  var comps=cn;
   z.file(top+'screens.md',screensMd());
-  z.file(top+'kit.json',JSON.stringify({kit:'Trip Flow (Rider App)',date:'2026-12-03',sourcePrototype:'artifact 1TS8NvkgAjeh4cEx5uX6n1, version 1796295314-365c',tokens:STATS.tokens,tokensUsed:STATS.used,icons:STATS.icons,screens:SCREENS.length,components:comps.length},null,2));
+  z.file(top+'kit.json',JSON.stringify({kit:'Trip Flow (Rider App)',date:'2026-12-03',sourcePrototype:'artifact 1TS8NvkgAjeh4cEx5uX6n1, version 1796295314-365c',tokens:STATS.tokens,tokensUsed:STATS.used,icons:STATS.icons,screens:SCREENS.length,components:comps.length,componentFormat:'one JSON per block: block, name, rn, web, parts, rules, pictures, usedIn, states, layer, interactive, stateSpec'},null,2));
   progress('Zipping…');
   return z.generateAsync({type:'blob',compression:'DEFLATE'});
 }

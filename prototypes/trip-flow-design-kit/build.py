@@ -246,7 +246,7 @@ Read this first. Then use only the files in this folder.
 3. **Icons:** only the icons in `icons.ts`. Colour comes from the text colour; no emoji, no multicolour icons. The glyphs under `proposedGlyphs` and `orderPin` are proposed and await the design team.
 4. **Font:** Plus Jakarta Sans only (`fonts/`). Weights 400, 500, 600, 700.
 5. **Logo:** the files in `logo/` are locked. Never redraw, recolour, stretch or crop them.
-6. **What to build:** `components/` has one file per building block (web class, markup, a spec with the token behind every value). `screens.md` lists each screen state and how to reach it in the prototype. `prototype/trip-flow-prototype.html` is the working prototype: open it in a browser and use the "Cases to try" panel.
+6. **What to build:** `components/` has one JSON file per building block: its parts, their states, and every style with the token behind it (`tokens[].native` is the name to use in code). `usedIn` lists the screen states where it appears; `seenIn` is the state a style was read from. `screens.md` lists each screen state and how to reach it in the prototype. `prototype/trip-flow-prototype.html` is the working prototype: open it in a browser and use the "Cases to try" panel.
 7. **Colour means state.** Brand blue is the main action and selection. Green is done. Amber needs attention. Red is failed. The location pin is the one place colour means type (red drop, green pickup).
 8. **One primary button per context.** Tap targets are at least 48 points.
 9. If something is not in this kit, do not invent it. Ask the product manager.
@@ -262,8 +262,7 @@ Built from the Trip Flow prototype (artifact version %s). The viewer page shows 
 | icons.ts | The icons the app uses, plus the proposed glyphs |
 | fonts/ | Plus Jakarta Sans and its licence |
 | logo/ | The Truemeds logo (locked) |
-| components/ | One file per building block: web class, markup, spec with tokens, rules |
-| components.json | The same, as data |
+| components/ | One JSON file per building block (block, name, rn, web, parts, states, styles with the token behind each value, usedIn, stateSpec). Same format as the doctor-app kit |
 | screens.md | Every screen state and how to reach it in the prototype |
 | prototype/ | The working prototype (one HTML file) |
 | AGENTS.md | Instructions for AI coding tools |
@@ -282,6 +281,10 @@ FILES = {
     "logo/README.txt": LOGO_README,
     "fonts/plus-jakarta-sans-latin-wght-normal.woff2": base64.b64encode(font).decode(),
 }
+
+
+for p in sorted((dist / "components").glob("*.json")) if (dist / "components").exists() else []:
+    FILES["components/" + p.name] = p.read_text()
 
 
 def js_str(o):

@@ -1,0 +1,355 @@
+{
+ "block": "chip",
+ "name": "Chip",
+ "rn": "<Chip />",
+ "web": ".tm-chip",
+ "parts": {
+  "container": {
+   "states": {
+    "default": {
+     "seenIn": "recipient_sheet",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "inline-flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-xs)",
+       "tokens": [
+        {
+         "native": "tokens.space.xs",
+         "web": "--tm-space-xs",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "property": "border-radius",
+       "value": "var(--tm-radius-full)",
+       "tokens": [
+        {
+         "native": "tokens.radius.full",
+         "web": "--tm-radius-full",
+         "value": 999
+        }
+       ]
+      },
+      {
+       "property": "border",
+       "value": "1px solid var(--tm-border-default)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.default",
+         "web": "--tm-border-default",
+         "value": "#D8DBDF"
+        }
+       ]
+      },
+      {
+       "property": "background",
+       "value": "var(--tm-surface-primary)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.primary",
+         "web": "--tm-surface-primary",
+         "value": "#FFFFFF"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-primary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.primary",
+         "web": "--tm-content-primary",
+         "value": "#383A42"
+        }
+       ]
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "cursor",
+       "value": "pointer",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "padding",
+       "value": "var(--tm-space-md) var(--tm-space-lg)",
+       "tokens": [
+        {
+         "native": "tokens.space.md",
+         "web": "--tm-space-md",
+         "value": 12
+        },
+        {
+         "native": "tokens.space.lg",
+         "web": "--tm-space-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-body-md)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.body.md",
+         "web": "--tm-font-size-body-md",
+         "value": 14
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-sm)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.sm",
+         "web": "--tm-font-lineheight-sm",
+         "value": 20
+        }
+       ]
+      },
+      {
+       "property": "justify-content",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "min-height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "flex",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "white-space",
+       "value": "nowrap",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "size": "101.4×48"
+    },
+    "focus": {
+     "seenIn": "forced :focus-visible on recipient_sheet (no approved picture)",
+     "styles": [
+      {
+       "property": "outline",
+       "value": "2px solid var(--tm-border-focus)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.focus",
+         "web": "--tm-border-focus",
+         "value": "#266CE1"
+        }
+       ]
+      },
+      {
+       "property": "outline-offset",
+       "value": "2px",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    },
+    "disabled": {
+     "seenIn": "forced :disabled on recipient_sheet (no approved picture)",
+     "styles": [
+      {
+       "property": "color",
+       "value": "var(--tm-content-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.disabled",
+         "web": "--tm-content-disabled",
+         "value": "#B6BAC3"
+        }
+       ]
+      },
+      {
+       "property": "border-color",
+       "value": "var(--tm-border-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.disabled",
+         "web": "--tm-border-disabled",
+         "value": "#EDEEF1"
+        }
+       ]
+      },
+      {
+       "property": "cursor",
+       "value": "not-allowed",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    },
+    "selected": {
+     "seenIn": "forced [aria-pressed] on recipient_sheet (no approved picture)",
+     "styles": [
+      {
+       "property": "background",
+       "value": "var(--tm-surface-brand-subtle)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.brand.subtle",
+         "web": "--tm-surface-brand-subtle",
+         "value": "#EBF8FF"
+        }
+       ]
+      },
+      {
+       "property": "border-color",
+       "value": "var(--tm-border-selected)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.selected",
+         "web": "--tm-border-selected",
+         "value": "#266CE1"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-brand)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.brand",
+         "web": "--tm-content-brand",
+         "value": "#1D5DCF"
+        }
+       ]
+      }
+     ],
+     "changesOnly": true
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "section": "Kit",
+   "text": "The six recipient pills: Customer, Family, Security, Neighbour, Left at door, Other. Exactly one is selected."
+  }
+ ],
+ "pictures": [],
+ "usedIn": [
+  "scan_default",
+  "recipient_sheet"
+ ],
+ "states": {
+  "default": [
+   "container"
+  ],
+  "focus": [
+   "container"
+  ],
+  "disabled": [
+   "container"
+  ],
+  "selected": [
+   "container"
+  ]
+ },
+ "layer": "atom",
+ "interactive": true,
+ "stateSpec": {
+  "default": {
+   "look": "As the screens draw it: see the parts below.",
+   "tokens": [
+    "tokens.color.border.default",
+    "tokens.color.content.primary",
+    "tokens.color.surface.primary",
+    "tokens.font.family",
+    "tokens.font.lineHeight.sm",
+    "tokens.font.size.body.md",
+    "tokens.font.weight.semibold",
+    "tokens.radius.full",
+    "tokens.space.lg",
+    "tokens.space.md",
+    "tokens.space.xs",
+    "tokens.space['3xl']"
+   ],
+   "source": "measured from the built screens"
+  },
+  "pressed": "no change",
+  "focus": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.border.focus"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "disabled": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.border.disabled",
+    "tokens.color.content.disabled"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "selected": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.border.selected",
+    "tokens.color.content.brand",
+    "tokens.color.surface.brand.subtle"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "note": "Tappable. Every tap target is at least 48 points."
+ }
+}
