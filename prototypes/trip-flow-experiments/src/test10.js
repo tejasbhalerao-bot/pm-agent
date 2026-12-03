@@ -27,10 +27,10 @@ click('#screen .sec-toggle[data-v="Delivered"]'); t('C2 a second tap opens it ag
 const rid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Rescheduled')[0]; const rok = !!card(rid) && card(rid).querySelectorAll('button').length === 0; click('#screen .sec-toggle[data-v="Rescheduled"]');
 t('C2 Rescheduled is open and read-only at first, and closes the same way', rok && !card(rid)); click('#screen .sec-toggle[data-v="Rescheduled"]');
 t('C3 before the start a card has no Navigate, no Call Customer and no copy, and the address is plain text', !document.querySelector('#screen .cx-card [data-act="nav"], #screen .cx-card [data-act="copy"], #screen .cx-card [data-act="call"]') && !!card(id).querySelector('.rc__route > .cx-addr__text'));
-t('C3 before the start Start Trip is in a footer, not floating: the bar has a background and a shadow, and the list ends above it', (() => { const bar = document.querySelector('#bar'), cs = getComputedStyle(bar); return !!bar.querySelector('.tm-swipe') && cs.position === 'sticky' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.boxShadow !== 'none' && !document.querySelector('#screen .scr--float') && bar.getBoundingClientRect().top >= document.querySelector('#screen .scr__body').getBoundingClientRect().bottom - 1; })());
+t('C3 before the start Start Trip is in a footer bar, not floating: the bar has a background and a shadow, and the list ends above it', (() => { const bar = document.querySelector('#bar'), cs = getComputedStyle(bar); return !!bar.querySelector('.tm-swipe') && cs.position === 'sticky' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.boxShadow !== 'none' && !document.querySelector('#screen .scr--float') && bar.getBoundingClientRect().top >= document.querySelector('#screen .scr__body').getBoundingClientRect().bottom - 1; })());
 card(id).querySelector('.cx-title').dispatchEvent(new MouseEvent('click', { bubbles: true })); t('C3 a tap on the card before the start still shows "Start trip first" and opens nothing', A().screen === 'trip' && toastText() === M.startSlide);
 X.ACT.startnow(); await sleep(100);
-t('C3 after the start the three come on the card, and End Trip floats over the list', !!card(id).querySelector('[data-act="nav"]') && !!card(id).querySelector('[data-act="copy"]') && !!card(id).querySelector('[data-act="call"]') && !!document.querySelector('#screen .scr--float') && getComputedStyle(document.querySelector('#bar')).position === 'absolute');
+t('C3 after the start the three come on the card, and End Trip is in the same footer bar', !!card(id).querySelector('[data-act="nav"]') && !!card(id).querySelector('[data-act="copy"]') && !!card(id).querySelector('[data-act="call"]') && !!document.querySelector('#bar .tm-swipe') && getComputedStyle(document.querySelector('#bar')).position === 'sticky' && getComputedStyle(document.querySelector('#bar')).boxShadow !== 'none' && !document.querySelector('#screen .scr--float'));
 const c0 = card(id), c1 = card(ids[1]);
 t('C3 a card: the line is the type, Cold and the payment mode', c0.querySelector('.rc__sub').innerText === 'Drop • Cold • COD' && c1.querySelector('.rc__sub').innerText === 'Drop • Prepaid' && !!c0.querySelector('.rc__pin--drop'));
 t('C3 a card: the address is in a grey box with the label "Address", gaps of 8', getComputedStyle(c0.querySelector('.rc__route')).backgroundColor !== 'rgba(0, 0, 0, 0)' && c0.querySelector('.rc__label').innerText === 'Address' && getComputedStyle(c0).rowGap === '8px');
@@ -46,12 +46,12 @@ t('C4 after the start they are on the card, not disabled', [...card(id).querySel
   await sleep(2300); t('C4 the tick is gone after 2 seconds', A().copied === false && !!card(id).querySelector('.cx-addrbtn [data-icon="copy"]')); }
 t('C6 selecting the card (not a button, not the address) still opens the recipient sheet after the start', (() => { X.openOrder(id); const ok = A().screen === 'recipient'; X.sheetClose(); return ok; })());
 
-// floating slider
+// the footer bar after the start: End Trip, like Start Trip
 X.setup('open'); const bar = document.querySelector('#bar'), body = document.querySelector('#screen .scr__body');
-t('C7 the slider floats over the list: no bar of its own, no background, no shadow; it does not push the list', getComputedStyle(bar).position === 'absolute' && getComputedStyle(bar).backgroundColor === 'rgba(0, 0, 0, 0)' && getComputedStyle(bar).boxShadow === 'none' && body.getBoundingClientRect().bottom >= bar.getBoundingClientRect().bottom - 1);
+t('C7 End Trip is in a footer bar like Start Trip: a bar with a background and a shadow, in the flow; nothing floats over the list', getComputedStyle(bar).position === 'sticky' && getComputedStyle(bar).backgroundColor !== 'rgba(0, 0, 0, 0)' && getComputedStyle(bar).boxShadow !== 'none' && !!bar.querySelector('.tm-swipe') && body.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 1 && !document.querySelector('#screen .scr--float'));
 body.scrollTop = body.scrollHeight; await sleep(50);
-{ const cards = [...document.querySelectorAll('#screen .cx-card')], last = cards[cards.length - 1], ctl = bar.firstElementChild;
-  t('C7 scrolled to the end, the last card clears the slider', body.scrollHeight > body.clientHeight && last.getBoundingClientRect().bottom <= ctl.getBoundingClientRect().top - 7); }
+{ const cards = [...document.querySelectorAll('#screen .cx-card')], last = cards[cards.length - 1];
+  t('C7 scrolled to the end, the last card is above the footer bar', body.scrollHeight > body.clientHeight && last.getBoundingClientRect().bottom <= bar.getBoundingClientRect().top + 1); }
 t('C7 the slider still works: Start Trip', (() => { const r = X.onSlide('start'); return r !== undefined; })());
 
 // first view, measured from the screen

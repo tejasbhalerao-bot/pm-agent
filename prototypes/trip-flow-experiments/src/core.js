@@ -618,7 +618,7 @@ function tripHTML() {
     return '<section class="sect">' + head + '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div></section>';
   }).join('');
   var top = '<header class="home-head home-head--trip">' + lockup() + '<div class="trip-id">Trip #' + T.id + '</div></header>';      // PRD v50, Use Case 1: one header row
-  return '<section class="scr scr--grey' + (T.started ? ' scr--float' : '') + '" aria-label="Trip">' + top +      // End Trip floats over the list; Start Trip (and Scan orders) are in a footer bar, as Go On Duty is
+  return '<section class="scr scr--grey" aria-label="Trip">' + top +      // the slider (Start Trip, End Trip) and the button Scan orders are in a footer bar, as Go On Duty is: nothing floats
 
     '<div class="scr__body scr__body--list">' + secs + '</div>' +
     '<div class="tm-actionbar" id="bar">' + (!T.started && leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML(T.started ? 'end' : 'start')) + '</div></section>';
