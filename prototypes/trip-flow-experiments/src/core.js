@@ -656,7 +656,7 @@ function scanHTML() {
   var T = A.v.trip, left = leftToScan(), all = dropsOnTrip(), b = !!A.busy;
   var head = '<div class="cam__head"><button type="button" class="tm-btn tm-btn--on-dark tm-btn--icon" data-act="scanclose" aria-label="Back to the trip screen">' + icon('chevron-left') + '</button>' +
     '<div class="cam__titles"><div class="cam__title">Scan orders</div><div class="cam__sub">Trip #' + T.id + '</div></div></div>';
-  var rows = left.map(function (id) { var o = A.v.orders[id]; return '<li class="scan__row"><span class="scan__id">Order #' + id + '</span>' + (o.cold ? tg('Cold', 'info', 'snowflake') : '') + '</li>'; }).join('');
+  var rows = left.map(function (id) { var o = A.v.orders[id]; return '<li class="scan__row"><span class="scan__id">Order #' + id + '</span></li>'; }).join('');
   var view;
   if (A.scanOff) view = '<div class="off" role="group" aria-label="' + MSG.camOffTitle + '"><span class="tm-icon" data-icon="info-circle" aria-hidden="true"></span><p class="tm-text-body-lg-strong">' + MSG.camOffTitle + '</p><p class="off__line tm-text-body-md">' + MSG.scanOffLine + '</p>' +
     '<div class="off__btns"><button type="button" class="tm-btn tm-btn--secondary tm-btn--lg" data-act="camon">Turn on camera</button></div></div>';
