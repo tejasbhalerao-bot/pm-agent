@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "trip-flow-experiments", "runtimeExecutable": "python3", "runtimeArgs": ["-m", "http.server", "8776", "--directory", "prototypes/trip-flow-experiments"], "port": 8776 }
+  ]
+}

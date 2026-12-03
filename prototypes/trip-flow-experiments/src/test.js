@@ -18,9 +18,9 @@ let id, ids;
 try {
 // ---- 1.1 the card
 X.setup('assign'); X.ACT.assign(); ids = A().v.trip.orderIds; id = ids[0];
-t('1.1 the trip opens on the trip screen, five cards, two sections: Assigned (4), then Pending for delivery (1)', A().screen === 'trip' && document.querySelectorAll('#screen .cx-card').length === 5 && secs().join() === 'Assigned (4),Pending for delivery (1)');
-t('1.1 the Assigned cards are the shorter card, no button, no overlay; the bottom is Scan orders, not the slider; the pickup is Pending for delivery', [...document.querySelectorAll('#screen .sect:first-child .cx-card')].every(c => c.classList.contains('cx-card--done') && c.querySelectorAll('button').length === 0) && !!document.querySelector('#bar [data-act="scanopen"]') && !document.querySelector('.tm-swipe') && A().v.orders[ids[1]].type === 'Pickup' && A().v.orders[ids[1]].status === 'Pending for delivery');
-X.setup('open'); ids = A().v.trip.orderIds; id = ids[0];       // the full card is checked on a started trip, where every order is Pending for delivery
+t('1.1 the trip opens on the trip screen, five cards, two sections: Assigned (4), then Pending (1)', A().screen === 'trip' && document.querySelectorAll('#screen .cx-card').length === 5 && secs().join() === 'Assigned (4),Pending (1)');
+t('1.1 the Assigned cards are the shorter card, no button, no overlay; the bottom is Scan orders, not the slider; the pickup is Pending', [...document.querySelectorAll('#screen .sect:first-child .cx-card')].every(c => c.classList.contains('cx-card--done') && c.querySelectorAll('button').length === 0) && !!document.querySelector('#bar [data-act="scanopen"]') && !document.querySelector('.tm-swipe') && A().v.orders[ids[1]].type === 'Pickup' && A().v.orders[ids[1]].status === 'Pending');
+X.setup('open'); ids = A().v.trip.orderIds; id = ids[0];       // the full card is checked on a started trip, where every order is Pending
 const c0 = card(id);
 t('card 1: ID, amount, address', c0.querySelector('.cx-title').innerText === 'Order #' + id && c0.querySelector('.cx-amt').innerText.includes('₹1,240') && c0.querySelector('.cx-addr__text').innerText.includes('Indiranagar'));
 t('card 1: the line under the order is "Drop • Cold • COD" (text, no tags)', c0.querySelector('.rc__sub').innerText === 'Drop • Cold • COD' && !c0.querySelector('.cx-tags, .tm-tag'));
@@ -44,7 +44,7 @@ X.setup('earlycard'); id = A().v.trip.orderIds[0]; openCam(id);
 t('2.6 card tap before the start: toast, no camera', A().screen === 'trip' && toastText() === 'Start trip first' && !document.querySelector('#screen .tm-notice'));
 t('2.6 before the start a card has no Navigate, no Call Customer and no copy: the address is text in its box', !document.querySelector('#screen .cx-card [data-act="nav"], #screen .cx-card [data-act="copy"], #screen .cx-card [data-act="call"]') && document.querySelectorAll('#screen .cx-card .rc__route > .cx-addr__text').length === document.querySelectorAll('#screen .cx-card').length && !document.querySelector('#screen .cx-copy-inline'));
 t('2.6 before the start the slider Start Trip is in a footer bar like the one of Go On Duty: a bar with a background and a shadow, in the flow, not floating', (() => { const bar = document.querySelector('#bar'), cs = getComputedStyle(bar); return !!bar.querySelector('.tm-swipe') && cs.position === 'sticky' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.boxShadow !== 'none' && !document.querySelector('#screen .scr--float') && bar.getBoundingClientRect().top >= document.querySelector('#screen .scr__body').getBoundingClientRect().bottom - 1; })());
-X.setup('start'); await slide('start'); t('2.1 started: End Trip, the cards work', A().v.trip.started && txt().includes('End Trip'));
+X.setup('start'); await slide('start'); t('2.1 started: the footer bar is gone (orders are Pending, so no End Trip), the cards work', A().v.trip.started && !txt().includes('Start Trip') && !txt().includes('End Trip') && !document.querySelector('#bar'));
 
 // ---- 3.1 to 3.4 the buttons
 X.setup('open'); id = A().v.trip.orderIds[0];
@@ -78,17 +78,17 @@ t('4.1 Continue opens the camera screen', A().screen === 'camera' && A().orderId
 X.shutter(); t('4.1 review screen: the same header with "Proof of delivery", Confirm and Retake', A().screen === 'review' && document.querySelector('#screen .cam__title').innerText === M.reviewTitle && document.querySelector('#screen .cam__sub').innerText === 'Order #' + id && txt().includes('Confirm') && txt().includes('Retake'));
 click('[data-act="retake"]'); t('4.2 retake returns to the camera, nothing sent', A().screen === 'camera' && !S().orders[id].proof);
 X.shutter(); X.confirm(); await sleep(1000);
-t('4.1 delivered: trip screen, the card is in the open section Delivered (1), no toast', A().screen === 'trip' && secs().join() === 'Pending for delivery (4),Delivered (1)' && !!card(id) && inSec(id, 'Delivered') && !toastText() && S().orders[id].status === 'Delivered' && !!S().orders[id].proof);
+t('4.1 delivered: trip screen, the card is in the open section Delivered (1), no toast', A().screen === 'trip' && secs().join() === 'Pending (4),Delivered (1)' && !!card(id) && inSec(id, 'Delivered') && !toastText() && S().orders[id].status === 'Delivered' && !!S().orders[id].proof);
 const dc = card(id); t('4.1 the delivered card is read-only: no buttons, no chevron, no overlay', dc.querySelectorAll('button').length === 0 && !dc.querySelector('[data-icon="chevron-right"]') && !dc.querySelector('.rc__chev') && dc.classList.contains('cx-card--done'));
 X.setup('leave'); id = A().v.trip.orderIds[0]; openCam(id); X.shutter(); click('[data-act="camclose"]');
-t('4.3 close drops the photo, back on the trip screen', A().screen === 'trip' && !A().photo && S().orders[id].status === 'Pending for delivery' && !S().orders[id].proof);
+t('4.3 close drops the photo, back on the trip screen', A().screen === 'trip' && !A().photo && S().orders[id].status === 'Pending' && !S().orders[id].proof);
 openCam(id); X.ACT.back(); t('4.3 back action from the camera: the trip screen', A().screen === 'trip');
 openCam(id); X.ACT.reopen(); t('4.3 reopen lands on the trip screen', A().screen === 'trip');
 X.setup('camera'); id = A().v.trip.orderIds[0]; openCam(id);
 t('4.4 prompt with the reason, over the sheet, no message', A().os && A().os.kind === 'cam' && A().screen === 'recipient' && document.querySelector('.os-dialog').innerText.includes(M.camWhy) && !toastText());
-X.osChoose('cam-no'); t('4.4 not allowed: the camera screen opens in the state Camera is off, no toast, the order stays Pending for delivery', !A().os && A().screen === 'camera' && A().camOff && !toastText() && !!document.querySelector('.off') && document.querySelector('.off').innerText.includes('Camera is off') && document.querySelector('.off').innerText.includes(M.camOffLine) && !!document.querySelector('.off [data-act="gallery"]') && !!document.querySelector('.off [data-act="camon"]') && !document.querySelector('.shutter') && A().v.orders[id].status === 'Pending for delivery');
+X.osChoose('cam-no'); t('4.4 not allowed: the camera screen opens in the state Camera is off, no toast, the order stays Pending', !A().os && A().screen === 'camera' && A().camOff && !toastText() && !!document.querySelector('.off') && document.querySelector('.off').innerText.includes('Camera is off') && document.querySelector('.off').innerText.includes(M.camOffLine) && !!document.querySelector('.off [data-act="gallery"]') && !!document.querySelector('.off [data-act="camon"]') && !document.querySelector('.shutter') && A().v.orders[id].status === 'Pending');
 click('[data-act="camon"]'); t('4.4 Turn on camera asks the phone again', A().os && A().os.kind === 'cam'); X.osChoose('cam-yes'); t('4.4 allowed: the screen shows the camera', A().screen === 'camera' && !A().camOff && !!document.querySelector('.shutter'));
-click('[data-act="camclose"]'); t('4.4 the back arrow leaves for the trip screen, the order stays Pending for delivery', A().screen === 'trip' && A().v.orders[id].status === 'Pending for delivery'); X.ACT.takecam(); X.ACT.nocamprompt(); openCam(id); t('4.4 no prompt: the state Camera is off at once, no prompt, no toast', A().screen === 'camera' && A().camOff && !A().os && !toastText());
+click('[data-act="camclose"]'); t('4.4 the back arrow leaves for the trip screen, the order stays Pending', A().screen === 'trip' && A().v.orders[id].status === 'Pending'); X.ACT.takecam(); X.ACT.nocamprompt(); openCam(id); t('4.4 no prompt: the state Camera is off at once, no prompt, no toast', A().screen === 'camera' && A().camOff && !A().os && !toastText());
 click('[data-act="camon"]'); t('4.4 no prompt: Turn on camera opens the phone settings for the app', A().ext === 'settings'); Ph().cam.granted = true; click('[data-act="extclose"]'); t('4.4 back in the app with the camera allowed: the screen shows the camera', A().screen === 'camera' && !A().camOff);
 click('[data-act="camclose"]'); X.ACT.camfault(); openCam(id); t('4.4 the camera does not open: the state Camera is off, no toast', A().screen === 'camera' && A().camOff && !toastText()); click('[data-act="camclose"]'); X.ACT.camfix && X.ACT.camfix();
 X.setup('delnet'); id = A().v.trip.orderIds[0]; X.ACT.netoff(); openCam(id); t('4.5 no internet on the card: toast, the sheet does not open', failToast(M.delNoNet) && A().screen === 'trip' && !document.querySelector('.tm-sheet'));
@@ -96,7 +96,7 @@ X.ACT.neton(); openCam(id); X.shutter(); X.ACT.netoff(); X.confirm(); t('4.5 con
 X.ACT.neton(); X.confirm(); await sleep(1000); t('4.5 confirm again delivers', A().screen === 'trip' && S().orders[id].status === 'Delivered');
 X.setup('nopos'); id = A().v.trip.orderIds[0]; openCam(id); X.shutter(); X.ACT.readfail(); X.confirm(); t('4.6 position cannot be read: review stays, toast', A().screen === 'review' && failToast(M.delTry) && !S().orders[id].proof);
 X.setup('delsilent'); id = A().v.trip.orderIds[0]; openCam(id); X.ACT.silenton(); X.shutter(); X.confirm(); S().off += 10000; await sleep(600);
-t('4.7 System silent: the card is under Delivered as if saved, no toast, the System still Pending for delivery', A().screen === 'trip' && inSec(id, 'Delivered') && !toastText() && S().orders[id].status === 'Pending for delivery' && A().kept.length === 1);
+t('4.7 System silent: the card is under Delivered as if saved, no toast, the System still Pending', A().screen === 'trip' && inSec(id, 'Delivered') && !toastText() && S().orders[id].status === 'Pending' && A().kept.length === 1);
 X.ACT.movedelivered(); X.ACT.silentoff(); await sleep(1500); t('4.7 the System refuses the kept delivery: the card is gone, a toast', !A().v.trip.orderIds.includes(id) && toastText() === M.moved1(id));
 X.setup('gonephoto'); id = A().v.trip.orderIds[0]; openCam(id); X.shutter(); X.ACT.movehere(); t('4.8 moved in the review: the trip screen without the card, toast', A().screen === 'trip' && !A().photo && toastText() === M.moved1(id) && !card(id));
 id = A().v.trip.orderIds[0]; openCam(id); X.ACT.cancelhere(); t('4.8 cancelled in the camera: the trip screen, the card under Cancelled, toast', A().screen === 'trip' && inSec(id, 'Cancelled') && toastText() === M.cancelled(id) && !S().orders[id].proof);
@@ -104,7 +104,7 @@ X.setup('already'); id = A().v.trip.orderIds[0]; openCam(id); X.shutter(); X.ACT
 
 // ---- 1.2 to 1.7 the trip changes
 X.setup('add'); id = A().v.trip.orderIds[0]; openCam(id); X.ACT.add(); t('1.2 added while in the camera: the driver stays, a toast', A().screen === 'camera' && toastText() === M.added('10248186') && !document.querySelector('#screen .tm-notice'));
-click('[data-act="camclose"]'); t('1.2 the new card is at the bottom of Assigned and does not open; the slider stays End Trip; the heading has Scan orders', A().v.trip.orderIds.length === 6 && inSec('10248186', 'Assigned') && !card('10248186').querySelector('.cx-open') && A().v.trip.started && txt().includes('End Trip') && !!document.querySelector('#screen .sect__head [data-act="scanopen"]') && !document.querySelector('#bar [data-act="scanopen"]'));
+click('[data-act="camclose"]'); t('1.2 the new card is at the bottom of Assigned and does not open; no End Trip slider and no footer bar; the heading has Scan orders', A().v.trip.orderIds.length === 6 && inSec('10248186', 'Assigned') && !card('10248186').querySelector('.cx-open') && A().v.trip.started && !txt().includes('End Trip') && !document.querySelector('#bar') && !!document.querySelector('#screen .sect__head [data-act="scanopen"]') && !document.querySelector('#bar [data-act="scanopen"]'));
 X.setup('moved'); openCam(A().v.trip.orderIds[0]); X.ACT.moveone(); t('1.3 another order moved: the driver stays in the camera, a toast', A().screen === 'camera' && toastText().includes('was moved'));
 X.setup('stalecard'); id = A().v.trip.orderIds[0]; X.ACT.movesilent(); t('1.5 the phone is not told', A().v.trip.orderIds.includes(id));
 openCam(id); t('1.5 the card is refused: the trip screen without it, a toast', A().screen === 'trip' && toastText() === M.moved1(id) && !A().v.trip.orderIds.includes(id) && !card(id));
@@ -153,11 +153,9 @@ X.setup('gpsbg'); X.ACT.bg(); X.render(); t('5.5 notification while the trip is 
 
 // ---- 2 the sliders still work
 X.setup('cannotstart'); X.ACT.netoff(); await slide('start'); t('2.4 no internet at the start', failToast(M.startNoNet) && !S().trip.started);
-X.setup('endpending'); { const sw = document.querySelector('.tm-swipe'); await slide('end');
-  t('2.7 pending orders: the slider End Trip is shown disabled (grey); a slide shows the toast, and the trip stays started', sw.classList.contains('tm-swipe--disabled') && sw.getAttribute('data-disabled') === '1' && sw.querySelector('.tm-swipe__thumb').getAttribute('aria-disabled') === 'true' && toastText() === M.endPending && !!S().trip && S().trip.started);
-  document.querySelector('#frame > .tm-toast').remove(); const th2 = document.querySelector('.tm-swipe__thumb'); th2.dispatchEvent(new PointerEvent('pointerdown', { clientX: 10, pointerId: 7, bubbles: true })); th2.dispatchEvent(new PointerEvent('pointerup', { clientX: 10, pointerId: 7, bubbles: true }));
-  t('2.7 a tap on the disabled slider shows the same toast', toastText() === M.endPending && !!S().trip); }
-X.ACT.deliverall(); t('2.7 no order Assigned or Pending for delivery: the slider is enabled', !document.querySelector('.tm-swipe--disabled') && !document.querySelector('.tm-swipe').getAttribute('data-disabled'));
+X.setup('endpending');
+t('2.7 an order is Pending: the slider End Trip is not shown, and there is no footer bar; the trip stays started', !document.querySelector('.tm-swipe') && !document.querySelector('#bar') && !txt().includes('End Trip') && !!S().trip && S().trip.started);
+X.ACT.deliverall(); t('2.7 no order Assigned or Pending: the footer bar comes, with the slider End Trip', !!document.querySelector('#bar .tm-swipe[data-slider="end"]') && txt().includes('End Trip'));
 X.setup('end'); await slide('end'); t('2.2 end the trip: the home screen', !S().trip && A().screen === 'home');
 
 // ---- the trip screen keeps its place
@@ -187,7 +185,7 @@ if (stale.length) out.push('  ' + stale.map(c => c.id).join(', '));
 const same = (a, b) => !!a && !!b && a.lat === b.lat && a.lng === b.lng;
 X.setup('assign'); X.ACT.assign(); X.ACT.scanall(); await slide('start');
 t('6.1 the start: the System holds the time and the position, and the position is the first of the trip', !!S().trip.startedAt && !!S().trip.startPos && S().track.n === 1 && same(S().track.last, S().trip.startPos));
-X.setup('add'); S().track.nextAt = Infinity; { const n0 = S().track.n, pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0];
+X.setup('add'); S().track.nextAt = Infinity; { const n0 = S().track.n, pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0];
   openCam(pid); X.shutter(); X.confirm(); await sleep(1000);
   t('4.1 / 6.1 a confirmation: the proof holds the position and the time, and it is also a position of the trip (one more, the latest)', S().orders[pid].status === 'Delivered' && !!S().orders[pid].proof.pos && !!S().orders[pid].proof.time && S().track.n === n0 + 1 && same(S().track.last, S().orders[pid].proof.pos));
   t('6.1 the System calculates no distance: it keeps no distance at all', S().track.dist === undefined && !('dist' in S().track)); }
@@ -217,9 +215,9 @@ X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orde
   const until = async (f, ms = 3000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await sleep(20); } return false; };
   X.setup('splash'); X.ACT.assign();
   t('8.1 trip assigned: a light blue splash, a bike, "New Trip" and "5 orders", over the trip screen', !!sp() && sp().classList.contains('sp--assign') && spText() === 'New Trip 5 orders' && !!sp().querySelector('.art-bike') && A().screen === 'trip' && sp().style.getPropertyValue('--len') === '400ms');
-  t('8.1 it goes by itself after its length, and the trip screen is there', await until(() => !sp(), 1500) && A().screen === 'trip' && secs().join() === 'Assigned (4),Pending for delivery (1)');
+  t('8.1 it goes by itself after its length, and the trip screen is there', await until(() => !sp(), 1500) && A().screen === 'trip' && secs().join() === 'Assigned (4),Pending (1)');
   X.ACT.reopen(); t('8.3 a phone that has shown the trip shows no splash again', !sp());
-  X.setup('deliver'); { const pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0];
+  X.setup('deliver'); { const pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0];
     openCam(pid); X.shutter(); X.confirm();
     t('8.1 order delivered: a light green splash, a check, "Order delivered" and the order number, no toast', await until(() => sp()) && sp().classList.contains('sp--deliver') && spText() === 'Order delivered Order #' + pid && !!sp().querySelector('.sp__disc') && !toastText() && inSec(pid, 'Delivered'));
     await until(() => !sp(), 1500); await sleep(300); t('8.1 after the splash the trip screen shows and still no toast', !sp() && A().screen === 'trip' && !toastText()); }
@@ -260,7 +258,7 @@ X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orde
   X.CFG.SPLASH_MS = 2500; }
 
 // the review screen's header can be read, and the phone's prompt is an overlay (a style fix, no PRD change)
-{ X.CFG.SPLASH_MS = 1; X.setup('deliver'); { const pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0]; openCam(pid); X.shutter();
+{ X.CFG.SPLASH_MS = 1; X.setup('deliver'); { const pid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0]; openCam(pid); X.shutter();
     const col = e => getComputedStyle(e).color, bg = getComputedStyle(document.querySelector('.cam--review')).backgroundColor;
     t('4.1 the review screen: its title and back arrow are not the colour of its background', col(document.querySelector('.cam--review .cam__title')) !== bg && col(document.querySelector('.cam--review .tm-btn--on-dark')) !== bg && document.querySelector('.cam--review .cam__title').innerText === 'Proof of delivery'); }
   X.setup('camera'); openCam(A().v.trip.orderIds[0]);
@@ -269,7 +267,7 @@ X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orde
 
 // PRD v45: the gallery (Use Cases 4, 4.4, 4.10)
 { X.CFG.SPLASH_MS = 1; const until = async (f, ms = 3000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await sleep(20); } return false; };
-  X.setup('gallery'); { const gid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0]; openCam(gid);
+  X.setup('gallery'); { const gid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0]; openCam(gid);
     const gal = document.querySelector('.cam__bar [data-act="gallery"]'), sh = document.querySelector('.cam__bar .shutter');
     t('4.10 the camera screen has a Gallery button with a photo icon and its word, left of the round button', !!gal && !!sh && gal.querySelector('svg') && gal.innerText.trim() === 'Gallery' && gal.getBoundingClientRect().right <= sh.getBoundingClientRect().left);
     click('[data-act="gallery"]'); t('4.10 the phone\'s own picker opens, asking for no permission', A().ext === 'picker' && !A().os && document.querySelectorAll('[data-act="pick"]').length === 6);
@@ -283,14 +281,14 @@ X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orde
   X.setup('camera'); { const cid = A().v.trip.orderIds[0]; openCam(cid); X.osChoose('cam-no');
     click('[data-act="gallery"]'); click('[data-act="pick"][data-n="1"]');
     t('4.4 Choose from gallery in the state Camera is off: the review screen with the tag', A().screen === 'review' && !!document.querySelector('.rev__tag') && A().photo.src === 'gallery');
-    click('[data-act="retake"]'); t('4.4 Retake returns to the state Camera is off, the order still Pending for delivery', A().screen === 'camera' && A().camOff && A().v.orders[cid].status === 'Pending for delivery');
-    click('[data-act="camclose"]'); t('4.3 the back arrow leaves the state: the trip screen, the order Pending for delivery, nothing sent', A().screen === 'trip' && A().v.orders[cid].status === 'Pending for delivery' && !S().orders[cid].proof); }
+    click('[data-act="retake"]'); t('4.4 Retake returns to the state Camera is off, the order still Pending', A().screen === 'camera' && A().camOff && A().v.orders[cid].status === 'Pending');
+    click('[data-act="camclose"]'); t('4.3 the back arrow leaves the state: the trip screen, the order Pending, nothing sent', A().screen === 'trip' && A().v.orders[cid].status === 'Pending' && !S().orders[cid].proof); }
   X.CFG.SPLASH_MS = 2500; }
 
 // PRD v46: the recipient sheet (Use Cases 4, 4.1, 4.3, 4.4)
 { X.CFG.SPLASH_MS = 1; const until = async (f, ms = 3000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { if (f()) return true; await sleep(20); } return false; };
   const pressed = () => [...document.querySelectorAll('.tm-sheet .tm-chip')].filter(p => p.getAttribute('aria-pressed') === 'true').map(p => p.innerText.trim());
-  X.setup('sheet'); { const sid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0]; X.openOrder(sid);
+  X.setup('sheet'); { const sid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0]; X.openOrder(sid);
     const sh = document.querySelector('.tm-sheet'), ttl = sh.querySelector('.tm-sheet__title'), pills = [...sh.querySelectorAll('.tm-chip')];
     t('4.1 the sheet: the title on one line, a close icon, no order number, the page dimmed behind it', ttl.innerText === 'Who is receiving the order?' && Math.round(ttl.getBoundingClientRect().height / parseFloat(getComputedStyle(ttl).lineHeight)) === 1 && !!sh.querySelector('.tm-sheet__close [data-icon="x"]') && !sh.innerText.includes('#') && !!document.querySelector('.tm-overlay'));
     t('4.1 six pills in order, none chosen', pills.map(p => p.innerText.trim()).join() === 'Customer,Family,Security,Neighbour,Left at door,Other' && pills.every(p => p.getAttribute('aria-pressed') === 'false'));
@@ -308,8 +306,8 @@ X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orde
     X.shutter(); X.confirm(); await until(() => S().orders[sid].status === 'Delivered');
     t('4.1 Confirm saves the recipient and its note with the proof', S().orders[sid].status === 'Delivered' && S().orders[sid].proof.who === 'Security' && S().orders[sid].proof.note === 'Ramesh, gate 2' && !!S().orders[sid].proof.pos);
     t('4.1 the System view shows the recipient and its note', document.querySelector('#dock').textContent.includes('Security (Ramesh, gate 2)')); }
-  X.setup('sheet'); { const cid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending for delivery' && A().v.orders[i].type === 'Drop')[0]; const closed = () => A().screen === 'trip' && !document.querySelector('.tm-sheet') && !A().sheet && !A().recipient && A().v.orders[cid].status === 'Pending for delivery' && !S().orders[cid].proof;
-    X.openOrder(cid); document.querySelector('.tm-sheet__close').click(); t('4.3 the close icon closes the sheet: the trip screen, the order Pending for delivery, nothing kept', closed());
+  X.setup('sheet'); { const cid = A().v.trip.orderIds.filter(i => A().v.orders[i].status === 'Pending' && A().v.orders[i].type === 'Drop')[0]; const closed = () => A().screen === 'trip' && !document.querySelector('.tm-sheet') && !A().sheet && !A().recipient && A().v.orders[cid].status === 'Pending' && !S().orders[cid].proof;
+    X.openOrder(cid); document.querySelector('.tm-sheet__close').click(); t('4.3 the close icon closes the sheet: the trip screen, the order Pending, nothing kept', closed());
     X.openOrder(cid); document.querySelector('.tm-overlay').click(); t('4.3 a tap outside the sheet closes it', closed());
     X.openOrder(cid); X.ACT.back(); t('4.3 the phone\'s back action closes it', closed());
     X.openOrder(cid); { const h = document.querySelector('.tm-sheet__header'); h.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientY: 300 })); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientY: 400 })); } t('4.3 a swipe down closes it', closed());

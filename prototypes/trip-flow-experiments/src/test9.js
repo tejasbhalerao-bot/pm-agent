@@ -19,8 +19,8 @@ let ids;
 try {
 // ---- 9.1 the happy case
 X.setup('scan'); ids = A().v.trip.orderIds; const dr = drops();
-t('9 the status "Pending" is gone: no section, card or message says it alone', !/\bPending\b(?! for delivery)/.test(txt()));
-t('9.1 a trip just assigned: Assigned (4) over Pending for delivery (1), the pickup is not scanned', secs().join() === 'Assigned (4),Pending for delivery (1)' && A().v.orders[ids[1]].type === 'Pickup' && status(ids[1]) === 'Pending for delivery' && dr.every(i => status(i) === 'Assigned'));
+t('9 the status is "Pending": no section, card or message says "Pending for delivery"', !/Pending for delivery/.test(txt()));
+t('9.1 a trip just assigned: Assigned (4) over Pending (1), the pickup is not scanned', secs().join() === 'Assigned (4),Pending (1)' && A().v.orders[ids[1]].type === 'Pickup' && status(ids[1]) === 'Pending' && dr.every(i => status(i) === 'Assigned'));
 t('9.1 the bottom is one primary button, "Scan orders", in place of the slider', document.querySelectorAll('#bar .tm-btn--primary').length === 1 && document.querySelector('#bar .tm-btn--primary').innerText.trim() === 'Scan orders' && !document.querySelector('.tm-swipe') && !document.querySelector('#screen .sect__head'));
 t('9.1 an Assigned card is the shorter card: no button, does not open', dr.every(i => card(i).classList.contains('cx-card--done') && card(i).querySelectorAll('button').length === 0));
 click('#bar [data-act="scanopen"]');
@@ -29,18 +29,18 @@ t('9.1 the counter "0 of 4 scanned" and the list "Left to scan" with the four dr
 t('9.1 a row of the list is the order number only: no tag, no snowflake, even for a cold order', A().v.trip.orderIds.some(i => A().v.orders[i].cold && A().v.orders[i].status === 'Assigned') && [...document.querySelectorAll('#screen .scan__row')].every(r => r.children.length === 1 && !r.querySelector('.tm-tag, [data-icon="snowflake"]')));
 t('9.1 no button on the scan screen, and no marker in a row', !document.querySelector('#screen .tm-actionbar') && !document.querySelector('#screen .tm-btn--primary') && [...document.querySelectorAll('#screen .scan__row')].every(r => r.children.length <= 2 && !r.querySelector('.scan__mark, [data-icon="circle-check"]')));
 await scan(dr[0]);
-t('9.1 a scan: the System sets the order to Pending for delivery, with the time and the position of the scan', status(dr[0]) === 'Pending for delivery' && !!S().orders[dr[0]].scan.time && !!S().orders[dr[0]].scan.pos);
+t('9.1 a scan: the System sets the order to Pending, with the time and the position of the scan', status(dr[0]) === 'Pending' && !!S().orders[dr[0]].scan.time && !!S().orders[dr[0]].scan.pos);
 t('9.1 a scan: its row leaves the list, the counter moves, no toast, no splash', rows().join() === dr.slice(1).join() && counter() === '1 of 4 scanned' && !toastText() && !document.querySelector('.sp'));
 await scan(dr[1]); await scan(dr[2]);
 t('9.1 before the last scan the scan screen stays', A().screen === 'scan' && rows().length === 1 && counter() === '3 of 4 scanned');
 await scan(dr[3]);
-t('9.1 after the last scan the scan screen closes by itself: the trip screen, no Assigned, Pending for delivery (5), the slider Start Trip, no toast, no splash', A().screen === 'trip' && secs().join() === 'Pending for delivery (5)' && document.querySelector('#bar .tm-swipe') && txt().includes('Start Trip') && !document.querySelector('#bar [data-act="scanopen"]') && !toastText() && !document.querySelector('.sp'));
-await slide('start'); t('9.1 the driver can start the trip', A().v.trip.started && txt().includes('End Trip'));
+t('9.1 after the last scan the scan screen closes by itself: the trip screen, no Assigned, Pending (5), the slider Start Trip, no toast, no splash', A().screen === 'trip' && secs().join() === 'Pending (5)' && document.querySelector('#bar .tm-swipe') && txt().includes('Start Trip') && !document.querySelector('#bar [data-act="scanopen"]') && !toastText() && !document.querySelector('.sp'));
+await slide('start'); t('9.1 the driver can start the trip: the footer bar with Start Trip is gone, and End Trip is not there yet (orders are Pending)', A().v.trip.started && !txt().includes('Start Trip') && !txt().includes('End Trip') && !document.querySelector('#bar'));
 
 // ---- 9.1 at volume
 X.setup('scanbig'); click('#bar [data-act="scanopen"]'); X.ACT.scan37(); await sleep(150);
 t('9.1 at 50 orders: "37 of 50 scanned", only the 13 left on the list, and it scrolls', counter() === '37 of 50 scanned' && rows().length === 13 && (() => { const l = document.querySelector('#screen .scan__list'); return l.scrollHeight > l.clientHeight + 1; })());
-X.ACT.scanall(); await sleep(150); t('9.1 at 50 orders: the last scans close the scan screen and the slider is back', A().screen === 'trip' && secs().join() === 'Pending for delivery (50)' && txt().includes('Start Trip'));
+X.ACT.scanall(); await sleep(150); t('9.1 at 50 orders: the last scans close the scan screen and the slider is back', A().screen === 'trip' && secs().join() === 'Pending (50)' && txt().includes('Start Trip'));
 
 // ---- 9.2 a scan that does not count
 X.setup('scanbad'); ids = A().v.trip.orderIds; const d2 = drops(); click('#bar [data-act="scanopen"]');
@@ -67,7 +67,7 @@ t('9.3 the orders stay Assigned', drops().every(i => status(i) === 'Assigned'));
 
 // ---- 9.4 the driver leaves the scan screen
 X.setup('scanleave'); const d4 = drops(); click('#bar [data-act="scanopen"]'); await scan(d4[0]); await scan(d4[1]); click('#screen [data-act="scanclose"]');
-t('9.4 the back arrow: the trip screen, Assigned (2) over Pending for delivery (3), Scan orders where it was, nothing lost', A().screen === 'trip' && secs().join() === 'Assigned (2),Pending for delivery (3)' && !!document.querySelector('#bar [data-act="scanopen"]') && status(d4[0]) === 'Pending for delivery');
+t('9.4 the back arrow: the trip screen, Assigned (2) over Pending (3), Scan orders where it was, nothing lost', A().screen === 'trip' && secs().join() === 'Assigned (2),Pending (3)' && !!document.querySelector('#bar [data-act="scanopen"]') && status(d4[0]) === 'Pending');
 X.ACT.reopen(); click('#bar [data-act="scanopen"]'); t('9.4 after the app is closed and opened, the scan screen lists only the two left', A().screen === 'scan' && rows().join() === d4.slice(2).join() && counter() === '2 of 4 scanned');
 X.ACT.back(); t('9.4 the phone back action leaves the scan screen', A().screen === 'trip');
 
@@ -77,11 +77,11 @@ t('9.5 no connection: the toast, the camera stays on, the order stays on the lis
 X.ACT.neton(); X.ACT.silenton(); X.scanCode(d5[0]); S().off += 10000; await sleep(600);
 t('9.5 no answer: the order moves on the phone, its row leaves, the System still holds it Assigned', rows().length === 3 && A().kept.length === 1 && A().kept[0].type === 'scan' && status(d5[0]) === 'Assigned' && toastText() !== M.moved1(d5[0]));
 X.scanCode(d5[1]); await sleep(150); t('9.5 the next scan is kept behind it, in order', A().kept.length === 2 && rows().length === 2);
-X.ACT.silentoff(); await sleep(2200); t('9.5 the System responds: both scans are recorded, the kept ones are sent in order', A().kept.length === 0 && status(d5[0]) === 'Pending for delivery' && status(d5[1]) === 'Pending for delivery' && S().orders[d5[0]].scan.time <= S().orders[d5[1]].scan.time);
+X.ACT.silentoff(); await sleep(2200); t('9.5 the System responds: both scans are recorded, the kept ones are sent in order', A().kept.length === 0 && status(d5[0]) === 'Pending' && status(d5[1]) === 'Pending' && S().orders[d5[0]].scan.time <= S().orders[d5[1]].scan.time);
 X.setup('scansilent'); const d5b = drops(); click('#bar [data-act="scanopen"]'); X.ACT.silenton(); X.scanCode(d5b[0]); S().off += 10000; await sleep(600); X.ACT.moveone(); X.ACT.silentoff(); await sleep(2200);
-t('9.5 the System refuses a kept scan: the app drops it and shows what the System holds', A().kept.length === 0 && (status(d5b[0]) === 'Assigned' || !A().v.trip.orderIds.includes(d5b[0]) || status(d5b[0]) === 'Pending for delivery'));
+t('9.5 the System refuses a kept scan: the app drops it and shows what the System holds', A().kept.length === 0 && (status(d5b[0]) === 'Assigned' || !A().v.trip.orderIds.includes(d5b[0]) || status(d5b[0]) === 'Pending'));
 X.setup('scansilent'); const d5c = drops(); click('#bar [data-act="scanopen"]'); X.ACT.readfail(); await scan(d5c[0]);
-t('9.1 a phone that cannot read its position does not stop the scan: saved with no position', status(d5c[0]) === 'Pending for delivery' && S().orders[d5c[0]].scan.pos === null && !toastText());
+t('9.1 a phone that cannot read its position does not stop the scan: saved with no position', status(d5c[0]) === 'Pending' && S().orders[d5c[0]].scan.pos === null && !toastText());
 
 // ---- 9.6 the orders change while the driver scans
 X.setup('scanchange'); click('#bar [data-act="scanopen"]'); X.ACT.add();
@@ -92,16 +92,17 @@ X.ACT.scanall(); await sleep(200); t('9.6 when no order is Assigned the scan scr
 
 // ---- 9.7 a parcel is not in hand
 X.setup('scanmissing'); click('#bar [data-act="scanopen"]'); X.ACT.scanallbutone(); await sleep(200); click('#screen [data-act="scanclose"]');
-t('9.7 one order stays Assigned: Scan orders at the bottom, no slider, the others Pending for delivery', secs().join() === 'Assigned (1),Pending for delivery (4)' && !!document.querySelector('#bar [data-act="scanopen"]') && !document.querySelector('.tm-swipe'));
-X.ACT.moveassigned(); t('9.7 the ops user moves the missing order: nothing is Assigned, the slider Start Trip shows', secs().join() === 'Pending for delivery (4)' && !!document.querySelector('.tm-swipe') && txt().includes('Start Trip'));
+t('9.7 one order stays Assigned: Scan orders at the bottom, no slider, the others Pending', secs().join() === 'Assigned (1),Pending (4)' && !!document.querySelector('#bar [data-act="scanopen"]') && !document.querySelector('.tm-swipe'));
+X.ACT.moveassigned(); t('9.7 the ops user moves the missing order: nothing is Assigned, the slider Start Trip shows', secs().join() === 'Pending (4)' && !!document.querySelector('.tm-swipe') && txt().includes('Start Trip'));
 
 // ---- 9.8 an order added to a started trip
 X.setup('scanlate'); ids = A().v.trip.orderIds; X.ACT.add(); const nid = A().v.trip.orderIds[A().v.trip.orderIds.length - 1];
-t('9.8 the card is Assigned, at the top; the heading has a smaller button "Scan orders"; the slider stays End Trip; the scan screen is not opened by itself', secs()[0] === 'Assigned (1)' && A().screen === 'trip' && !!document.querySelector('#screen .sect__head .tm-btn--secondary[data-act="scanopen"]') && document.querySelector('#screen .sect__head [data-act="scanopen"]').innerText.trim() === 'Scan orders' && txt().includes('End Trip') && !document.querySelector('#bar [data-act="scanopen"]') && toastText() === M.added(nid));
+t('9.8 the card is Assigned, at the top; the heading has a smaller button "Scan orders"; there is no End Trip slider and no footer bar; the scan screen is not opened by itself', secs()[0] === 'Assigned (1)' && A().screen === 'trip' && !!document.querySelector('#screen .sect__head .tm-btn--secondary[data-act="scanopen"]') && document.querySelector('#screen .sect__head [data-act="scanopen"]').innerText.trim() === 'Scan orders' && !txt().includes('End Trip') && !document.querySelector('#bar') && toastText() === M.added(nid));
 card(nid).click(); t('9.8 the new card does nothing; another card still opens the sheet', A().screen === 'trip' && !A().os); X.openOrder(ids[0]); t('9.8 another card opens the recipient sheet', A().screen === 'recipient'); X.sheetClose();
-await slide('end'); t('9.8 End Trip is shown disabled: a slide shows "Scan the assigned orders first", the trip stays started', !!document.querySelector('.tm-swipe--disabled') && toastText() === M.endAssigned && A().v.trip.started);
+t('9.8 End Trip is not shown while the new order is Assigned: no slider, no footer bar; the trip stays started', !document.querySelector('.tm-swipe') && !document.querySelector('#bar') && A().v.trip.started);
 click('#screen .sect__head [data-act="scanopen"]'); t('9.8 the heading button opens the scan screen with the one order', A().screen === 'scan' && rows().join() === nid && counter() === '5 of 6 scanned');
-await scan(nid); t('9.8 after the scan the screen closes, the heading is gone, the order is Pending for delivery', A().screen === 'trip' && !secs().some(s => s.startsWith('Assigned')) && status(nid) === 'Pending for delivery' && txt().includes('End Trip'));
+await scan(nid); t('9.8 after the scan the screen closes, the heading is gone, the order is Pending', A().screen === 'trip' && !secs().some(s => s.startsWith('Assigned')) && status(nid) === 'Pending' && !txt().includes('End Trip'));
+X.ACT.deliverall(); t('9.8 once every order is delivered the footer bar comes, with End Trip', !!document.querySelector('#bar .tm-swipe[data-slider="end"]') && txt().includes('End Trip'));
 
 // ---- 1.7 an Assigned order the Customer cancels
 X.setup('scan'); const o1 = drops(); X.ACT.cancelassigned();
@@ -114,7 +115,7 @@ t('1.7 every order cancelled before the scan: the trip ends, the home screen, th
 // ---- 2.4 and 2.7 with an Assigned order
 X.setup('scan'); X.ACT.scanall(); X.ACT.addsilent(); await slide('start');
 t('2.4 a stale screen: the System refuses the start, the trip screen shows the new card, the toast', toastText() === M.startAssigned && !A().v.trip.started && secs()[0] === 'Assigned (1)' && !!document.querySelector('#bar [data-act="scanopen"]'));
-X.setup('scanlate'); X.ACT.add(); await slide('end'); t('2.7 End Trip with an Assigned order: the slider is shown disabled, a slide shows the toast', !!document.querySelector('.tm-swipe--disabled') && toastText() === M.endAssigned && A().v.trip.started);
+X.setup('scanlate'); X.ACT.add(); X.ACT.deliverall(); t('2.7 an Assigned order and no Pending one: still no End Trip slider and no footer bar', secs()[0] === 'Assigned (1)' && !document.querySelector('.tm-swipe') && !document.querySelector('#bar') && A().v.trip.started);
 X.setup('scanlate'); X.ACT.deliverall(); X.ACT.addsilent(); await slide('end'); t('2.7 a stale screen: the System refuses the end for an Assigned order the screen did not show', toastText() === M.endAssigned && A().v.trip.started && secs()[0] === 'Assigned (1)');
 X.setup('endpending'); X.ACT.deliverall(); X.ACT.addsilent(); await slide('end'); t('2.7 the same, in the case of the guide', toastText() === M.endAssigned);
 } catch (e) { out.push('ERROR ' + e.message + ' @ ' + (e.stack || '').split('\n').slice(0, 3).join(' | ')); }

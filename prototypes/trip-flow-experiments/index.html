@@ -1302,10 +1302,6 @@ html, body { background: var(--tm-surface-tertiary); }
 .cx-addrbtn[aria-disabled="true"] { color: var(--tm-content-disabled); }
 .cx-addrbtn[aria-disabled="true"]:active { background: transparent; }
 .cx-addrbtn[aria-disabled="true"] .cx-copy-inline { color: var(--tm-content-disabled); }
-/* [PROPOSED] A disabled swipe: the grey look of the design system's loading swipe, with no movement. "End Trip" while an order is Assigned or Pending for delivery. */
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__track, .scr--float .tm-swipe--disabled.tm-swipe--off .tm-swipe__track { background: var(--tm-surface-tertiary); box-shadow: inset 0 0 0 1px var(--tm-border-disabled); }
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__label, .tm-swipe--disabled.tm-swipe--off .tm-swipe__hint { color: var(--tm-content-disabled); }
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__thumb { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); box-shadow: none; cursor: default; }
 
 /* The order card of the "Rider Orders" artifact (a replica of a third-party screen), on the design system's tokens. A pin with an arrow (red on a drop, green on a pickup, a snowflake badge on a cold order), the order and its line, the amount and a chevron; a grey box with the address and a round navigate button; "Call Customer" in the right half.
    [PROPOSED] The pin with an arrow and the cold badge are drawn for this prototype; the round navigate button and the chevron on a card are not in the design system. Tokens only. */
@@ -1436,7 +1432,7 @@ var MSG = {
   scanOffLine: 'Turn on the camera to scan the orders.',
   scanLine:    'Point the camera at the order barcode on the AWB'
 };
-var SECTIONS = ['Assigned', 'Pending for delivery', 'Rescheduled', 'Cancelled', 'Delivered'];
+var SECTIONS = ['Assigned', 'Pending', 'Rescheduled', 'Cancelled', 'Delivered'];
 var BASE = { lat: 12.9716, lng: 77.5946 };
 var POOL = [                                           // loc: what the Address system holds (a latitude and longitude), or null
   { id: '10248163', type: 'Drop',   pay: 'COD',     cold: true,  amt: 1240, loc: { lat: 12.97841, lng: 77.64080 }, addr: 'Flat 402, Shree Krishna Apartments, 15th Cross, Indiranagar, Bengaluru 560038' },
@@ -1494,7 +1490,7 @@ function locate(o) {                                     // Use Case 3.4: the Sy
   o.loc = geocode(o.addr); o.locSource = o.loc ? 'Google' : 'None';
 }
 function mkOrder(p, status) {
-  var o = { id: p.id, type: p.type, pay: p.pay, cold: p.cold, amt: p.amt, addr: p.addr, loc0: p.loc, loc: null, locSource: '', status: status || (p.type === 'Pickup' ? 'Pending for delivery' : 'Assigned'), seq: ++SYS.seq, proof: null, driver: 'A', awb: '77' + String(p.id).slice(-5), scan: null, removed: '' };   // PRD v47: a drop is Assigned until the driver scans it; a pickup is not scanned
+  var o = { id: p.id, type: p.type, pay: p.pay, cold: p.cold, amt: p.amt, addr: p.addr, loc0: p.loc, loc: null, locSource: '', status: status || (p.type === 'Pickup' ? 'Pending' : 'Assigned'), seq: ++SYS.seq, proof: null, driver: 'A', awb: '77' + String(p.id).slice(-5), scan: null, removed: '' };   // PRD v47: a drop is Assigned until the driver scans it; a pickup is not scanned
   locate(o); return o;
 }
 function takePool(wantPickup) {                          // the first seven drops are the pool; later ones reuse it with new IDs
@@ -1505,7 +1501,7 @@ function takePool(wantPickup) {                          // the first seven drop
 function createTrip(statuses, pickupAt) {                // pickupAt: the place in the scan sequence of one Pickup order (case 1.1 shows one)
   SYS.trip = { id: CFG.TRIP_ID, started: false, startedAt: null, startPos: null, orderIds: [] };
   statuses.forEach(function (st, i) {
-    var pk = (i === pickupAt), o = mkOrder(takePool(pk), pk && st === 'Assigned' ? 'Pending for delivery' : st);      // a pickup is not scanned (Use Case 9)
+    var pk = (i === pickupAt), o = mkOrder(takePool(pk), pk && st === 'Assigned' ? 'Pending' : st);      // a pickup is not scanned (Use Case 9)
     if (st === 'Delivered') o.proof = { pos: { lat: BASE.lat + 0.001, lng: BASE.lng + 0.001 }, time: now() };
     SYS.orders[o.id] = o; SYS.trip.orderIds.push(o.id);
   });
@@ -1556,14 +1552,14 @@ function srv(act) {
     var so = SYS.orders[act.orderId];
     if (!so || !orderOnTrip(act.orderId)) return { err: so && so.removed === 'cancelled' ? 'cancelled' : 'moved' };
     if (so.status !== 'Assigned') return { err: 'scanned' };
-    so.status = 'Pending for delivery'; so.scan = { time: act.time || now(), pos: act.pos || null };
+    so.status = 'Pending'; so.scan = { time: act.time || now(), pos: act.pos || null };
     return { ok: true };
   }
   if (act.type === 'end') {
     if (!SYS.trip) return { err: 'notrip' };
     var sts = SYS.trip.orderIds.map(function (id) { return SYS.orders[id].status; });
     if (sts.indexOf('Assigned') >= 0) return { err: 'assigned' };                // Use Case 2.7: scan the assigned orders first
-    if (sts.indexOf('Pending for delivery') >= 0) return { err: 'pending' };
+    if (sts.indexOf('Pending') >= 0) return { err: 'pending' };
     if (act.pos) recordPos(act.pos, act.time || now());   // Use Case 2.2 Step 3, 6.1 Step 4: the end position is the last position of the trip
     endSysTrip('ended by the driver', { time: act.time || now(), pos: act.pos || null }); return { ok: true };
   }
@@ -1589,11 +1585,11 @@ function pushView(silent) {
 }
 function opsAssign() {
   if (SYS.trip) { return opsAdd(false); }
-  createTrip(['Assigned', 'Assigned', 'Assigned', 'Assigned', 'Assigned'], 1);   // four drops (Assigned) and, second in the scan sequence, a pickup (Pending for delivery)
+  createTrip(['Assigned', 'Assigned', 'Assigned', 'Assigned', 'Assigned'], 1);   // four drops (Assigned) and, second in the scan sequence, a pickup (Pending)
   pushView(false);
 }
 function opsAdd(pickup, silent) {
-  if (!SYS.trip) { createTrip([pickup ? 'Pending for delivery' : 'Assigned']); pushView(false); return; }
+  if (!SYS.trip) { createTrip([pickup ? 'Pending' : 'Assigned']); pushView(false); return; }
   var o = mkOrder(takePool(pickup)); SYS.orders[o.id] = o; SYS.trip.orderIds.push(o.id);
   pushView(silent);
 }
@@ -1635,8 +1631,8 @@ function applyKept(nv) {                                 // actions the app took
   if (!nv.trip) return;
   A.kept.forEach(function (k) {
     if (k.type === 'start') nv.trip.started = true;
-    if (k.type === 'deliver' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Pending for delivery') nv.orders[k.orderId].status = 'Delivered';
-    if (k.type === 'scan' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Assigned') nv.orders[k.orderId].status = 'Pending for delivery';
+    if (k.type === 'deliver' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Pending') nv.orders[k.orderId].status = 'Delivered';
+    if (k.type === 'scan' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Assigned') nv.orders[k.orderId].status = 'Pending';
   });
 }
 function notIn(list) { return function (x) { return list.indexOf(x) < 0; }; }
@@ -1718,9 +1714,8 @@ function onSlide(kind) {
 function openOnScreen() {                                // Use Case 2.7 Step 3: 'assigned', 'pending' or nothing, against the cards on the screen
   var T = A.v.trip; if (!T) return '';
   var s = T.orderIds.map(function (id) { return A.v.orders[id].status; });
-  return s.indexOf('Assigned') >= 0 ? 'assigned' : s.indexOf('Pending for delivery') >= 0 ? 'pending' : '';
+  return s.indexOf('Assigned') >= 0 ? 'assigned' : s.indexOf('Pending') >= 0 ? 'pending' : '';
 }
-function pendingOnScreen() { return !!openOnScreen(); }
 function slideStart() {                                  // Use Cases 2.1, 2.4, 2.5
   if (P.netOff) return fail(MSG.startNoNet);
   if (!gpsOn()) { A.gpsHold = Date.now() + 3000; return fail(MSG.startGps); }
@@ -1728,7 +1723,6 @@ function slideStart() {                                  // Use Cases 2.1, 2.4, 
   return send({ type: 'start', time: now(), pos: truthPos() });
 }
 function slideEnd() {                                    // Use Cases 2.2, 2.7
-  var op = openOnScreen(); if (op) { render(); toast(op === 'assigned' ? MSG.endAssigned : MSG.endPending); return false; }          // Use Cases 2, 2.7: the slider is shown disabled; a slide shows a toast and nothing is sent
   if (P.netOff) return fail(MSG.endNoNet);
   if (P.readFail) return fail(MSG.endPos);                // Use Case 2.7: the phone cannot read its position
   A.endAct = { type: 'end', time: now(), pos: truthPos() };   // the end goes with the time and the position read at the slide
@@ -1736,7 +1730,7 @@ function slideEnd() {                                    // Use Cases 2.2, 2.7
   A.wait = { act: A.kept.length ? A.kept[0] : A.endAct, t0: Date.now(), s0: now(), endFlow: true };
   render(); return true;
 }
-function tryDeliver() {                                  // Use Cases 4.1, 4.5: selecting a Pending for delivery drop's card opens the recipient sheet at once
+function tryDeliver() {                                  // Use Cases 4.1, 4.5: selecting a Pending drop's card opens the recipient sheet at once
   if (P.netOff) return fail(MSG.delNoNet);
   A.photo = null; A.camOff = false; A.recipient = null; A.sheet = { pill: null, note: '' }; A.screen = 'recipient'; render(); return false;
 }
@@ -1784,7 +1778,7 @@ function keep(act) {                                     // Terms, "When the Sys
     var o = A.v.orders[act.orderId]; if (o) { o.status = 'Delivered'; o.seq = ++SYS.seq; }
     A.screen = 'trip'; A.photo = null; A.recipient = null;
   }
-  if (act.type === 'scan') { var so = A.v.orders[act.orderId]; if (so) so.status = 'Pending for delivery'; if (A.screen === 'scan' && !leftToScan().length) A.screen = 'trip'; }   // Use Case 9.5 Step 3: the order moves on the phone
+  if (act.type === 'scan') { var so = A.v.orders[act.orderId]; if (so) so.status = 'Pending'; if (A.screen === 'scan' && !leftToScan().length) A.screen = 'trip'; }   // Use Case 9.5 Step 3: the order moves on the phone
   A.kept.push(act); render();
   if (act.type === 'deliver') startSplash('deliver', { id: act.orderId });             // Use Case 4.7: the same splash as in 4.1
 }
@@ -1854,12 +1848,11 @@ function tickFlush() {
 function swipeHTML(kind) {
   var map = { duty: A.duty === 'on' ? ['Go Off Duty', 'off'] : ['Go On Duty', 'go'], start: ['Start Trip', 'go'], end: ['End Trip', 'off'], deliver: ['Order Delivered', 'go'] };
   var label = map[kind][0], style = map[kind][1], busy = A.busy === kind && (kind === 'start' || kind === 'end');
-  var dis = kind === 'end' && !busy && !!openOnScreen();   // PRD v51, Use Case 2: End Trip is disabled while an order is Assigned or Pending for delivery
-  return '<div class="tm-swipe tm-swipe--' + style + (dis ? ' tm-swipe--disabled' : '') + '" data-slider="' + kind + '"' + (dis ? ' data-disabled="1"' : '') + '>' +
+  return '<div class="tm-swipe tm-swipe--' + style + '" data-slider="' + kind + '">' +
     '<div class="tm-swipe__track" id="swTrack"><div class="tm-swipe__fill" id="swFill"></div>' +
       '<span class="tm-swipe__label" id="swLabel">' + label + '</span>' +
       (busy ? '' : '<span class="tm-swipe__hint" id="swHint" aria-hidden="true"><span class="tm-icon h1" data-icon="chevron-right"></span><span class="tm-icon h2" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span>') +
-      '<button type="button" class="tm-swipe__thumb" id="swThumb" aria-label="' + label + (dis ? ', disabled. Swipe right, or press Enter, to see why.' : '. Swipe right to confirm, or press Enter.') + '"' + (busy ? ' aria-busy="true" disabled' : '') + (dis ? ' aria-disabled="true"' : '') + '>' +
+      '<button type="button" class="tm-swipe__thumb" id="swThumb" aria-label="' + label + '. Swipe right to confirm, or press Enter."' + (busy ? ' aria-busy="true" disabled' : '') + '>' +
         (busy ? '<span class="tm-spinner"></span>' : icon('arrow-right')) + '</button>' +
     '</div></div>';
 }
@@ -1948,7 +1941,7 @@ function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if 
 function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
-  var canOpen = st === 'Pending for delivery' && o.type === 'Drop';
+  var canOpen = st === 'Pending' && o.type === 'Drop';
   var copied = A.copied === id, route, acts = '', started = !!(A.v.trip && A.v.trip.started);
   if (done || !started) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';      // before the start the card has no Navigate, no Call Customer and no copy: the address is text (they come with the start)
   else {
@@ -1988,21 +1981,23 @@ function tripHTML() {
     var head = (st === 'Assigned' && T.started)          // Use Cases 1, 9.8: on a started trip the heading "Assigned" has the button "Scan orders"
       ? '<div class="sect__head"><h2 class="tm-section-title">' + st + ' (' + ids.length + ')</h2><button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-act="scanopen">Scan orders</button></div>'
       : '<h2 class="tm-section-title">' + st + ' (' + ids.length + ')</h2>';
-    if (!(st === 'Assigned' || st === 'Pending for delivery')) {   // a heading that folds, with a chevron
+    if (!(st === 'Assigned' || st === 'Pending')) {   // a heading that folds, with a chevron
       var op = secIsOpen(st);
       return '<section class="sect sect--fold"><h2 class="tm-section-title sec-h"><button type="button" class="sec-toggle" data-act="sectoggle" data-v="' + st + '" aria-expanded="' + op + '"><span class="t">' + st + ' (' + ids.length + ')</span>' + icon(op ? 'chevron-up' : 'chevron-down') + '</button></h2>' +
         (op ? '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div>' : '') + '</section>';
     }
     return '<section class="sect">' + head + '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div></section>';
   }).join('');
+  var bar = !T.started ? (leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML('start'))
+    : (openOnScreen() ? '' : swipeHTML('end'));          // Use Case 2: End Trip is not shown while an order is Assigned or Pending; the footer comes when none is
+  var footer = bar ? '<div class="tm-actionbar" id="bar">' + bar + '</div>' : '';
   var top = '<header class="home-head home-head--trip">' + lockup() + '<div class="trip-id">Trip #' + T.id + '</div></header>';      // PRD v50, Use Case 1: one header row
   return '<section class="scr scr--grey" aria-label="Trip">' + top +      // the slider (Start Trip, End Trip) and the button Scan orders are in a footer bar, as Go On Duty is: nothing floats
 
-    '<div class="scr__body scr__body--list">' + secs + '</div>' +
-    '<div class="tm-actionbar" id="bar">' + (!T.started && leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML(T.started ? 'end' : 'start')) + '</div></section>';
+    '<div class="scr__body scr__body--list">' + secs + '</div>' + footer + '</section>';
 }
 function statusTag(s) {
-  var k = s === 'Pending for delivery' ? 'warning' : s === 'Delivered' ? 'success' : s === 'Cancelled' ? 'critical' : 'info';
+  var k = s === 'Pending' ? 'warning' : s === 'Delivered' ? 'success' : s === 'Cancelled' ? 'critical' : 'info';
   return '<span class="tm-tag tm-tag--md tm-tag--' + k + '">' + s + '</span>';
 }
 function fmtRs(n) { return '\u20b9' + n.toLocaleString('en-IN'); }
@@ -2160,7 +2155,7 @@ function bindSwipe() {
   function reset() { th.classList.remove('is-dragging'); th.style.transform = ''; fill.style.width = '0'; lab.style.opacity = ''; if (hint) hint.style.opacity = ''; }
   th.addEventListener('pointerdown', function (e) { dx = 0; max = tr.clientWidth - th.offsetWidth - 8; startX = e.clientX; dragging = true; th.classList.add('is-dragging'); try { th.setPointerCapture(e.pointerId); } catch (x) {} });
   th.addEventListener('pointermove', function (e) { if (dragging) set(e.clientX - startX); });
-  function end() { if (!dragging) return; dragging = false; if (dx >= max * DONE) { set(max); th.classList.remove('is-dragging'); if (!onSlide(kind)) reset(); } else { if (dx < 6 && root.getAttribute('data-disabled')) { var op = openOnScreen(); toast(op === 'assigned' ? MSG.endAssigned : MSG.endPending); } reset(); } }   // a tap on the disabled slider shows the same toast
+  function end() { if (!dragging) return; dragging = false; if (dx >= max * DONE) { set(max); th.classList.remove('is-dragging'); if (!onSlide(kind)) reset(); } else { reset(); } }
   th.addEventListener('pointerup', end); th.addEventListener('pointercancel', function () { dragging = false; reset(); });
   th.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); max = tr.clientWidth - th.offsetWidth - 8; set(max); if (!onSlide(kind)) reset(); }
@@ -2168,12 +2163,12 @@ function bindSwipe() {
 }
 
 /* ---------- The app's other actions ---------- */
-function openOrder(id) {                                 // Use Cases 2.6, 1.5, 4.1: selecting a card (CONCEPT: a Pending for delivery drop's card opens the camera)
+function openOrder(id) {                                 // Use Cases 2.6, 1.5, 4.1: selecting a card (CONCEPT: a Pending drop's card opens the camera)
   if (!A.v.trip.started) { render(); toast(MSG.startSlide); return; }                // Use Case 2.6: a toast
   if (!P.netOff && !SYS.silent && !orderOnTrip(id)) {    // the System refuses a selection on an order that has moved
     syncView(true); A.screen = 'trip'; render(); toast(MSG.moved1(id)); return;
   }
-  var o = A.v.orders[id]; if (!o || o.status !== 'Pending for delivery' || o.type !== 'Drop') return;
+  var o = A.v.orders[id]; if (!o || o.status !== 'Pending' || o.type !== 'Drop') return;
   A.orderId = id; tryDeliver();
 }
 function readHist(kind, tripId) {                        // Use Cases 7.1, 7.4: a read, never kept on the phone
@@ -2294,8 +2289,8 @@ var GROUPS = [
 var CASES = [
   /* ---- Use Case 1 ---- */
   { id: 'assign', g: '1', no: '1.1', title: 'The trip opens when an ops user assigns it', brief: 'An ops user scans five orders, one of them a Pickup, and selects Assign Driver. The driver is on the home screen.',
-    steps: [{ label: 'Ops user scans 5 orders and selects Assign Driver', act: 'assign' }, 'Look at the trip screen.', 'Look at the Pickup card, under "Pending for delivery". Select it.', { label: 'Close the app and open it again', act: 'reopen' }, { label: 'Log the driver out', act: 'relogin' }, 'Select Log in (a stand-in for the login of the Driver Login PRD).'],
-    see: ['The app opens the trip screen by itself, whichever screen the driver was on.', 'A light blue splash shows first for 2.5 seconds: a bike drives in from the left, pauses at the centre under "New Trip" and "5 orders", and drives off to the right.', 'The title is "Trip #12345". The four drops sit in "Assigned (4)" at the top, and the Pickup, which is not scanned, in "Pending for delivery (1)". An "Assigned" card is the shorter card: the pin, the order ID with its line, the amount and the address box, with no button and no chevron. A "Pending for delivery" card is the card of the Rider Orders artifact: a pin with an arrow (red, pointing down, for a drop; green, pointing up, for a pickup; a snowflake badge on a cold order), "Order #{Order ID}" with the line "Drop • Cold • COD" under it, the amount and a chevron at the right, a grey box with the label "Address", the address with a small copy icon right after its last word and a round Navigate button, and the button "Call Customer" at the bottom right. The space on its left is empty on purpose. A tap anywhere on the card, but on a button, opens it.', 'The Pickup card: a green pin with an up arrow, the line "Pickup • Prepaid", and the three buttons. It has no chevron, and selecting it does nothing: a pickup has no camera in this PRD.', 'The button "Scan orders" is at the bottom, in place of the slider "Start Trip" (case 9.1). There is no line of text under the header, no back arrow and no button to the home screen.', 'After the app is closed and opened, or the driver logs in again, it opens on the trip screen.'] },
+    steps: [{ label: 'Ops user scans 5 orders and selects Assign Driver', act: 'assign' }, 'Look at the trip screen.', 'Look at the Pickup card, under "Pending". Select it.', { label: 'Close the app and open it again', act: 'reopen' }, { label: 'Log the driver out', act: 'relogin' }, 'Select Log in (a stand-in for the login of the Driver Login PRD).'],
+    see: ['The app opens the trip screen by itself, whichever screen the driver was on.', 'A light blue splash shows first for 2.5 seconds: a bike drives in from the left, pauses at the centre under "New Trip" and "5 orders", and drives off to the right.', 'The title is "Trip #12345". The four drops sit in "Assigned (4)" at the top, and the Pickup, which is not scanned, in "Pending (1)". An "Assigned" card is the shorter card: the pin, the order ID with its line, the amount and the address box, with no button and no chevron. A "Pending" card is the card of the Rider Orders artifact: a pin with an arrow (red, pointing down, for a drop; green, pointing up, for a pickup; a snowflake badge on a cold order), "Order #{Order ID}" with the line "Drop • Cold • COD" under it, the amount and a chevron at the right, a grey box with the label "Address", the address with a small copy icon right after its last word and a round Navigate button, and the button "Call Customer" at the bottom right. The space on its left is empty on purpose. A tap anywhere on the card, but on a button, opens it.', 'The Pickup card: a green pin with an up arrow, the line "Pickup • Prepaid", and the three buttons. It has no chevron, and selecting it does nothing: a pickup has no camera in this PRD.', 'The button "Scan orders" is at the bottom, in place of the slider "Start Trip" (case 9.1). There is no line of text under the header, no back arrow and no button to the home screen.', 'After the app is closed and opened, or the driver logs in again, it opens on the trip screen.'] },
   { id: 'add', g: '1', no: '1.2', title: 'An order is added to the trip', brief: 'An ops user adds an order to a trip that is already started.',
     steps: ['Select the first card, choose a pill and select Continue: the camera opens.', { label: 'Ops user adds an order', act: 'add' }, 'Select the close icon at the top left.', 'Select the new card.'],
     see: ['A toast reads "Order 10248186 was added to your trip." on the screen the driver is on, here the camera, and goes by itself after 4 seconds. The driver stays in the camera.', 'On the trip screen the new card is at the bottom of "Assigned", at the top of the screen. The trip is not started again: the slider still reads "End Trip", and the heading "Assigned (1)" has the button "Scan orders" (case 9.8).', 'The new card is "Assigned": selecting it does nothing. No splash shows.'] },
@@ -2315,16 +2310,16 @@ var CASES = [
     steps: ['Select a card, choose a pill and select Continue: the camera opens.', { label: 'Ops user moves every order to another driver', act: 'moveall' }, { label: 'Ops user assigns a new trip', act: 'assign' }],
     see: ['Whatever screen the driver was on closes. The home screen shows with a toast, "Your trip was moved to another driver."', 'No splash shows. The System view says the trip ended because every order moved, and tracking stopped.', 'The home screen has Log out, the card "Trip History" and the slider Go Off Duty. It shows no "You are on duty." or "You are off duty." text. A new assignment opens the trip screen again, as in case 1.1.'] },
   { id: 'cancel', g: '1', no: '1.7', title: 'The Customer cancels an order on the trip', brief: 'The order stays on the trip, in its own section.',
-    steps: [{ label: 'The Customer cancels an order the driver is not on', act: 'cancelother' }, 'Look at the cancelled card, and select it.', { label: 'Ops user adds an order', act: 'add' }, { label: 'The Customer cancels that Assigned order', act: 'cancelassigned' }, 'Select a Pending for delivery card, choose a pill and select Continue, and take the photograph.', { label: 'The Customer cancels the order the driver is on', act: 'cancelhere' }],
+    steps: [{ label: 'The Customer cancels an order the driver is not on', act: 'cancelother' }, 'Look at the cancelled card, and select it.', { label: 'Ops user adds an order', act: 'add' }, { label: 'The Customer cancels that Assigned order', act: 'cancelassigned' }, 'Select a Pending card, choose a pill and select Continue, and take the photograph.', { label: 'The Customer cancels the order the driver is on', act: 'cancelhere' }],
     see: ['The card moves to the section "Cancelled (1)" and a toast reads "Order 10248163 was cancelled."', 'The cancelled card is shorter and read-only: no buttons, and nothing opens.', 'When the order the driver is on is cancelled, the review screen closes, the photograph is dropped, nothing is saved, and the trip screen shows the card under "Cancelled" with the toast.', 'An order that is "Assigned" when the Customer cancels it leaves the trip: its card is gone and the toast reads "Order … was cancelled." It is not under "Cancelled", and it will not show in the trip history. If it was the last order, the home screen shows with the toast "All orders of your trip were cancelled."'] },
 
   /* ---- Use Case 2 ---- */
   { id: 'start', g: '2', no: '2.1', title: 'The driver starts the trip', brief: 'A trip that is assigned, scanned and not started.',
     steps: ['Slide Start Trip to its end.'],
-    see: ['The slider now reads "End Trip".', 'A card now opens the recipient sheet, and its buttons and its address are enabled.', 'The System view shows the trip started, with the time and the position of the start, and a position every 5 seconds after it. A delivery adds the position of its confirmation, and the end adds the position of the end.'] },
-  { id: 'end', g: '2', no: '2.2', title: 'The driver ends the trip', brief: 'No order on the trip is Pending for delivery: two are Delivered, one is Rescheduled, one is Cancelled.',
+    see: ['The footer bar with the slider Start Trip is gone. While an order is Pending there is no slider End Trip.', 'A card now opens the recipient sheet, and its buttons and its address are enabled.', 'The System view shows the trip started, with the time and the position of the start, and a position every 5 seconds after it. A delivery adds the position of its confirmation, and the end adds the position of the end.'] },
+  { id: 'end', g: '2', no: '2.2', title: 'The driver ends the trip', brief: 'No order on the trip is Pending: two are Delivered, one is Rescheduled, one is Cancelled.',
     steps: ['Slide End Trip to its end.'],
-    see: ['The section "Pending for delivery" does not show. The slider reads "End Trip". The cards of the Rescheduled, Cancelled and Delivered orders are the shorter card: no button, and nothing opens.', 'A white splash with a chequered flag and "Trip ended" shows for 2.5 seconds, and then the home screen. The trip is no longer the driver’s: the System view says it ended, with the time and the position of the end, and tracking stopped.', 'The home screen has Log out, the card "Trip History" and the slider Go Off Duty. The driver can go off duty, log out or open the trip history, and gets the next trip when an ops user assigns one.'] },
+    see: ['The section "Pending" does not show. The slider reads "End Trip". The cards of the Rescheduled, Cancelled and Delivered orders are the shorter card: no button, and nothing opens.', 'A white splash with a chequered flag and "Trip ended" shows for 2.5 seconds, and then the home screen. The trip is no longer the driver’s: the System view says it ended, with the time and the position of the end, and tracking stopped.', 'The home screen has Log out, the card "Trip History" and the slider Go Off Duty. The driver can go off duty, log out or open the trip history, and gets the next trip when an ops user assigns one.'] },
   { id: 'short', g: '2', no: '2.3', title: 'The slide does not reach its end', brief: 'Start Trip or End Trip (the delivery has no slider in the concept).',
     steps: ['Slide Start Trip part of the way and let go.', 'Start the trip, then do the same with End Trip.'],
     see: ['The slider returns to its start. Nothing is recorded and no message shows.'] },
@@ -2333,22 +2328,22 @@ var CASES = [
     see: ['A toast reads "Trip Not Started. Check internet connection & try again." above the slider and goes by itself after 4 seconds.', 'A toast reads "Trip Not Started. Can\'t read your location. Try again."', 'A toast reads "Trip Not Started. Enable GPS location access." The GPS screen normally replaces the trip screen first, so this toast shows only when GPS goes off during the slide. The GPS screen follows after a few seconds.', 'Each time the slider returns to its start, the trip stays not started and no other message shows. Sliding again, with everything working, starts it.'] },
   { id: 'silentstart', g: '2', no: '2.5', title: 'The System does not respond to the start', brief: 'The app has a connection and has read the position, but the System gives no answer.',
     steps: [{ label: 'The System stops responding', act: 'silenton' }, 'Slide Start Trip.', { label: 'Skip the wait: move the clock on 10 seconds', act: 't10' }, 'Open an order and deliver it.', { label: 'The System responds again', act: 'silentoff' }],
-    see: ['After 10 seconds the trip shows as started (the slider reads "End Trip"). No message shows and nothing blocks the driver.', 'The System view still says "not started" and lists what is kept on the phone: the start, then the delivery.', 'When the System responds again, it records the start with the time and position the app took, then the delivery. A position the phone could not send in between is missing and is not estimated.'] },
+    see: ['After 10 seconds the trip shows as started (the slider Start Trip is gone). No message shows and nothing blocks the driver.', 'The System view still says "not started" and lists what is kept on the phone: the start, then the delivery.', 'When the System responds again, it records the start with the time and position the app took, then the delivery. A position the phone could not send in between is missing and is not estimated.'] },
   { id: 'earlycard', g: '2', no: '2.6', title: 'The driver selects a card before the trip is started', brief: 'A card does not open before the start, and has no Navigate, no Call Customer and no copy until then.',
     steps: ['Look at a card, and select it, anywhere on it.', { label: 'Start the trip', act: 'startnow' }, 'Look at the card again.'],
     see: ['The sheet does not open. A toast reads "Start trip first" above the slider and goes by itself after 4 seconds.', 'Before the start the card has no Navigate, no Call Customer and no copy: the address is text. They appear when the trip starts (the card gets taller).'] },
-  { id: 'endpending', g: '2', no: '2.7', title: 'The trip cannot be ended: pending orders', brief: 'A started trip with orders still Pending for delivery.',
-    steps: ['Look at the slider End Trip. Slide it to its end, then tap it.', { label: 'Deliver every pending order (shortcut)', act: 'deliverall' }, { label: 'Ops user adds an order; the phone is not told yet', act: 'addsilent' }, 'Slide End Trip.'],
-    see: ['While an order is Assigned or Pending for delivery the slider End Trip is shown disabled (grey). A slide to its end, or a tap, shows the toast "Trip Not Ended. Complete the pending orders first." ("Trip Not Ended. Scan the assigned orders first." when an order is Assigned), and the slider returns to its start. The trip stays started.', 'After the shortcut no card is Pending for delivery, so the slider is enabled and the slide goes to the System. The System holds an "Assigned" order the screen did not show, so it refuses: the trip screen shows the new card with the toast "Trip Not Ended. Scan the assigned orders first." The slider is shown disabled again.'] },
-  { id: 'endconn', g: '2', no: '2.7', title: 'The trip cannot be ended: no connection, no answer', brief: 'No order is Pending for delivery.',
+  { id: 'endpending', g: '2', no: '2.7', title: 'The trip cannot be ended: pending orders', brief: 'A started trip with orders still Pending.',
+    steps: ['Look at the bottom of the screen: there is no slider.', { label: 'Deliver every pending order (shortcut)', act: 'deliverall' }, 'Look at the bottom of the screen again.', { label: 'Ops user adds an order; the phone is not told yet', act: 'addsilent' }, 'Slide End Trip.'],
+    see: ['While an order is Assigned or Pending the slider End Trip is not shown, and nor is the footer bar: the list runs to the bottom of the screen.', 'After the shortcut no card is Assigned or Pending: the footer bar comes, with the slider "End Trip".', 'The System holds an "Assigned" order the screen did not show, so it refuses the slide: the trip screen shows the new card with the toast "Trip Not Ended. Scan the assigned orders first." The footer bar goes again.'] },
+  { id: 'endconn', g: '2', no: '2.7', title: 'The trip cannot be ended: no connection, no answer', brief: 'No order is Pending.',
     steps: [{ label: 'Turn the phone’s internet off', act: 'netoff' }, 'Slide End Trip.', { label: 'Turn the internet back on', act: 'neton' }, { label: 'The System stops responding', act: 'silenton' }, 'Slide End Trip.', { label: 'Skip the wait: move the clock on 10 seconds', act: 't10' }, { label: 'The System responds again', act: 'silentoff' }],
     see: ['A toast reads "Trip Not Ended. Check internet connection & try again."', 'A toast reads "Trip Not Ended. Try again." after 10 seconds without an answer.', 'The slider returns to its start. "End Trip" is never kept on the phone: the trip stays started until the System answers.'] },
-  { id: 'endpos', g: '2', no: '2.7', title: 'The trip cannot be ended: the position cannot be read', brief: 'No order is Pending for delivery. GPS is on.',
+  { id: 'endpos', g: '2', no: '2.7', title: 'The trip cannot be ended: the position cannot be read', brief: 'No order is Pending. GPS is on.',
     steps: [{ label: 'The phone cannot read its position', act: 'readfail' }, 'Slide End Trip.', { label: 'The phone can read its position again', act: 'readok' }, 'Slide End Trip again.'],
     see: ['A toast reads "Trip Not Ended. Can\'t read your location. Try again." The slider returns to its start, the trip stays started and nothing is sent.', 'After the second slide the trip ends and the System view shows the time and the position of the end.'] },
   { id: 'outofdate', g: '2', no: '2.8', title: 'The screen is out of date', brief: 'The System already holds the trip as started.',
     steps: [{ label: 'The System already holds the trip as started; the phone is not told', act: 'startedsilent' }, 'Slide Start Trip.'],
-    see: ['A toast reads "Trip Already Started." and the screen changes to the started trip (the slider reads "End Trip").', 'The System keeps the first start: the System view shows the earlier time.'] },
+    see: ['A toast reads "Trip Already Started." and the screen changes to the started trip (the slider Start Trip is gone).', 'The System keeps the first start: the System view shows the earlier time.'] },
 
   /* ---- Use Case 3 ---- */
   { id: 'open', g: '3', no: '3.1', title: 'The driver navigates, copies the address and calls, from the card', brief: 'The buttons on the card.',
@@ -2367,39 +2362,39 @@ var CASES = [
 
   /* ---- Use Case 4 ---- */
   { id: 'deliver', g: '4', no: '4.1', title: 'The driver delivers an order', brief: 'Select the card, say who is receiving the order, photograph, confirm.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue.', 'In the sheet, choose a pill, type a note if you like, and select Continue.', 'Select the round button to take the photograph.', 'Select Confirm.'],
+    steps: ['Select a Pending card, choose a pill and select Continue.', 'In the sheet, choose a pill, type a note if you like, and select Continue.', 'Select the round button to take the photograph.', 'Select Confirm.'],
     see: ['The recipient sheet opens at once over the trip screen: "Who is receiving the order?", six pills (Customer, Family, Security, Neighbour, Left at door, Other), none chosen, an optional note of two lines, and Continue, which is disabled until a pill is chosen. The sheet shows no order number.', 'Continue opens the camera screen. Its header has a back arrow, the title "Capture proof of delivery" and, under it, the order ID and the recipient, for example "Order #10248163 · Security". Its header has a back arrow, the title "Capture proof of delivery" and the order ID under it. Under it are a frame of four corners, the line "Keep the package and delivery spot in the frame", the words "Camera preview" (a stand-in for the camera\u2019s view), a round button and, to its left, a button Gallery.', 'The review screen has the same header, with the title "Proof of delivery", the photograph, and the buttons "Confirm" and "Retake".', 'After Confirm the trip screen shows where the driver left it, and the order’s card has moved to "Delivered" as a read-only card. A light green splash with a check, "Order delivered" and "Order #10248163" shows for 2.5 seconds first, and then the trip screen. No toast shows.', 'The System view shows the proof of delivery: the recipient and its note, the position and the time read at Confirm, and the status Delivered.'] },
   { id: 'sheet', g: '4', no: '4.1', title: 'The recipient sheet', brief: 'The card opens a bottom sheet: who is receiving the order.',
-    steps: ['Select a Pending for delivery card.', 'Look at the sheet: Continue is disabled.', 'Choose Security. Type a note, then choose Left at door: the note stays.', 'Select Continue, then Retake: the recipient stays under the title.', 'Select Confirm.'],
+    steps: ['Select a Pending card.', 'Look at the sheet: Continue is disabled.', 'Choose Security. Type a note, then choose Left at door: the note stays.', 'Select Continue, then Retake: the recipient stays under the title.', 'Select Confirm.'],
     see: ['The sheet shows the title "Who is receiving the order?" on one line and a close icon, six pills, a note of two lines ("Note (optional)", at most 60 characters) and Continue. Nothing is chosen, so Continue is disabled. The page behind is dimmed, and the sheet shows no order number.', 'One pill is chosen at a time. Continue is enabled once one is chosen. The note is the same for every pill.', 'Continue opens the camera screen, with "Order #… · Security" under its title. Retake and the gallery keep the recipient and the note.', 'After Confirm the System view shows the proof with the recipient and its note.'] },
   { id: 'retake', g: '4', no: '4.2', title: 'The driver retakes the photograph', brief: 'Retake as often as needed, until Confirm.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue, then take the photograph.', 'Select Retake.', 'Take another photograph, then select Confirm.'],
+    steps: ['Select a Pending card, choose a pill and select Continue, then take the photograph.', 'Select Retake.', 'Take another photograph, then select Confirm.'],
     see: ['The camera screen opens again, with the round button and the button Gallery, and the recipient under the title. Nothing is sent: the System view shows no proof until Confirm.', 'The driver can retake as often as needed. After Confirm the photograph cannot be retaken.'] },
   { id: 'leave', g: '4', no: '4.3', title: 'The driver leaves without confirming', brief: 'Close, phone back action, or closing the app.',
-    steps: ['Select a Pending for delivery card, then select the close icon of the sheet.', 'Select the card again, then tap outside the sheet.', 'Select the card again, choose a pill, select Continue and take the photograph. Select the back arrow.', 'Select the card again, then use the phone’s back action.', { label: 'Phone back action', act: 'back' }, 'Select the card again, then close the app.', { label: 'Close the app and open it again', act: 'reopen' }],
-    see: ['The sheet closes, or the recipient and the photograph are dropped. Nothing is sent or saved and the order stays Pending for delivery.', 'The trip screen shows, where the driver left it. After the app is closed and opened, it opens on the trip screen.'] },
+    steps: ['Select a Pending card, then select the close icon of the sheet.', 'Select the card again, then tap outside the sheet.', 'Select the card again, choose a pill, select Continue and take the photograph. Select the back arrow.', 'Select the card again, then use the phone’s back action.', { label: 'Phone back action', act: 'back' }, 'Select the card again, then close the app.', { label: 'Close the app and open it again', act: 'reopen' }],
+    see: ['The sheet closes, or the recipient and the photograph are dropped. Nothing is sent or saved and the order stays Pending.', 'The trip screen shows, where the driver left it. After the app is closed and opened, it opens on the trip screen.'] },
   { id: 'camera', g: '4', no: '4.4', title: 'The camera cannot be used', brief: 'The app does not have the camera permission yet.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue.', 'In the phone’s prompt, select Don’t allow.', 'Select Turn on camera: the prompt returns. Select While using the app.', { label: 'Take the camera permission back', act: 'takecam' }, { label: 'The phone no longer shows its camera prompt', act: 'nocamprompt' }, 'Select the back arrow, then the card, a pill and Continue.', 'Select Turn on camera.', 'Switch on Rider App: camera, then Back to Rider App.', { label: 'The camera does not open', act: 'camfault' }, 'Select the back arrow, then the card, a pill and Continue.'],
-    see: ['The phone’s prompt shows the reason "To take the photograph that proves the delivery." No message shows.', 'After Don’t allow, the camera screen opens in the state "Camera is off": the words "Camera is off", the line "Choose a photo from your gallery, or turn on the camera to take one.", the primary button "Choose from gallery" and the secondary button "Turn on camera". No toast shows and the order stays Pending for delivery.', 'When the phone does not show its prompt, the screen opens in the same state at once. "Turn on camera" then opens the phone’s settings for the app, and back in the app with the camera allowed, the screen shows the camera.', 'When the app has the permission but the camera does not open, the screen opens in the same state.', 'The back arrow leaves for the trip screen.'] },
+    steps: ['Select a Pending card, choose a pill and select Continue.', 'In the phone’s prompt, select Don’t allow.', 'Select Turn on camera: the prompt returns. Select While using the app.', { label: 'Take the camera permission back', act: 'takecam' }, { label: 'The phone no longer shows its camera prompt', act: 'nocamprompt' }, 'Select the back arrow, then the card, a pill and Continue.', 'Select Turn on camera.', 'Switch on Rider App: camera, then Back to Rider App.', { label: 'The camera does not open', act: 'camfault' }, 'Select the back arrow, then the card, a pill and Continue.'],
+    see: ['The phone’s prompt shows the reason "To take the photograph that proves the delivery." No message shows.', 'After Don’t allow, the camera screen opens in the state "Camera is off": the words "Camera is off", the line "Choose a photo from your gallery, or turn on the camera to take one.", the primary button "Choose from gallery" and the secondary button "Turn on camera". No toast shows and the order stays Pending.', 'When the phone does not show its prompt, the screen opens in the same state at once. "Turn on camera" then opens the phone’s settings for the app, and back in the app with the camera allowed, the screen shows the camera.', 'When the app has the permission but the camera does not open, the screen opens in the same state.', 'The back arrow leaves for the trip screen.'] },
   { id: 'delnet', g: '4', no: '4.5', title: 'There is no internet connection', brief: 'On the card, and after the photograph was taken.',
-    steps: [{ label: 'Turn the phone’s internet off', act: 'netoff' }, 'Select a Pending for delivery card.', { label: 'Turn the internet back on', act: 'neton' }, 'Select the card again, choose a pill, select Continue and take the photograph.', { label: 'Turn the internet off', act: 'netoff' }, 'Select Confirm.', { label: 'Turn the internet back on', act: 'neton' }, 'Select Confirm again.'],
+    steps: [{ label: 'Turn the phone’s internet off', act: 'netoff' }, 'Select a Pending card.', { label: 'Turn the internet back on', act: 'neton' }, 'Select the card again, choose a pill, select Continue and take the photograph.', { label: 'Turn the internet off', act: 'netoff' }, 'Select Confirm.', { label: 'Turn the internet back on', act: 'neton' }, 'Select Confirm again.'],
     see: ['A toast reads "Order Not Delivered. Check internet connection & try again." The recipient sheet does not open.', 'After Confirm without a connection, the review screen stays with the photograph and the same toast shows.', 'Confirm again delivers the order. The photograph is not taken again.'] },
   { id: 'nopos', g: '4', no: '4.6', title: 'The position cannot be read', brief: 'At Confirm, with GPS on.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue, and take the photograph.', { label: 'The phone cannot read its position', act: 'readfail' }, 'Select Confirm.', { label: 'The phone can read its position again', act: 'readok' }, 'Select Confirm again.'],
+    steps: ['Select a Pending card, choose a pill and select Continue, and take the photograph.', { label: 'The phone cannot read its position', act: 'readfail' }, 'Select Confirm.', { label: 'The phone can read its position again', act: 'readok' }, 'Select Confirm again.'],
     see: ['Nothing is sent. The review screen stays with the photograph and a toast reads "Order Not Delivered. Try again."', 'Confirm again delivers the order. With GPS off, the GPS screen shows instead (case 5.2).'] },
   { id: 'delsilent', g: '4', no: '4.7', title: 'The System does not respond to the confirmation', brief: 'The action is kept on the phone and sent later.',
-    steps: [{ label: 'The System stops responding', act: 'silenton' }, 'Select a Pending for delivery card, take the photograph and select Confirm.', { label: 'Skip the wait: move the clock on 10 seconds', act: 't10' }, 'Then either let the System respond:', { label: 'The System responds again', act: 'silentoff' }, 'or, before it does, move the order:', { label: 'Ops user moves the order the driver just delivered', act: 'movedelivered' }],
-    see: ['After 10 seconds the light green splash "Order delivered" shows, and then the trip screen with the card in "Delivered", as if the System had saved it. No other message shows.', 'The System view lists the delivery as kept on the phone, and the order still Pending for delivery in the System.', 'When the System responds, it saves the proof with the position and time the app took.', 'If it refuses (the order moved), the app drops the action and shows what the System holds: the card is gone and a toast reads "Order 10248163 was moved to another driver."'] },
+    steps: [{ label: 'The System stops responding', act: 'silenton' }, 'Select a Pending card, take the photograph and select Confirm.', { label: 'Skip the wait: move the clock on 10 seconds', act: 't10' }, 'Then either let the System respond:', { label: 'The System responds again', act: 'silentoff' }, 'or, before it does, move the order:', { label: 'Ops user moves the order the driver just delivered', act: 'movedelivered' }],
+    see: ['After 10 seconds the light green splash "Order delivered" shows, and then the trip screen with the card in "Delivered", as if the System had saved it. No other message shows.', 'The System view lists the delivery as kept on the phone, and the order still Pending in the System.', 'When the System responds, it saves the proof with the position and time the app took.', 'If it refuses (the order moved), the app drops the action and shows what the System holds: the card is gone and a toast reads "Order 10248163 was moved to another driver."'] },
   { id: 'gonephoto', g: '4', no: '4.8', title: 'The order moves or is cancelled while the driver takes the photograph', brief: 'The app receives the move or the cancellation.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue, and take the photograph.', { label: 'Ops user moves the order the driver is on', act: 'movehere' }, 'Select another card and open the camera.', { label: 'The Customer cancels the order the driver is on', act: 'cancelhere' }],
+    steps: ['Select a Pending card, choose a pill and select Continue, and take the photograph.', { label: 'Ops user moves the order the driver is on', act: 'movehere' }, 'Select another card and open the camera.', { label: 'The Customer cancels the order the driver is on', act: 'cancelhere' }],
     see: ['Moved: the camera or the review screen closes at once, the photograph is dropped, and the trip screen shows without the card and a toast reads "Order 10248163 was moved to another driver."', 'Cancelled: the camera closes, the trip screen shows the card under "Cancelled", and a toast reads "Order 10248164 was cancelled."', 'When the app has not been told yet, cases 1.5 and 1.7 apply.'] },
   { id: 'already', g: '4', no: '4.9', title: 'The order is already delivered', brief: 'An earlier confirmation reached the System after the screen showed the slider.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue, and take the photograph.', { label: 'The System already holds this order as delivered; the phone is not told', act: 'deliveredsilent' }, 'Select Confirm.'],
+    steps: ['Select a Pending card, choose a pill and select Continue, and take the photograph.', { label: 'The System already holds this order as delivered; the phone is not told', act: 'deliveredsilent' }, 'Select Confirm.'],
     see: ['The System changes nothing and keeps the first proof, delivery position and time.', 'The trip screen shows with a toast, "This order is already delivered."'] },
 
   /* ---- Use Case 5 ---- */
   { id: 'gallery', g: '4', no: '4.10', title: 'The driver chooses a photograph from the gallery', brief: 'The camera works. The driver chooses the proof from the phone’s gallery.',
-    steps: ['Select a Pending for delivery card, choose a pill and select Continue.', 'Select Gallery, left of the round button.', 'Select Cancel in the phone’s picker.', 'Select Gallery again and choose a photo.', 'Select Retake, then Gallery, and choose another photo.', 'Select Confirm.'],
+    steps: ['Select a Pending card, choose a pill and select Continue.', 'Select Gallery, left of the round button.', 'Select Cancel in the phone’s picker.', 'Select Gallery again and choose a photo.', 'Select Retake, then Gallery, and choose another photo.', 'Select Confirm.'],
     see: ['The camera screen has a button Gallery with a photo icon, left of the round button.', 'The phone’s own picker opens (a stand-in) and asks for no permission. Cancel returns to the camera screen with no message.', 'A chosen photo shows on the review screen with the tag "From gallery" above it and the buttons Confirm and Retake. Retake returns to the camera screen, where the camera and the gallery are both offered.', 'Confirm delivers the order as for a photo from the camera: the splash, then the trip screen. The System view shows the proof with the position and the time read at Confirm.'] },
   { id: 'gpson', g: '5', no: '5.1', title: 'GPS is on', brief: 'The app already has the location permission, and the phone’s location is on.',
     steps: ['Look at the trip screen, then select a card.'],
@@ -2466,7 +2461,7 @@ var CASES = [
   /* ---- Use Case 9 ---- */
   { id: 'scan', g: '9', no: '9.1', title: 'The driver scans the orders', brief: 'A trip of five orders is assigned and not started: four drops and a Pickup.',
     steps: ['Look at the trip screen.', 'Select Scan orders.', 'Under the frame, select a parcel: it stands for holding that parcel up to the camera. Do it for each order.', { label: 'Or hold up the next parcel for me (shortcut)', act: 'scannext' }, 'After the last scan, look at the trip screen.', 'Slide Start Trip.'],
-    see: ['The trip screen shows "Assigned (4)" at the top, the Pickup under "Pending for delivery (1)", and the button "Scan orders" at the bottom in place of the slider. The Pickup is not scanned.', 'The scan screen has a back arrow, the title "Scan orders" with "Trip #12345" under it, the camera with its frame, the line "Point the camera at the order barcode on the AWB", the counter "0 of 4 scanned" and the list "Left to scan". It has no button, and no row has a marker.', 'Each scan moves that order to "Pending for delivery" at once: its row leaves the list and the counter moves ("1 of 4 scanned"). The System view shows the order with the time and the position of its scan.', 'After the last scan the scan screen closes by itself. No splash and no toast shows. The trip screen has no section "Assigned", the section "Pending for delivery (5)" and the slider "Start Trip".'] },
+    see: ['The trip screen shows "Assigned (4)" at the top, the Pickup under "Pending (1)", and the button "Scan orders" at the bottom in place of the slider. The Pickup is not scanned.', 'The scan screen has a back arrow, the title "Scan orders" with "Trip #12345" under it, the camera with its frame, the line "Point the camera at the order barcode on the AWB", the counter "0 of 4 scanned" and the list "Left to scan". It has no button, and no row has a marker.', 'Each scan moves that order to "Pending" at once: its row leaves the list and the counter moves ("1 of 4 scanned"). The System view shows the order with the time and the position of its scan.', 'After the last scan the scan screen closes by itself. No splash and no toast shows. The trip screen has no section "Assigned", the section "Pending (5)" and the slider "Start Trip".'] },
   { id: 'scanbig', g: '9', no: '9.1', title: 'At 50 orders', brief: 'A trip of 50 drops, assigned and not started.',
     steps: ['Select Scan orders.', { label: 'Scan 37 orders (shortcut)', act: 'scan37' }, 'Look at the counter and the list. Scroll the list.', { label: 'Scan the rest (shortcut)', act: 'scanall' }],
     see: ['The counter reads "37 of 50 scanned" and the list "Left to scan" shows only the 13 orders still to scan, each a row with the order number only. The 37 that are done do not show. The list scrolls.', 'When the rest are scanned the scan screen closes and the trip screen shows the slider "Start Trip".'] },
@@ -2478,24 +2473,24 @@ var CASES = [
     see: ['The phone’s prompt shows the reason "To scan the order barcodes." No message shows.', 'After Don’t allow, the scan screen opens in the state "Camera is off": the words "Camera is off", the line "Turn on the camera to scan the orders." and the button "Turn on camera". It has no gallery. The list "Left to scan" still shows.', 'After While using the app, the screen shows the camera.', 'With no prompt the screen opens in the same state at once. Turn on camera opens the phone’s settings for the app, and when the driver comes back with the camera allowed the screen shows the camera. The back arrow leaves, and the orders stay "Assigned".'] },
   { id: 'scanleave', g: '9', no: '9.4', title: 'The driver leaves the scan screen', brief: 'Two of the four drops are scanned, and the driver goes back.',
     steps: ['Select Scan orders.', { label: 'Hold up the next parcel (shortcut)', act: 'scannext' }, { label: 'Hold up the next parcel (shortcut)', act: 'scannext' }, 'Select the back arrow.', 'Look at the trip screen.', { label: 'Close the app and open it again', act: 'reopen' }],
-    see: ['The trip screen shows "Assigned (2)" over "Pending for delivery (3)", and the button "Scan orders" at the bottom. The two scanned orders are already "Pending for delivery" in the System view.', 'Nothing is lost: after the app is closed and opened again the trip screen is the same, and Scan orders lists only the two orders left.'] },
+    see: ['The trip screen shows "Assigned (2)" over "Pending (3)", and the button "Scan orders" at the bottom. The two scanned orders are already "Pending" in the System view.', 'Nothing is lost: after the app is closed and opened again the trip screen is the same, and Scan orders lists only the two orders left.'] },
   { id: 'scansilent', g: '9', no: '9.5', title: 'No connection, or the System does not respond', brief: 'A scan needs a connection. A System that does not answer keeps the scan on the phone.',
     steps: ['Select Scan orders.', { label: 'Turn the phone’s internet off', act: 'netoff' }, 'Select a parcel under the frame.', { label: 'Turn the internet back on', act: 'neton' }, { label: 'The System stops responding', act: 'silenton' }, 'Select a parcel.', { label: 'Skip the wait: move the clock on 10 seconds', act: 't10' }, 'Select another parcel.', { label: 'The System responds again', act: 'silentoff' }],
-    see: ['With no connection a toast reads "Order Not Scanned. Check internet connection & try again." The camera stays on and the order stays on the list.', 'After 10 seconds without an answer the order moves to "Pending for delivery" on the phone and its row leaves the list, as if the System had saved it. The System view lists the scan as kept on the phone and still shows the order "Assigned".', 'The next scan is kept behind it, in order. When the System responds it records each scan with the time the app took.'] },
+    see: ['With no connection a toast reads "Order Not Scanned. Check internet connection & try again." The camera stays on and the order stays on the list.', 'After 10 seconds without an answer the order moves to "Pending" on the phone and its row leaves the list, as if the System had saved it. The System view lists the scan as kept on the phone and still shows the order "Assigned".', 'The next scan is kept behind it, in order. When the System responds it records each scan with the time the app took.'] },
   { id: 'scanchange', g: '9', no: '9.6', title: 'The orders change while the driver scans', brief: 'The driver is on the scan screen.',
     steps: ['Select Scan orders.', { label: 'Ops user adds an order', act: 'add' }, { label: 'Ops user moves one order', act: 'moveone' }, { label: 'The Customer cancels an order that is Assigned', act: 'cancelassigned' }, { label: 'Scan every order (shortcut)', act: 'scanall' }],
     see: ['An added drop: a toast reads "Order … was added to your trip.", its row joins the list and the total in the counter grows.', 'A moved order: a toast reads "Order … was moved to another driver.", its row leaves and the total shrinks.', 'A cancelled "Assigned" order: a toast reads "Order … was cancelled." and its row leaves.', 'When no order is "Assigned" any more the scan screen closes and the trip screen shows.'] },
   { id: 'scanmissing', g: '9', no: '9.7', title: 'A parcel is not in hand', brief: 'The driver cannot find the parcel of one order.',
     steps: ['Select Scan orders.', { label: 'Scan every order but one (shortcut)', act: 'scanallbutone' }, 'Select the back arrow, and look at the bottom of the trip screen.', { label: 'Ops user moves the missing order off the trip', act: 'moveassigned' }],
-    see: ['One order stays under "Assigned". The bottom shows "Scan orders", not "Start Trip": the trip cannot be started. The orders already scanned stay "Pending for delivery".', 'After the ops user moves the missing order nothing is "Assigned", and the slider "Start Trip" shows. No button reports a missing parcel.'] },
+    see: ['One order stays under "Assigned". The bottom shows "Scan orders", not "Start Trip": the trip cannot be started. The orders already scanned stay "Pending".', 'After the ops user moves the missing order nothing is "Assigned", and the slider "Start Trip" shows. No button reports a missing parcel.'] },
   { id: 'scanlate', g: '9', no: '9.8', title: 'An order is added to a started trip', brief: 'A started trip. The driver is delivering.',
-    steps: [{ label: 'Ops user adds an order', act: 'add' }, 'Look at the trip screen. Select the new card.', 'Select another card: it still opens the recipient sheet.', 'Slide End Trip: it is shown disabled.', 'Select Scan orders, on the heading "Assigned (1)".', 'Select the parcel, then look at the trip screen.'],
-    see: ['A toast reads "Order … was added to your trip." The new card is under "Assigned (1)", at the top, and the heading has the button "Scan orders". The slider stays "End Trip". The app does not open the scan screen by itself.', 'The new card does nothing when selected. Every other card works as before.', 'The slider End Trip is shown disabled until the new order is scanned and every order is delivered. A slide or a tap shows "Trip Not Ended. Scan the assigned orders first."', 'The scan screen lists the one order. After the scan it closes, the heading "Assigned" is gone, and the order is "Pending for delivery".'] },
+    steps: [{ label: 'Ops user adds an order', act: 'add' }, 'Look at the trip screen. Select the new card.', 'Select another card: it still opens the recipient sheet.', 'Look at the bottom of the screen: there is no slider End Trip.', 'Select Scan orders, on the heading "Assigned (1)".', 'Select the parcel, then look at the trip screen.'],
+    see: ['A toast reads "Order … was added to your trip." The new card is under "Assigned (1)", at the top, and the heading has the button "Scan orders". The app does not open the scan screen by itself.', 'The new card does nothing when selected. Every other card works as before.', 'There is no slider End Trip and no footer bar until the new order is scanned and every order is delivered.', 'The scan screen lists the one order. After the scan it closes, the heading "Assigned" is gone, and the order is "Pending".'] },
 
   /* ---- Design proposal ---- */
   { id: 'compact', g: '1', no: '1', title: 'The trip screen: header, sections, address and slider', brief: 'Three pending orders, one delivered and one rescheduled, on a trip not started.',
-    steps: ['Look at the trip screen.', 'Select "Delivered (1)" and "Rescheduled (1)": each closes, and opens again.', 'Look at a card before the start: it has no Navigate, no Call Customer and no copy. Look at the bottom of the screen: the slider Start Trip is in a footer.', { label: 'Start the trip', act: 'startnow' }, 'Look at a card again, and select the address, anywhere on its text.', 'Scroll to the end of the list, and look at the footer: End Trip.'],
-    see: ['One header row: the logo and "Rider App" on the left, "Trip #12345" on the right, and no title row. No count in the header.', '"Pending for delivery (3)" is open. "Delivered (1)" and "Rescheduled (1)" are open too, each a heading with a chevron: a tap closes it, and a tap opens it again. A section the driver closed stays closed until the trip ends. Their cards are read-only: no button and no copy.', 'The card is the one of the Rider Orders artifact, on the tokens of the design system: a pin with an arrow, the order and its line (the type, Cold, the payment mode), the amount and a chevron; a grey box with the label "Address", the address and a round Navigate button. The address is one button of at least 48 px: a tap anywhere on its text copies it, and the copy icon after the last word turns into a green tick for 2 seconds. A tap on the title, the amount, the line or the label opens the card. Under the address, the button Call Customer is in the right half, as before; the left half stays free.', 'Before the start a card has no Navigate, no Call Customer and no copy: the address is text. They appear when the trip starts. Call Customer is a primary button.', 'The slider "Start Trip" (or the button "Scan orders") and, after the start, the slider "End Trip" are in a footer bar, the same bar as Go On Duty and Go Off Duty have: a bar with a background and a shadow, in the flow. Nothing floats over the list.'] }
+    steps: ['Look at the trip screen.', 'Select "Delivered (1)" and "Rescheduled (1)": each closes, and opens again.', 'Look at a card before the start: it has no Navigate, no Call Customer and no copy. Look at the bottom of the screen: the slider Start Trip is in a footer.', { label: 'Start the trip', act: 'startnow' }, 'Look at a card again, and select the address, anywhere on its text.', 'Look at the bottom of the screen: no footer, and no End Trip.', { label: 'Deliver every pending order (shortcut)', act: 'deliverall' }, 'Look at the bottom of the screen again.'],
+    see: ['One header row: the logo and "Rider App" on the left, "Trip #12345" on the right, and no title row. No count in the header.', '"Pending (3)" is open. "Delivered (1)" and "Rescheduled (1)" are open too, each a heading with a chevron: a tap closes it, and a tap opens it again. A section the driver closed stays closed until the trip ends. Their cards are read-only: no button and no copy.', 'The card is the one of the Rider Orders artifact, on the tokens of the design system: a pin with an arrow, the order and its line (the type, Cold, the payment mode), the amount and a chevron; a grey box with the label "Address", the address and a round Navigate button. The address is one button of at least 48 px: a tap anywhere on its text copies it, and the copy icon after the last word turns into a green tick for 2 seconds. A tap on the title, the amount, the line or the label opens the card. Under the address, the button Call Customer is in the right half, as before; the left half stays free.', 'Before the start a card has no Navigate, no Call Customer and no copy: the address is text. They appear when the trip starts. Call Customer is a primary button.', 'The slider "Start Trip" (or the button "Scan orders") are in a footer bar, the same bar as Go On Duty and Go Off Duty have: a bar with a background and a shadow, in the flow. Nothing floats over the list. After the start there is no footer while an order is Assigned or Pending; when none is, the footer comes back with the slider "End Trip".'] }
 ];
 function caseOf(id) { for (var i = 0; i < CASES.length; i++) if (CASES[i].id === id) return CASES[i]; return null; }
 
@@ -2549,11 +2544,11 @@ var ACT = {
   },
   movedelivered: function () {
     var k = A.kept.filter(function (x) { return x.type === 'deliver'; })[0]; if (!k) return 'Deliver an order while the System does not respond first.';
-    opsMove([k.orderId], true); return 'An ops user moved order ' + k.orderId + ', which the System still holds as Pending for delivery.';
+    opsMove([k.orderId], true); return 'An ops user moved order ' + k.orderId + ', which the System still holds as Pending.';
   },
   deliverall: function () {
     if (!SYS.trip) return 'No trip.';
-    SYS.trip.orderIds.forEach(function (id) { var o = SYS.orders[id]; if (o.status === 'Pending for delivery') { o.status = 'Delivered'; o.seq = ++SYS.seq; o.proof = { pos: truthPos(), time: now() }; } });
+    SYS.trip.orderIds.forEach(function (id) { var o = SYS.orders[id]; if (o.status === 'Pending') { o.status = 'Delivered'; o.seq = ++SYS.seq; o.proof = { pos: truthPos(), time: now() }; } });
     pushView(false); return 'Every pending order was delivered.';
   },
   netoff: function () { return setTog('netoff', true, 'The phone has no internet connection.'); },
@@ -2714,7 +2709,7 @@ function startState() { P.loc.granted = true; P.cam.granted = true; A.screen = '
 function newApp() { fullReset(); P.loc.granted = false; P.cam.granted = true; A.screen = 'home'; }
 function tripSetup(o) {
   o = o || {}; fullReset(); P.loc.granted = true; P.cam.granted = o.cam !== false;
-  createTrip(o.statuses || ['Pending for delivery', 'Pending for delivery', 'Pending for delivery', 'Pending for delivery', 'Pending for delivery']);
+  createTrip(o.statuses || ['Pending', 'Pending', 'Pending', 'Pending', 'Pending']);
   P.splashSeen[SYS.trip.id] = true;                        // a case that starts in the middle of a trip has shown its first splash
   if (o.started) { var t = now(); SYS.trip.started = true; SYS.trip.startedAt = t; SYS.trip.startPos = truthPos(); recordPos(truthPos(), t); SYS.track.nextAt = t + CFG.POS_MS; }
   A.v = snapshot(); A.screen = 'trip';
@@ -2726,7 +2721,7 @@ function scanSetup(o) {                                     // a trip just assig
   P.splashSeen[SYS.trip.id] = true; A.v = snapshot(); A.screen = 'trip';
 }
 var SETUP = {
-  compact: function () { tripSetup({ started: false, statuses: ['Pending for delivery', 'Pending for delivery', 'Pending for delivery', 'Delivered', 'Rescheduled'] }); },
+  compact: function () { tripSetup({ started: false, statuses: ['Pending', 'Pending', 'Pending', 'Delivered', 'Rescheduled'] }); },
   scan: function () { scanSetup(); },
   scanbig: function () { scanSetup({ n: 50 }); },
   scanbad: function () { scanSetup(); },
@@ -2750,9 +2745,9 @@ var SETUP = {
   cannotstart: function () { tripSetup({ started: false }); },
   silentstart: function () { tripSetup({ started: false }); },
   earlycard: function () { tripSetup({ started: false }); },
-  endpending: function () { tripSetup({ started: true, statuses: ['Pending for delivery', 'Pending for delivery', 'Delivered'] }); },
+  endpending: function () { tripSetup({ started: true, statuses: ['Pending', 'Pending', 'Delivered'] }); },
   endconn: function () { tripSetup({ started: true, statuses: ['Delivered', 'Delivered'] }); },
-  historder: function () { tripSetup({ started: true, statuses: ['Pending for delivery', 'Pending for delivery', 'Pending for delivery'] }); },
+  historder: function () { tripSetup({ started: true, statuses: ['Pending', 'Pending', 'Pending'] }); },
   endpos: function () { tripSetup({ started: true, statuses: ['Delivered', 'Delivered'] }); },
   outofdate: function () { tripSetup({ started: false }); },
   open: function () { tripSetup({ started: true }); },
@@ -2833,7 +2828,7 @@ function bind() {
   document.addEventListener('pointerup', function (e) { if (sy !== null && e.clientY - sy > 60 && A.screen === 'recipient') sheetClose(); sy = null; });
   document.addEventListener('click', function (e) {
     var t = e.target.closest('[data-act],[data-d],[data-sys]');
-    if (!t) { var oc = e.target.closest && e.target.closest('[data-open]'); if (oc) openOrder(oc.getAttribute('data-open')); return; }   // a tap anywhere on the card of a Pending for delivery drop opens it (the title, the amount and the address text sit above the overlay button)
+    if (!t) { var oc = e.target.closest && e.target.closest('[data-open]'); if (oc) openOrder(oc.getAttribute('data-open')); return; }   // a tap anywhere on the card of a Pending drop opens it (the title, the amount and the address text sit above the overlay button)
     if (t.hasAttribute('data-d')) { dockAct(t.getAttribute('data-d'), { id: t.getAttribute('data-id'), i: t.getAttribute('data-i') }); return; }
     if (t.hasAttribute('data-sys')) { sysAct(t.getAttribute('data-sys')); return; }
     onAct(t.getAttribute('data-act'), t);

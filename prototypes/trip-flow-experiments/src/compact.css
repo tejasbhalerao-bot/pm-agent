@@ -32,7 +32,3 @@
 .cx-addrbtn[aria-disabled="true"] { color: var(--tm-content-disabled); }
 .cx-addrbtn[aria-disabled="true"]:active { background: transparent; }
 .cx-addrbtn[aria-disabled="true"] .cx-copy-inline { color: var(--tm-content-disabled); }
-/* [PROPOSED] A disabled swipe: the grey look of the design system's loading swipe, with no movement. "End Trip" while an order is Assigned or Pending for delivery. */
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__track, .scr--float .tm-swipe--disabled.tm-swipe--off .tm-swipe__track { background: var(--tm-surface-tertiary); box-shadow: inset 0 0 0 1px var(--tm-border-disabled); }
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__label, .tm-swipe--disabled.tm-swipe--off .tm-swipe__hint { color: var(--tm-content-disabled); }
-.tm-swipe--disabled.tm-swipe--off .tm-swipe__thumb { background: var(--tm-surface-interactive-disabled); color: var(--tm-content-disabled); box-shadow: none; cursor: default; }

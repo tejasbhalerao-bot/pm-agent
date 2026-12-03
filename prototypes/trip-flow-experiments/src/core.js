@@ -58,7 +58,7 @@ var MSG = {
   scanOffLine: 'Turn on the camera to scan the orders.',
   scanLine:    'Point the camera at the order barcode on the AWB'
 };
-var SECTIONS = ['Assigned', 'Pending for delivery', 'Rescheduled', 'Cancelled', 'Delivered'];
+var SECTIONS = ['Assigned', 'Pending', 'Rescheduled', 'Cancelled', 'Delivered'];
 var BASE = { lat: 12.9716, lng: 77.5946 };
 var POOL = [                                           // loc: what the Address system holds (a latitude and longitude), or null
   { id: '10248163', type: 'Drop',   pay: 'COD',     cold: true,  amt: 1240, loc: { lat: 12.97841, lng: 77.64080 }, addr: 'Flat 402, Shree Krishna Apartments, 15th Cross, Indiranagar, Bengaluru 560038' },
@@ -116,7 +116,7 @@ function locate(o) {                                     // Use Case 3.4: the Sy
   o.loc = geocode(o.addr); o.locSource = o.loc ? 'Google' : 'None';
 }
 function mkOrder(p, status) {
-  var o = { id: p.id, type: p.type, pay: p.pay, cold: p.cold, amt: p.amt, addr: p.addr, loc0: p.loc, loc: null, locSource: '', status: status || (p.type === 'Pickup' ? 'Pending for delivery' : 'Assigned'), seq: ++SYS.seq, proof: null, driver: 'A', awb: '77' + String(p.id).slice(-5), scan: null, removed: '' };   // PRD v47: a drop is Assigned until the driver scans it; a pickup is not scanned
+  var o = { id: p.id, type: p.type, pay: p.pay, cold: p.cold, amt: p.amt, addr: p.addr, loc0: p.loc, loc: null, locSource: '', status: status || (p.type === 'Pickup' ? 'Pending' : 'Assigned'), seq: ++SYS.seq, proof: null, driver: 'A', awb: '77' + String(p.id).slice(-5), scan: null, removed: '' };   // PRD v47: a drop is Assigned until the driver scans it; a pickup is not scanned
   locate(o); return o;
 }
 function takePool(wantPickup) {                          // the first seven drops are the pool; later ones reuse it with new IDs
@@ -127,7 +127,7 @@ function takePool(wantPickup) {                          // the first seven drop
 function createTrip(statuses, pickupAt) {                // pickupAt: the place in the scan sequence of one Pickup order (case 1.1 shows one)
   SYS.trip = { id: CFG.TRIP_ID, started: false, startedAt: null, startPos: null, orderIds: [] };
   statuses.forEach(function (st, i) {
-    var pk = (i === pickupAt), o = mkOrder(takePool(pk), pk && st === 'Assigned' ? 'Pending for delivery' : st);      // a pickup is not scanned (Use Case 9)
+    var pk = (i === pickupAt), o = mkOrder(takePool(pk), pk && st === 'Assigned' ? 'Pending' : st);      // a pickup is not scanned (Use Case 9)
     if (st === 'Delivered') o.proof = { pos: { lat: BASE.lat + 0.001, lng: BASE.lng + 0.001 }, time: now() };
     SYS.orders[o.id] = o; SYS.trip.orderIds.push(o.id);
   });
@@ -178,14 +178,14 @@ function srv(act) {
     var so = SYS.orders[act.orderId];
     if (!so || !orderOnTrip(act.orderId)) return { err: so && so.removed === 'cancelled' ? 'cancelled' : 'moved' };
     if (so.status !== 'Assigned') return { err: 'scanned' };
-    so.status = 'Pending for delivery'; so.scan = { time: act.time || now(), pos: act.pos || null };
+    so.status = 'Pending'; so.scan = { time: act.time || now(), pos: act.pos || null };
     return { ok: true };
   }
   if (act.type === 'end') {
     if (!SYS.trip) return { err: 'notrip' };
     var sts = SYS.trip.orderIds.map(function (id) { return SYS.orders[id].status; });
     if (sts.indexOf('Assigned') >= 0) return { err: 'assigned' };                // Use Case 2.7: scan the assigned orders first
-    if (sts.indexOf('Pending for delivery') >= 0) return { err: 'pending' };
+    if (sts.indexOf('Pending') >= 0) return { err: 'pending' };
     if (act.pos) recordPos(act.pos, act.time || now());   // Use Case 2.2 Step 3, 6.1 Step 4: the end position is the last position of the trip
     endSysTrip('ended by the driver', { time: act.time || now(), pos: act.pos || null }); return { ok: true };
   }
@@ -211,11 +211,11 @@ function pushView(silent) {
 }
 function opsAssign() {
   if (SYS.trip) { return opsAdd(false); }
-  createTrip(['Assigned', 'Assigned', 'Assigned', 'Assigned', 'Assigned'], 1);   // four drops (Assigned) and, second in the scan sequence, a pickup (Pending for delivery)
+  createTrip(['Assigned', 'Assigned', 'Assigned', 'Assigned', 'Assigned'], 1);   // four drops (Assigned) and, second in the scan sequence, a pickup (Pending)
   pushView(false);
 }
 function opsAdd(pickup, silent) {
-  if (!SYS.trip) { createTrip([pickup ? 'Pending for delivery' : 'Assigned']); pushView(false); return; }
+  if (!SYS.trip) { createTrip([pickup ? 'Pending' : 'Assigned']); pushView(false); return; }
   var o = mkOrder(takePool(pickup)); SYS.orders[o.id] = o; SYS.trip.orderIds.push(o.id);
   pushView(silent);
 }
@@ -257,8 +257,8 @@ function applyKept(nv) {                                 // actions the app took
   if (!nv.trip) return;
   A.kept.forEach(function (k) {
     if (k.type === 'start') nv.trip.started = true;
-    if (k.type === 'deliver' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Pending for delivery') nv.orders[k.orderId].status = 'Delivered';
-    if (k.type === 'scan' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Assigned') nv.orders[k.orderId].status = 'Pending for delivery';
+    if (k.type === 'deliver' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Pending') nv.orders[k.orderId].status = 'Delivered';
+    if (k.type === 'scan' && nv.orders[k.orderId] && nv.orders[k.orderId].status === 'Assigned') nv.orders[k.orderId].status = 'Pending';
   });
 }
 function notIn(list) { return function (x) { return list.indexOf(x) < 0; }; }
@@ -340,9 +340,8 @@ function onSlide(kind) {
 function openOnScreen() {                                // Use Case 2.7 Step 3: 'assigned', 'pending' or nothing, against the cards on the screen
   var T = A.v.trip; if (!T) return '';
   var s = T.orderIds.map(function (id) { return A.v.orders[id].status; });
-  return s.indexOf('Assigned') >= 0 ? 'assigned' : s.indexOf('Pending for delivery') >= 0 ? 'pending' : '';
+  return s.indexOf('Assigned') >= 0 ? 'assigned' : s.indexOf('Pending') >= 0 ? 'pending' : '';
 }
-function pendingOnScreen() { return !!openOnScreen(); }
 function slideStart() {                                  // Use Cases 2.1, 2.4, 2.5
   if (P.netOff) return fail(MSG.startNoNet);
   if (!gpsOn()) { A.gpsHold = Date.now() + 3000; return fail(MSG.startGps); }
@@ -350,7 +349,6 @@ function slideStart() {                                  // Use Cases 2.1, 2.4, 
   return send({ type: 'start', time: now(), pos: truthPos() });
 }
 function slideEnd() {                                    // Use Cases 2.2, 2.7
-  var op = openOnScreen(); if (op) { render(); toast(op === 'assigned' ? MSG.endAssigned : MSG.endPending); return false; }          // Use Cases 2, 2.7: the slider is shown disabled; a slide shows a toast and nothing is sent
   if (P.netOff) return fail(MSG.endNoNet);
   if (P.readFail) return fail(MSG.endPos);                // Use Case 2.7: the phone cannot read its position
   A.endAct = { type: 'end', time: now(), pos: truthPos() };   // the end goes with the time and the position read at the slide
@@ -358,7 +356,7 @@ function slideEnd() {                                    // Use Cases 2.2, 2.7
   A.wait = { act: A.kept.length ? A.kept[0] : A.endAct, t0: Date.now(), s0: now(), endFlow: true };
   render(); return true;
 }
-function tryDeliver() {                                  // Use Cases 4.1, 4.5: selecting a Pending for delivery drop's card opens the recipient sheet at once
+function tryDeliver() {                                  // Use Cases 4.1, 4.5: selecting a Pending drop's card opens the recipient sheet at once
   if (P.netOff) return fail(MSG.delNoNet);
   A.photo = null; A.camOff = false; A.recipient = null; A.sheet = { pill: null, note: '' }; A.screen = 'recipient'; render(); return false;
 }
@@ -406,7 +404,7 @@ function keep(act) {                                     // Terms, "When the Sys
     var o = A.v.orders[act.orderId]; if (o) { o.status = 'Delivered'; o.seq = ++SYS.seq; }
     A.screen = 'trip'; A.photo = null; A.recipient = null;
   }
-  if (act.type === 'scan') { var so = A.v.orders[act.orderId]; if (so) so.status = 'Pending for delivery'; if (A.screen === 'scan' && !leftToScan().length) A.screen = 'trip'; }   // Use Case 9.5 Step 3: the order moves on the phone
+  if (act.type === 'scan') { var so = A.v.orders[act.orderId]; if (so) so.status = 'Pending'; if (A.screen === 'scan' && !leftToScan().length) A.screen = 'trip'; }   // Use Case 9.5 Step 3: the order moves on the phone
   A.kept.push(act); render();
   if (act.type === 'deliver') startSplash('deliver', { id: act.orderId });             // Use Case 4.7: the same splash as in 4.1
 }
@@ -476,12 +474,11 @@ function tickFlush() {
 function swipeHTML(kind) {
   var map = { duty: A.duty === 'on' ? ['Go Off Duty', 'off'] : ['Go On Duty', 'go'], start: ['Start Trip', 'go'], end: ['End Trip', 'off'], deliver: ['Order Delivered', 'go'] };
   var label = map[kind][0], style = map[kind][1], busy = A.busy === kind && (kind === 'start' || kind === 'end');
-  var dis = kind === 'end' && !busy && !!openOnScreen();   // PRD v51, Use Case 2: End Trip is disabled while an order is Assigned or Pending for delivery
-  return '<div class="tm-swipe tm-swipe--' + style + (dis ? ' tm-swipe--disabled' : '') + '" data-slider="' + kind + '"' + (dis ? ' data-disabled="1"' : '') + '>' +
+  return '<div class="tm-swipe tm-swipe--' + style + '" data-slider="' + kind + '">' +
     '<div class="tm-swipe__track" id="swTrack"><div class="tm-swipe__fill" id="swFill"></div>' +
       '<span class="tm-swipe__label" id="swLabel">' + label + '</span>' +
       (busy ? '' : '<span class="tm-swipe__hint" id="swHint" aria-hidden="true"><span class="tm-icon h1" data-icon="chevron-right"></span><span class="tm-icon h2" data-icon="chevron-right"></span><span class="tm-icon" data-icon="chevron-right"></span></span>') +
-      '<button type="button" class="tm-swipe__thumb" id="swThumb" aria-label="' + label + (dis ? ', disabled. Swipe right, or press Enter, to see why.' : '. Swipe right to confirm, or press Enter.') + '"' + (busy ? ' aria-busy="true" disabled' : '') + (dis ? ' aria-disabled="true"' : '') + '>' +
+      '<button type="button" class="tm-swipe__thumb" id="swThumb" aria-label="' + label + '. Swipe right to confirm, or press Enter."' + (busy ? ' aria-busy="true" disabled' : '') + '>' +
         (busy ? '<span class="tm-spinner"></span>' : icon('arrow-right')) + '</button>' +
     '</div></div>';
 }
@@ -570,7 +567,7 @@ function refSub(o, status) { var p = status ? [status] : []; p.push(o.type); if 
 function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
-  var canOpen = st === 'Pending for delivery' && o.type === 'Drop';
+  var canOpen = st === 'Pending' && o.type === 'Drop';
   var copied = A.copied === id, route, acts = '', started = !!(A.v.trip && A.v.trip.started);
   if (done || !started) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';      // before the start the card has no Navigate, no Call Customer and no copy: the address is text (they come with the start)
   else {
@@ -610,21 +607,23 @@ function tripHTML() {
     var head = (st === 'Assigned' && T.started)          // Use Cases 1, 9.8: on a started trip the heading "Assigned" has the button "Scan orders"
       ? '<div class="sect__head"><h2 class="tm-section-title">' + st + ' (' + ids.length + ')</h2><button type="button" class="tm-btn tm-btn--secondary tm-btn--sm" data-act="scanopen">Scan orders</button></div>'
       : '<h2 class="tm-section-title">' + st + ' (' + ids.length + ')</h2>';
-    if (!(st === 'Assigned' || st === 'Pending for delivery')) {   // a heading that folds, with a chevron
+    if (!(st === 'Assigned' || st === 'Pending')) {   // a heading that folds, with a chevron
       var op = secIsOpen(st);
       return '<section class="sect sect--fold"><h2 class="tm-section-title sec-h"><button type="button" class="sec-toggle" data-act="sectoggle" data-v="' + st + '" aria-expanded="' + op + '"><span class="t">' + st + ' (' + ids.length + ')</span>' + icon(op ? 'chevron-up' : 'chevron-down') + '</button></h2>' +
         (op ? '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div>' : '') + '</section>';
     }
     return '<section class="sect">' + head + '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div></section>';
   }).join('');
+  var bar = !T.started ? (leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML('start'))
+    : (openOnScreen() ? '' : swipeHTML('end'));          // Use Case 2: End Trip is not shown while an order is Assigned or Pending; the footer comes when none is
+  var footer = bar ? '<div class="tm-actionbar" id="bar">' + bar + '</div>' : '';
   var top = '<header class="home-head home-head--trip">' + lockup() + '<div class="trip-id">Trip #' + T.id + '</div></header>';      // PRD v50, Use Case 1: one header row
   return '<section class="scr scr--grey" aria-label="Trip">' + top +      // the slider (Start Trip, End Trip) and the button Scan orders are in a footer bar, as Go On Duty is: nothing floats
 
-    '<div class="scr__body scr__body--list">' + secs + '</div>' +
-    '<div class="tm-actionbar" id="bar">' + (!T.started && leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML(T.started ? 'end' : 'start')) + '</div></section>';
+    '<div class="scr__body scr__body--list">' + secs + '</div>' + footer + '</section>';
 }
 function statusTag(s) {
-  var k = s === 'Pending for delivery' ? 'warning' : s === 'Delivered' ? 'success' : s === 'Cancelled' ? 'critical' : 'info';
+  var k = s === 'Pending' ? 'warning' : s === 'Delivered' ? 'success' : s === 'Cancelled' ? 'critical' : 'info';
   return '<span class="tm-tag tm-tag--md tm-tag--' + k + '">' + s + '</span>';
 }
 function fmtRs(n) { return '\u20b9' + n.toLocaleString('en-IN'); }
@@ -782,7 +781,7 @@ function bindSwipe() {
   function reset() { th.classList.remove('is-dragging'); th.style.transform = ''; fill.style.width = '0'; lab.style.opacity = ''; if (hint) hint.style.opacity = ''; }
   th.addEventListener('pointerdown', function (e) { dx = 0; max = tr.clientWidth - th.offsetWidth - 8; startX = e.clientX; dragging = true; th.classList.add('is-dragging'); try { th.setPointerCapture(e.pointerId); } catch (x) {} });
   th.addEventListener('pointermove', function (e) { if (dragging) set(e.clientX - startX); });
-  function end() { if (!dragging) return; dragging = false; if (dx >= max * DONE) { set(max); th.classList.remove('is-dragging'); if (!onSlide(kind)) reset(); } else { if (dx < 6 && root.getAttribute('data-disabled')) { var op = openOnScreen(); toast(op === 'assigned' ? MSG.endAssigned : MSG.endPending); } reset(); } }   // a tap on the disabled slider shows the same toast
+  function end() { if (!dragging) return; dragging = false; if (dx >= max * DONE) { set(max); th.classList.remove('is-dragging'); if (!onSlide(kind)) reset(); } else { reset(); } }
   th.addEventListener('pointerup', end); th.addEventListener('pointercancel', function () { dragging = false; reset(); });
   th.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowRight') { e.preventDefault(); max = tr.clientWidth - th.offsetWidth - 8; set(max); if (!onSlide(kind)) reset(); }
@@ -790,12 +789,12 @@ function bindSwipe() {
 }
 
 /* ---------- The app's other actions ---------- */
-function openOrder(id) {                                 // Use Cases 2.6, 1.5, 4.1: selecting a card (CONCEPT: a Pending for delivery drop's card opens the camera)
+function openOrder(id) {                                 // Use Cases 2.6, 1.5, 4.1: selecting a card (CONCEPT: a Pending drop's card opens the camera)
   if (!A.v.trip.started) { render(); toast(MSG.startSlide); return; }                // Use Case 2.6: a toast
   if (!P.netOff && !SYS.silent && !orderOnTrip(id)) {    // the System refuses a selection on an order that has moved
     syncView(true); A.screen = 'trip'; render(); toast(MSG.moved1(id)); return;
   }
-  var o = A.v.orders[id]; if (!o || o.status !== 'Pending for delivery' || o.type !== 'Drop') return;
+  var o = A.v.orders[id]; if (!o || o.status !== 'Pending' || o.type !== 'Drop') return;
   A.orderId = id; tryDeliver();
 }
 function readHist(kind, tripId) {                        // Use Cases 7.1, 7.4: a read, never kept on the phone
