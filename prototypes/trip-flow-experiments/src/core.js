@@ -571,13 +571,13 @@ function cardHTML(id) {
   var o = A.v.orders[id], st = o.status;
   var done = st === 'Assigned' || st === 'Delivered' || st === 'Cancelled' || st === 'Rescheduled';
   var canOpen = st === 'Pending for delivery' && o.type === 'Drop';
-  var copied = A.copied === id, route, acts = '', off = !(A.v.trip && A.v.trip.started) ? ' aria-disabled="true"' : '';   // before the start Navigate, Call Customer and the address are shown disabled; each still shows the toast
-  if (done) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';
+  var copied = A.copied === id, route, acts = '', started = !!(A.v.trip && A.v.trip.started);
+  if (done || !started) route = '<p class="cx-addr__text">' + esc(o.addr) + '</p>';      // before the start the card has no Navigate, no Call Customer and no copy: the address is text (they come with the start)
   else {
     var i = o.addr.lastIndexOf(' '), tx = '<p class="cx-addr__text">' + esc(i < 0 ? '' : o.addr.slice(0, i) + ' ') + '<span class="cx-nw">' + esc(o.addr.slice(i + 1)) + '<span class="cx-copy-inline' + (copied ? ' cx-copied' : '') + '" aria-hidden="true">' + icon(copied ? 'check' : 'copy') + '</span></span></p>';
-    route = '<div class="rc__row"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '"' + off + '>' + tx + '</button>' +
-      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address"' + off + '>' + gi('navigation') + '</button></div>';
-    acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '"' + off + '>' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives
+    route = '<div class="rc__row"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '">' + tx + '</button>' +
+      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address">' + gi('navigation') + '</button></div>';
+    acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '">' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives
   }
   return '<article class="tm-card cx-card rc' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '"' + (canOpen ? ' data-open="' + id + '"' : '') + '>' +
     (canOpen ? '<button type="button" class="cx-open" data-act="open" data-id="' + id + '" aria-label="Order #' + id + '. Deliver it: opens the camera"></button>' : '') +
@@ -618,7 +618,8 @@ function tripHTML() {
     return '<section class="sect">' + head + '<div class="tm-card-list">' + ids.map(cardHTML).join('') + '</div></section>';
   }).join('');
   var top = '<header class="home-head home-head--trip">' + lockup() + '<div class="trip-id">Trip #' + T.id + '</div></header>';      // PRD v50, Use Case 1: one header row
-  return '<section class="scr scr--grey scr--float" aria-label="Trip">' + top +
+  return '<section class="scr scr--grey' + (T.started ? ' scr--float' : '') + '" aria-label="Trip">' + top +      // End Trip floats over the list; Start Trip (and Scan orders) are in a footer bar, as Go On Duty is
+
     '<div class="scr__body scr__body--list">' + secs + '</div>' +
     '<div class="tm-actionbar" id="bar">' + (!T.started && leftToScan().length ? '<button type="button" class="tm-btn tm-btn--primary tm-btn--lg" data-act="scanopen">Scan orders</button>' : swipeHTML(T.started ? 'end' : 'start')) + '</div></section>';
 }

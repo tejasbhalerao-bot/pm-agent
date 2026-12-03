@@ -42,11 +42,8 @@ X.ACT.reopen(); t('1.1 reopen lands on trip', A().screen === 'trip');
 // ---- 2.6 before the start
 X.setup('earlycard'); id = A().v.trip.orderIds[0]; openCam(id);
 t('2.6 card tap before the start: toast, no camera', A().screen === 'trip' && toastText() === 'Start trip first' && !document.querySelector('#screen .tm-notice'));
-{ const bs = [...document.querySelectorAll('#screen .cx-card [data-act="nav"], #screen .cx-card [data-act="copy"], #screen .cx-card [data-act="call"]')];
-  t('2.6 Navigate, the address and Call Customer are shown disabled before the start, on every card', bs.length === 3 * document.querySelectorAll('#screen .cx-card:not(.cx-card--done)').length && bs.every(b => b.getAttribute('aria-disabled') === 'true'));
-  for (const k of ['copy', 'nav', 'call']) { document.querySelector('#frame > .tm-toast') && document.querySelector('#frame > .tm-toast').remove(); document.querySelector('#screen .cx-card [data-act="' + k + '"]').click(); if (toastText() !== 'Start trip first' || A().ext || A().copied) { t('2.6 a tap on ' + k + ' shows the toast and does nothing else', false); break; } }
-  t('2.6 a tap on each of them shows the toast "Start trip first" and does nothing else: no map, no call, nothing copied', !A().ext && !A().copied && toastText() === 'Start trip first');
-  t('2.6 Call Customer is a primary button, shown disabled', document.querySelector('#screen [data-act="call"]').classList.contains('tm-btn--primary') && document.querySelector('#screen [data-act="call"]').getAttribute('aria-disabled') === 'true'); }
+t('2.6 before the start a card has no Navigate, no Call Customer and no copy: the address is text in its box', !document.querySelector('#screen .cx-card [data-act="nav"], #screen .cx-card [data-act="copy"], #screen .cx-card [data-act="call"]') && document.querySelectorAll('#screen .cx-card .rc__route > .cx-addr__text').length === document.querySelectorAll('#screen .cx-card').length && !document.querySelector('#screen .cx-copy-inline'));
+t('2.6 before the start the slider Start Trip is in a footer bar like the one of Go On Duty: a bar with a background and a shadow, in the flow, not floating', (() => { const bar = document.querySelector('#bar'), cs = getComputedStyle(bar); return !!bar.querySelector('.tm-swipe') && cs.position === 'sticky' && cs.backgroundColor !== 'rgba(0, 0, 0, 0)' && cs.boxShadow !== 'none' && !document.querySelector('#screen .scr--float') && bar.getBoundingClientRect().top >= document.querySelector('#screen .scr__body').getBoundingClientRect().bottom - 1; })());
 X.setup('start'); await slide('start'); t('2.1 started: End Trip, the cards work', A().v.trip.started && txt().includes('End Trip'));
 
 // ---- 3.1 to 3.4 the buttons
@@ -204,7 +201,7 @@ t('2.7 the message is as the PRD says', M.endPos === "Trip Not Ended. Can't read
 // PRD v40: a Pickup in case 1.1; scan sequence on the trip screen; delivery order in the history; no distance (Use Cases 1, 1.1, 6, 7)
 X.setup('assign'); X.ACT.assign(); { const ids = A().v.trip.orderIds, pc = card(ids[1]);
   t('1.1 the five orders: four drops and, second, a Pickup', ids.length === 5 && S().orders[ids[1]].type === 'Pickup' && ids.filter(i => S().orders[i].type === 'Drop').length === 4);
-  t('1.1 the Pickup card: green pin, the line starts with Pickup, three buttons, nothing opens', !!pc.querySelector('.rc__pin--pick') && pc.querySelector('.rc__sub').innerText.startsWith('Pickup') && pc.querySelectorAll('[data-act="nav"], [data-act="copy"], [data-act="call"]').length === 3 && !pc.querySelector('.cx-open')); }
+  t('1.1 the Pickup card: green pin, the line starts with Pickup, no button before the start, nothing opens', !!pc.querySelector('.rc__pin--pick') && pc.querySelector('.rc__sub').innerText.startsWith('Pickup') && pc.querySelectorAll('[data-act="nav"], [data-act="copy"], [data-act="call"]').length === 0 && !pc.querySelector('.cx-open')); }
 X.setup('historder'); S().track.nextAt = Infinity; { const ids = A().v.trip.orderIds.slice(), order = () => { openSec('Delivered'); return [...document.querySelectorAll('#screen .cx-card')].map(c => c.getAttribute('aria-label').replace('Order #', '')); };
   for (const k of [2, 0, 1]) { openCam(ids[k]); X.shutter(); X.confirm(); await sleep(1100); }
   t('1 the trip screen shows the delivered cards in scan sequence, not in the order they were delivered', order().join() === ids.join());
