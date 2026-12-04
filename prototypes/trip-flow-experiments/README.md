@@ -1,6 +1,6 @@
 # Trip Flow Experiments
 
-A fork of the Trip Flow Prototype (artifact Version 40, built on PRD v51), made 2026-12-02 for experiments. Nothing changed here is in the PRD, and the main prototype is not touched.
+A fork of the Trip Flow Prototype (made 2026-12-02 for experiments from Version 40, PRD v51; the fork's design was baked into the main prototype as Version 41, PRD v52, on 2026-12-03, and the experiments below 8 to 10 came after). Nothing changed here is in the PRD, and the main prototype is not touched.
 
 - Sources: `src/` (core.js, cases.js, the CSS files, build.py, the browser checks test*.js). `*.compact` files are the sources before the card swap.
 - Build: `python3 src/build.py index.html`. It writes one self-contained page.
@@ -16,3 +16,8 @@ A fork of the Trip Flow Prototype (artifact Version 40, built on PRD v51), made 
 5. **Start Trip is in a footer bar,** the same bar as Go On Duty and Go Off Duty have (a bar with a background and a shadow, in the flow), not a floating slider. The button "Scan orders" that takes its place is in the same footer, and so is End Trip, once it shows (see 7): nothing floats over the list any more.
 6. **The status "Pending for delivery" is called "Pending"** (the section, the tag, the messages and the System view).
 7. **End Trip is not shown until no order is Assigned or Pending.** There is no disabled slider and no footer bar on a started trip while one is open: the list runs to the bottom of the screen. When the last order moves out (delivered, rescheduled or cancelled), the footer bar comes with the slider "End Trip". The System still refuses an end for an order the screen did not show (a stale screen), with the same toasts as before.
+8. **The call is an icon inside the address box.** "Call Customer" (the primary button with text) is gone. A round phone button, the same size and tint as Navigate and with no text, sits at the right of the address, after Navigate. It is on every started card, a Pickup included. Before the start it is not there, as before.
+9. **"Deliver" is the primary button of a card that opens,** at the bottom right, where Call Customer was (the left half stays free). It opens the card, as a tap on the card does (the recipient sheet, then the camera). A Pickup card has no "Deliver": it does not open. Before the start no card has it; a tap on the card shows "Start trip first".
+10. **The home screen has the title "Welcome Rider"** under the header (the title row the other screens use), above the card "Trip History".
+
+Checks after 8 to 10: 308 pass (test.js 180, test7.js 39, test9.js 58, test10.js 31). Not in the PRD.

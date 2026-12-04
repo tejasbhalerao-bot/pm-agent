@@ -485,7 +485,7 @@ function swipeHTML(kind) {
 function lockup() { return '<div class="lockup"><img src="' + LOGO + '" width="130" height="31" alt="Truemeds"><span class="lockup__sep" aria-hidden="true"></span><span class="lockup__name">Rider App</span></div>'; }
 function homeHTML() {
   var b = A.busy === 'hist', on = A.duty === 'on';
-  return '<section class="scr scr--grey" aria-label="Home"><header class="home-head">' + lockup() + '<button type="button" class="tm-btn tm-btn--quiet" data-act="logout">Log out</button></header>' +
+  return '<section class="scr scr--grey" aria-label="Home"><header class="home-head">' + lockup() + '<button type="button" class="tm-btn tm-btn--quiet" data-act="logout">Log out</button></header>' + titleRow('Welcome Rider') +
     '<div class="scr__body scr__body--home"><button type="button" class="tm-card tm-item histcard" data-act="hist"' + (b ? ' disabled aria-busy="true"' : '') + '>' + tileBrand('history') +
     '<span class="tm-item__main"><span class="tm-item__title">Trip History</span>' + (A.homeLine ? '<span class="tm-item__sub">' + esc(A.homeLine) + '</span>' : '') + '</span>' + (b ? '<span class="tm-spinner--brand" aria-hidden="true"></span>' : chev()) + '</button>' +
     '<div class="ft--wait" id="homeWait"><span class="ft__art">' + SVG_BIKE + '</span><p class="tm-text-body-lg-strong">' + (on ? 'No trip right now' : 'You\'re off duty') + '</p><p class="tm-text-body-md ft__sub">' + (on ? 'Your next trip opens here by itself.' : 'Go on duty to get trips.') + '</p></div></div>' +
@@ -573,8 +573,9 @@ function cardHTML(id) {
   else {
     var i = o.addr.lastIndexOf(' '), tx = '<p class="cx-addr__text">' + esc(i < 0 ? '' : o.addr.slice(0, i) + ' ') + '<span class="cx-nw">' + esc(o.addr.slice(i + 1)) + '<span class="cx-copy-inline' + (copied ? ' cx-copied' : '') + '" aria-hidden="true">' + icon(copied ? 'check' : 'copy') + '</span></span></p>';
     route = '<div class="rc__row"><button type="button" class="cx-addrbtn' + (copied ? ' cx-copied' : '') + '" data-act="copy" data-id="' + id + '" aria-label="' + (copied ? 'Address copied' : 'Copy the address') + '">' + tx + '</button>' +
-      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address">' + gi('navigation') + '</button></div>';
-    acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="call" data-id="' + id + '">' + icon('phone-call') + 'Call Customer</button></div>';   // the left half stays free for later initiatives
+      '<button type="button" class="tm-btn tm-btn--icon rc__nav" data-act="nav" data-id="' + id + '" aria-label="Navigate to the address">' + gi('navigation') + '</button>' +
+      '<button type="button" class="tm-btn tm-btn--icon rc__nav rc__call" data-act="call" data-id="' + id + '" aria-label="Call the Customer">' + icon('phone-call') + '</button></div>';   // the call is an icon in the address box, no text
+    if (canOpen) acts = '<div class="cx-acts"><button type="button" class="tm-btn tm-btn--primary cx-act" data-act="open" data-id="' + id + '">Deliver</button></div>';   // the card that opens has "Deliver" where "Call Customer" was; the left half stays free for later initiatives
   }
   return '<article class="tm-card cx-card rc' + (done ? ' cx-card--done' : '') + '" aria-label="Order #' + id + '"' + (canOpen ? ' data-open="' + id + '"' : '') + '>' +
     (canOpen ? '<button type="button" class="cx-open" data-act="open" data-id="' + id + '" aria-label="Order #' + id + '. Deliver it: opens the camera"></button>' : '') +
