@@ -78,7 +78,7 @@
        ]
       }
      ],
-     "size": "273×128"
+     "size": "273×168"
     }
    }
   },
@@ -295,7 +295,7 @@
        "layout": true
       }
      ],
-     "size": "193×80"
+     "size": "137×120"
     },
     "pressed": {
      "seenIn": "forced :active on trip_started (no approved picture)",
@@ -775,6 +775,295 @@
      "changesOnly": true
     }
    }
+  },
+  "call": {
+   "states": {
+    "default": {
+     "seenIn": "trip_started",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "inline-flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "justify-content",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-sm)",
+       "tokens": [
+        {
+         "native": "tokens.space.sm",
+         "web": "--tm-space-sm",
+         "value": 8
+        }
+       ]
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-body-lg)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.body.lg",
+         "web": "--tm-font-size-body-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-md)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.md",
+         "web": "--tm-font-lineheight-md",
+         "value": 24
+        }
+       ]
+      },
+      {
+       "property": "cursor",
+       "value": "pointer",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "white-space",
+       "value": "nowrap",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "text-decoration",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "transition",
+       "value": "background-color 150ms ease, color 150ms ease, border-color 150ms ease",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "min-width",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "position",
+       "value": "relative",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "z-index",
+       "value": "1",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "width",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "min-height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "padding",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "border",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "border-radius",
+       "value": "var(--tm-radius-full)",
+       "tokens": [
+        {
+         "native": "tokens.radius.full",
+         "web": "--tm-radius-full",
+         "value": 999
+        }
+       ]
+      },
+      {
+       "property": "background",
+       "value": "var(--tm-surface-brand-subtle)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.brand.subtle",
+         "web": "--tm-surface-brand-subtle",
+         "value": "#EBF8FF"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-brand)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.brand",
+         "web": "--tm-content-brand",
+         "value": "#1D5DCF"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "size": "48×48"
+    },
+    "focus": {
+     "seenIn": "forced :focus-visible on trip_started (no approved picture)",
+     "styles": [
+      {
+       "property": "outline",
+       "value": "2px solid var(--tm-border-focus)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.focus",
+         "web": "--tm-border-focus",
+         "value": "#266CE1"
+        }
+       ]
+      },
+      {
+       "property": "outline-offset",
+       "value": "2px",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    },
+    "disabled": {
+     "seenIn": "forced :disabled on trip_started (no approved picture)",
+     "styles": [
+      {
+       "property": "background",
+       "value": "var(--tm-surface-interactive-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.interactive.disabled",
+         "web": "--tm-surface-interactive-disabled",
+         "value": "#D8DBDF"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.disabled",
+         "web": "--tm-content-disabled",
+         "value": "#B6BAC3"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "cursor",
+       "value": "not-allowed",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    }
+   }
   }
  },
  "rules": [
@@ -785,6 +1074,10 @@
   {
    "section": "Kit",
    "text": "Tapping anywhere on the address copies it; the copy icon sits inline after the last word and turns into a tick for 2 seconds."
+  },
+  {
+   "section": "Kit",
+   "text": "At the right of the address: two round icon buttons, Navigate and then the call button (a phone icon, no text). Both come with the start of the trip."
   }
  ],
  "pictures": [],
@@ -803,7 +1096,8 @@
    "label",
    "address",
    "copyIcon",
-   "navigate"
+   "navigate",
+   "call"
   ],
   "pressed": [
    "address"
@@ -811,10 +1105,12 @@
   "focus": [
    "address",
    "copyIcon",
-   "navigate"
+   "navigate",
+   "call"
   ],
   "disabled": [
-   "navigate"
+   "navigate",
+   "call"
   ]
  },
  "layer": "molecule",

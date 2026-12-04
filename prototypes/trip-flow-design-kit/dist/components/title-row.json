@@ -1,0 +1,651 @@
+{
+ "block": "title-row",
+ "name": "TitleRow",
+ "rn": "<TitleRow />",
+ "web": ".tm-title-row",
+ "parts": {
+  "container": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-xs)",
+       "tokens": [
+        {
+         "native": "tokens.space.xs",
+         "web": "--tm-space-xs",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "property": "padding",
+       "value": "var(--tm-space-md) var(--tm-space-page) var(--tm-space-xs)",
+       "tokens": [
+        {
+         "native": "tokens.space.md",
+         "web": "--tm-space-md",
+         "value": 12
+        },
+        {
+         "native": "tokens.space.lg",
+         "web": "--tm-space-page",
+         "value": 16
+        },
+        {
+         "native": "tokens.space.xs",
+         "web": "--tm-space-xs",
+         "value": 4
+        }
+       ]
+      }
+     ],
+     "size": "349.7×44"
+    },
+    "with back": {
+     "seenIn": "history_list",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-xs)",
+       "tokens": [
+        {
+         "native": "tokens.space.xs",
+         "web": "--tm-space-xs",
+         "value": 4
+        }
+       ]
+      },
+      {
+       "property": "padding",
+       "value": "var(--tm-space-md) var(--tm-space-page) var(--tm-space-xs)",
+       "tokens": [
+        {
+         "native": "tokens.space.md",
+         "web": "--tm-space-md",
+         "value": 12
+        },
+        {
+         "native": "tokens.space.lg",
+         "web": "--tm-space-page",
+         "value": 16
+        },
+        {
+         "native": "tokens.space.xs",
+         "web": "--tm-space-xs",
+         "value": 4
+        }
+       ]
+      }
+     ],
+     "size": "247.5×64"
+    }
+   }
+  },
+  "title": {
+   "states": {
+    "default": {
+     "seenIn": "home_on-duty",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "1",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "min-width",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "margin",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-title-sm)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.title.sm",
+         "web": "--tm-font-size-title-sm",
+         "value": 20
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-lg)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.lg",
+         "web": "--tm-font-lineheight-lg",
+         "value": 28
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-primary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.primary",
+         "web": "--tm-content-primary",
+         "value": "#383A42"
+        }
+       ]
+      },
+      {
+       "property": "text-wrap",
+       "value": "balance",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ],
+       "inherited": true
+      }
+     ],
+     "size": "317.7×28"
+    },
+    "with back": {
+     "seenIn": "history_list",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "1",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "min-width",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "margin",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-title-sm)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.title.sm",
+         "web": "--tm-font-size-title-sm",
+         "value": 20
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-lg)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.lg",
+         "web": "--tm-font-lineheight-lg",
+         "value": 28
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-primary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.primary",
+         "web": "--tm-content-primary",
+         "value": "#383A42"
+        }
+       ]
+      },
+      {
+       "property": "text-wrap",
+       "value": "balance",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ],
+       "inherited": true
+      }
+     ],
+     "size": "177.5×28"
+    }
+   }
+  },
+  "back": {
+   "states": {
+    "with back": {
+     "seenIn": "history_list",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "inline-flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "justify-content",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-sm)",
+       "tokens": [
+        {
+         "native": "tokens.space.sm",
+         "web": "--tm-space-sm",
+         "value": 8
+        }
+       ]
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-body-lg)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.body.lg",
+         "web": "--tm-font-size-body-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-md)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.md",
+         "web": "--tm-font-lineheight-md",
+         "value": 24
+        }
+       ]
+      },
+      {
+       "property": "border-radius",
+       "value": "var(--tm-radius-lg)",
+       "tokens": [
+        {
+         "native": "tokens.radius.lg",
+         "web": "--tm-radius-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "border",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "cursor",
+       "value": "pointer",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "white-space",
+       "value": "nowrap",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "text-decoration",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "transition",
+       "value": "background-color 150ms ease, color 150ms ease, border-color 150ms ease",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "padding",
+       "value": "var(--tm-space-md)",
+       "tokens": [
+        {
+         "native": "tokens.space.md",
+         "web": "--tm-space-md",
+         "value": 12
+        }
+       ]
+      },
+      {
+       "property": "min-width",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "min-height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "background",
+       "value": "transparent",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-secondary)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.secondary",
+         "web": "--tm-content-secondary",
+         "value": "#5B616E"
+        }
+       ]
+      }
+     ],
+     "size": "48×48"
+    },
+    "with back · focus": {
+     "seenIn": "forced :focus-visible on history_list (no approved picture)",
+     "styles": [
+      {
+       "property": "outline",
+       "value": "2px solid var(--tm-border-focus)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.focus",
+         "web": "--tm-border-focus",
+         "value": "#266CE1"
+        }
+       ]
+      },
+      {
+       "property": "outline-offset",
+       "value": "2px",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    },
+    "with back · disabled": {
+     "seenIn": "forced :disabled on history_list (no approved picture)",
+     "styles": [
+      {
+       "property": "color",
+       "value": "var(--tm-content-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.disabled",
+         "web": "--tm-content-disabled",
+         "value": "#B6BAC3"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "cursor",
+       "value": "not-allowed",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "background",
+       "value": "transparent",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    }
+   }
+  }
+ },
+ "rules": [
+  {
+   "section": "Kit",
+   "text": "The screen title, under the header. On the home screen it reads \"Welcome Rider\": fixed text, no back arrow, not a button."
+  },
+  {
+   "section": "Kit",
+   "text": "Trip History and a trip in it use the same row with a back arrow before the title."
+  }
+ ],
+ "pictures": [],
+ "usedIn": [
+  "home_on-duty",
+  "home_history",
+  "history_list"
+ ],
+ "states": {
+  "default": [
+   "container",
+   "title"
+  ],
+  "with back": [
+   "container",
+   "back",
+   "title"
+  ],
+  "with back · focus": [
+   "back"
+  ],
+  "with back · disabled": [
+   "back"
+  ]
+ },
+ "layer": "molecule",
+ "interactive": false,
+ "stateSpec": {
+  "default": {
+   "look": "As the screens draw it: see the parts below.",
+   "tokens": [
+    "tokens.color.content.primary",
+    "tokens.font.family",
+    "tokens.font.lineHeight.lg",
+    "tokens.font.size.title.sm",
+    "tokens.font.weight.semibold",
+    "tokens.space.lg",
+    "tokens.space.md",
+    "tokens.space.xs"
+   ],
+   "source": "measured from the built screens"
+  },
+  "pressed": "no change",
+  "focus": "no change",
+  "disabled": "no change",
+  "with back": {
+   "look": "As the screens draw it: see the parts below.",
+   "tokens": [
+    "tokens.color.content.primary",
+    "tokens.color.content.secondary",
+    "tokens.font.family",
+    "tokens.font.lineHeight.lg",
+    "tokens.font.lineHeight.md",
+    "tokens.font.size.body.lg",
+    "tokens.font.size.title.sm",
+    "tokens.font.weight.semibold",
+    "tokens.radius.lg",
+    "tokens.space.lg",
+    "tokens.space.md",
+    "tokens.space.sm",
+    "tokens.space.xs",
+    "tokens.space['3xl']"
+   ],
+   "source": "measured from the built screens"
+  },
+  "with back · focus": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.border.focus"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "with back · disabled": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.content.disabled"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "note": "Not tappable itself. Any button, chip or option inside it is its own block, with its own states."
+ }
+}

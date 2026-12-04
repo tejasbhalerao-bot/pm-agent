@@ -52,7 +52,7 @@ th{font-size:var(--tm-font-size-body-sm);color:var(--tm-content-secondary);font-
   <button data-tab="foundation" role="tab">Foundation</button>
   <button data-tab="blocks" role="tab">Building blocks</button>
   <button data-tab="screens" role="tab">Screens</button>
-  <span class="ver">Trip Flow kit · built from the live prototype · 2026-12-03</span>
+  <span class="ver">Trip Flow kit · built from the live prototype · __KIT_DATE__</span>
 </div>
 <!--__JSZIP__-->
 <main id="main"></main>
@@ -159,13 +159,13 @@ function makeFrame(parent,run,opts){
 }
 function firstPendingDrop(P){var T=P.A.v.trip;return T.orderIds.filter(function(id){var o=P.A.v.orders[id];return o.status==='Pending'&&o.type==='Drop'})[0]}
 var SCREENS=[
- {t:'Home',how:'case `assign`',d:'On duty, no trip yet. Slide to go off duty.',run:async function(P){P.setup('assign')}},
+ {t:'Home',how:'case `assign`',d:'On duty, no trip yet. The title "Welcome Rider" is under the header. Slide to go off duty.',run:async function(P){P.setup('assign')}},
  {t:'Home, with history',how:'case `homeunread`',d:'Trip History shows the last trip.',run:async function(P){P.setup('homeunread')}},
  {t:'Trip History',how:'case `hist`, then select Trip History',d:'Past trips, newest first.',run:async function(P,w){P.setup('hist');await wait(150);w.document.querySelector('[data-act="hist"]').click();await wait(1300)}},
  {t:'Trip, assigned',how:'case `scan`',d:'Orders to scan before the trip can start.',run:async function(P){P.setup('scan')}},
  {t:'Scan orders',how:'case `scan`, then select Scan orders',d:'Camera surface with a counter and the list.',run:async function(P){P.setup('scan');await wait(100);P.openScan();await wait(500)}},
  {t:'Trip, ready to start',how:'case `start`',d:'Orders pending. Slide to start the trip.',run:async function(P){P.setup('start')}},
- {t:'Trip, started',how:'case `open`',d:'Address copy, Navigate and Call Customer appear.',run:async function(P){P.setup('open')}},
+ {t:'Trip, started',how:'case `open`',d:'Address copy, Navigate, the call icon and Deliver appear.',run:async function(P){P.setup('open')}},
  {t:'Trip, sections',how:'case `compact`',d:'Pending open; Delivered and Rescheduled fold.',run:async function(P){P.setup('compact')}},
  {t:'Trip, ready to end',how:'case `end`',d:'No pending orders left. Slide to end.',run:async function(P){P.setup('end')}},
  {t:'Recipient sheet',how:'case `deliver`, then select a Pending drop',d:'Who received it. Opens from a Pending drop.',run:async function(P){P.setup('deliver');await wait(150);P.openOrder(firstPendingDrop(P));await wait(500)}},
@@ -215,11 +215,12 @@ var BLOCKS=[
  {n:'TripHeader',st:'start',sel:'.home-head--trip',used:'Trip',note:'One row: the lockup on the left and "Trip #id" on the right. No count and no title row.'},
  {n:'SectionTitle',st:'start',sel:'.tm-section-title',used:'Trip',note:'"Pending (n)". The count is the number of orders in the section. Assigned shows a Scan orders button on its right on a started trip.'},
  {n:'FoldHeading',st:'compact',sel:'.sect--fold',used:'Trip (Delivered, Rescheduled, Cancelled)',note:'A heading with a chevron that folds the cards below it. Pending and Assigned never fold.'},
- {n:'OrderCard',st:'open',sel:'.cx-card',used:'Trip',note:'Pin tile, order id, tags line, amount, address block and Call Customer. A tap anywhere on a Pending drop opens delivery.'},
- {n:'OrderCardDone',st:'compact',sel:'.cx-card--done',used:'Trip (Delivered, Rescheduled, Assigned)',note:'Read-only: no chevron, no Navigate, no Call Customer, no copy.'},
- {n:'AddressBlock',st:'open',sel:'.rc__route',used:'Order card',note:'Label "Address", the address as a copy button with an inline copy icon, and the Navigate icon button. Before the trip starts it is plain text.'},
+ {n:'OrderCard',st:'open',sel:'.cx-card',used:'Trip',note:'Pin, order id, line, amount, address block and the primary button Deliver (a Pending drop only). A tap anywhere on a Pending drop, or Deliver, opens delivery.'},
+ {n:'OrderCardDone',st:'compact',sel:'.cx-card--done',used:'Trip (Delivered, Rescheduled, Assigned)',note:'Read-only: no chevron, no Navigate, no call icon, no Deliver, no copy.'},
+ {n:'AddressBlock',st:'open',sel:'.rc__route',used:'Order card',note:'Label "Address", the address as a copy button with an inline copy icon, and two round icon buttons: Navigate and call (no text). Before the trip starts it is plain text.'},
  {n:'Swipe',st:'start',sel:'.tm-swipe',used:'Home, Trip',note:'Go On Duty, Start Trip, End Trip. One per context.'},
  {n:'ActionBar',st:'start',sel:'#bar',used:'Home, Trip',note:'White, 16 on all sides, hairline top edge and upward shadow. Holds one control.'},
+ {n:'TitleRow',st:'assign',sel:'.tm-title-row',used:'Home ("Welcome Rider"), Trip History',note:'The screen title under the header. On the home screen it is "Welcome Rider", with no back arrow; Trip History has a back arrow before its title.'},
  {n:'HomeCard',st:'homeunread',sel:'.histcard',used:'Home',note:'Trip History entry with a brand tile and a chevron.'},
  {n:'StateScreen',st:'assign',sel:'.ft--wait',used:'Home',note:'The empty state under the card: an illustration, a line and a hint.'}
 ];
@@ -278,7 +279,7 @@ async function buildKit(progress){
   cn.forEach(function(k){z.file(top+k,FILES[k])});
   var comps=cn;
   z.file(top+'screens.md',screensMd());
-  z.file(top+'kit.json',JSON.stringify({kit:'Trip Flow (Rider App)',date:'2026-12-03',sourcePrototype:'artifact 1TS8NvkgAjeh4cEx5uX6n1, version 1796295314-365c',tokens:STATS.tokens,tokensUsed:STATS.used,icons:STATS.icons,screens:SCREENS.length,components:comps.length,componentFormat:'one JSON per block: block, name, rn, web, parts, rules, pictures, usedIn, states, layer, interactive, stateSpec'},null,2));
+  z.file(top+'kit.json',JSON.stringify({kit:'Trip Flow (Rider App)',date:'__KIT_DATE__',sourcePrototype:'artifact 1TS8NvkgAjeh4cEx5uX6n1, version __SRC_VERSION__',tokens:STATS.tokens,tokensUsed:STATS.used,icons:STATS.icons,screens:SCREENS.length,components:comps.length,componentFormat:'one JSON per block: block, name, rn, web, parts, rules, pictures, usedIn, states, layer, interactive, stateSpec'},null,2));
   progress('Zipping…');
   return z.generateAsync({type:'blob',compression:'DEFLATE'});
 }
@@ -298,7 +299,7 @@ async function onDownload(k,msg){
 /* ---------- Start ---------- */
 var PROPOSED=[
  'Added to the design system for this prototype (pending Apurva): the outline tag, tags with an icon, the snowflake icon, the icon tile, the item card, the title row, the state screen, the brand spinner, the quiet scroll area and the swipe control.',
- 'The order card: a tinted address block inside the card (no border, no shadow; the rule says no card inside a card), a location-pin tile in red and green (colour means type here, not state), the navigation and solid location-pin glyphs, and the tag icons. Call Customer is a secondary button.',
+ 'The order card: a tinted address block inside the card (no border, no shadow; the rule says no card inside a card), a location-pin tile in red and green (colour means type here, not state), the navigation and solid location-pin glyphs, and the tag icons. The call is a round icon button in the address box, like Navigate. Deliver is the design system\'s primary button, on every Pending drop\'s card, so a screen can show several [flagged: one primary button per context].',
  'The scan screen (PRD v47): a camera surface with a wide frame and corner marks, a light panel with the counter and the list, and a section heading with a button on its right.',
  'Tags: filled and with an icon only for what changes what the driver does at the door (Pickup, Cold, COD); the usual case (Drop, Prepaid) is an outline tag.',
  'Not design system: the logo with "Rider App" (a lockup lives in its project), the camera and review screens (stand-ins), the phone\'s prompts, Google Maps, the call and the phone\'s settings.',

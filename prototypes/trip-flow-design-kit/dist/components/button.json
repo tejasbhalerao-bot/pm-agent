@@ -285,7 +285,7 @@
      ],
      "changesOnly": true
     },
-    "primary · call customer": {
+    "primary · deliver": {
      "seenIn": "trip_started",
      "styles": [
       {
@@ -484,7 +484,7 @@
      ],
      "size": "132.5×48"
     },
-    "primary · call customer · pressed": {
+    "primary · deliver · pressed": {
      "seenIn": "forced :active on trip_started (no approved picture)",
      "styles": [
       {
@@ -501,7 +501,7 @@
      ],
      "changesOnly": true
     },
-    "primary · call customer · focus": {
+    "primary · deliver · focus": {
      "seenIn": "forced :focus-visible on trip_started (no approved picture)",
      "styles": [
       {
@@ -524,7 +524,7 @@
      ],
      "changesOnly": true
     },
-    "primary · call customer · disabled": {
+    "primary · deliver · disabled": {
      "seenIn": "forced :disabled on trip_started (no approved picture)",
      "styles": [
       {
@@ -564,7 +564,7 @@
      ],
      "changesOnly": true
     },
-    "primary · call customer · busy": {
+    "primary · deliver · busy": {
      "seenIn": "forced [aria-busy] on trip_started (no approved picture)",
      "styles": [
       {
@@ -1099,6 +1099,291 @@
       }
      ],
      "changesOnly": true
+    },
+    "icon · call": {
+     "seenIn": "trip_started",
+     "styles": [
+      {
+       "property": "box-sizing",
+       "value": "border-box",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "display",
+       "value": "inline-flex",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "align-items",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "justify-content",
+       "value": "center",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "gap",
+       "value": "var(--tm-space-sm)",
+       "tokens": [
+        {
+         "native": "tokens.space.sm",
+         "web": "--tm-space-sm",
+         "value": 8
+        }
+       ]
+      },
+      {
+       "property": "font-family",
+       "value": "var(--tm-font)",
+       "tokens": [
+        {
+         "native": "tokens.font.family",
+         "web": "--tm-font",
+         "value": "Plus Jakarta Sans"
+        }
+       ]
+      },
+      {
+       "property": "font-weight",
+       "value": "var(--tm-font-weight-semibold)",
+       "tokens": [
+        {
+         "native": "tokens.font.weight.semibold",
+         "web": "--tm-font-weight-semibold",
+         "value": 600
+        }
+       ]
+      },
+      {
+       "property": "font-size",
+       "value": "var(--tm-font-size-body-lg)",
+       "tokens": [
+        {
+         "native": "tokens.font.size.body.lg",
+         "web": "--tm-font-size-body-lg",
+         "value": 16
+        }
+       ]
+      },
+      {
+       "property": "line-height",
+       "value": "var(--tm-font-lineheight-md)",
+       "tokens": [
+        {
+         "native": "tokens.font.lineHeight.md",
+         "web": "--tm-font-lineheight-md",
+         "value": 24
+        }
+       ]
+      },
+      {
+       "property": "cursor",
+       "value": "pointer",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "white-space",
+       "value": "nowrap",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "text-decoration",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "transition",
+       "value": "background-color 150ms ease, color 150ms ease, border-color 150ms ease",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "min-width",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "position",
+       "value": "relative",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "z-index",
+       "value": "1",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "flex",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "width",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "min-height",
+       "value": "var(--tm-space-3xl)",
+       "tokens": [
+        {
+         "native": "tokens.space['3xl']",
+         "web": "--tm-space-3xl",
+         "value": 48
+        }
+       ]
+      },
+      {
+       "property": "padding",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "border",
+       "value": "0",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "border-radius",
+       "value": "var(--tm-radius-full)",
+       "tokens": [
+        {
+         "native": "tokens.radius.full",
+         "web": "--tm-radius-full",
+         "value": 999
+        }
+       ]
+      },
+      {
+       "property": "background",
+       "value": "var(--tm-surface-brand-subtle)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.brand.subtle",
+         "web": "--tm-surface-brand-subtle",
+         "value": "#EBF8FF"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-brand)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.brand",
+         "web": "--tm-content-brand",
+         "value": "#1D5DCF"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "size": "48×48"
+    },
+    "icon · call · focus": {
+     "seenIn": "forced :focus-visible on trip_started (no approved picture)",
+     "styles": [
+      {
+       "property": "outline",
+       "value": "2px solid var(--tm-border-focus)",
+       "tokens": [
+        {
+         "native": "tokens.color.border.focus",
+         "web": "--tm-border-focus",
+         "value": "#266CE1"
+        }
+       ]
+      },
+      {
+       "property": "outline-offset",
+       "value": "2px",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
+    },
+    "icon · call · disabled": {
+     "seenIn": "forced :disabled on trip_started (no approved picture)",
+     "styles": [
+      {
+       "property": "background",
+       "value": "var(--tm-surface-interactive-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.surface.interactive.disabled",
+         "web": "--tm-surface-interactive-disabled",
+         "value": "#D8DBDF"
+        }
+       ]
+      },
+      {
+       "property": "color",
+       "value": "var(--tm-content-disabled)",
+       "tokens": [
+        {
+         "native": "tokens.color.content.disabled",
+         "web": "--tm-content-disabled",
+         "value": "#B6BAC3"
+        }
+       ]
+      },
+      {
+       "property": "box-shadow",
+       "value": "none",
+       "tokens": [],
+       "layout": true
+      },
+      {
+       "property": "cursor",
+       "value": "not-allowed",
+       "tokens": [],
+       "layout": true
+      }
+     ],
+     "changesOnly": true
     }
    }
   }
@@ -1106,11 +1391,11 @@
  "rules": [
   {
    "section": "Kit",
-   "text": "One primary button per context. Call Customer is a secondary button in the design system; the prototype draws it as primary on every card. [flagged for the design team]"
+   "text": "One primary button per context. Deliver is the primary button of every Pending drop's card, so a trip screen can show several. [flagged for the design team]"
   },
   {
    "section": "Kit",
-   "text": "Every tap target is at least 48 points."
+   "text": "The call is an icon button with no text, drawn like Navigate (a tinted disc). Every tap target is at least 48 points."
   }
  ],
  "pictures": [],
@@ -1146,19 +1431,19 @@
   "primary · lg · busy": [
    "container"
   ],
-  "primary · call customer": [
+  "primary · deliver": [
    "container"
   ],
-  "primary · call customer · pressed": [
+  "primary · deliver · pressed": [
    "container"
   ],
-  "primary · call customer · focus": [
+  "primary · deliver · focus": [
    "container"
   ],
-  "primary · call customer · disabled": [
+  "primary · deliver · disabled": [
    "container"
   ],
-  "primary · call customer · busy": [
+  "primary · deliver · busy": [
    "container"
   ],
   "quiet": [
@@ -1177,6 +1462,15 @@
    "container"
   ],
   "icon · navigate · disabled": [
+   "container"
+  ],
+  "icon · call": [
+   "container"
+  ],
+  "icon · call · focus": [
+   "container"
+  ],
+  "icon · call · disabled": [
    "container"
   ]
  },
@@ -1232,7 +1526,7 @@
    ],
    "source": "authored styles of the prototype"
   },
-  "primary · call customer": {
+  "primary · deliver": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.content.inverse",
@@ -1248,21 +1542,21 @@
    ],
    "source": "authored styles of the prototype"
   },
-  "primary · call customer · pressed": {
+  "primary · deliver · pressed": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.surface.interactive.pressed"
    ],
    "source": "authored styles of the prototype"
   },
-  "primary · call customer · focus": {
+  "primary · deliver · focus": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.border.focus"
    ],
    "source": "authored styles of the prototype"
   },
-  "primary · call customer · disabled": {
+  "primary · deliver · disabled": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.content.disabled",
@@ -1270,7 +1564,7 @@
    ],
    "source": "authored styles of the prototype"
   },
-  "primary · call customer · busy": {
+  "primary · deliver · busy": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.content.inverse",
@@ -1330,6 +1624,36 @@
    "source": "authored styles of the prototype"
   },
   "icon · navigate · disabled": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.content.disabled",
+    "tokens.color.surface.interactive.disabled"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "icon · call": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.content.brand",
+    "tokens.color.surface.brand.subtle",
+    "tokens.font.family",
+    "tokens.font.lineHeight.md",
+    "tokens.font.size.body.lg",
+    "tokens.font.weight.semibold",
+    "tokens.radius.full",
+    "tokens.space.sm",
+    "tokens.space['3xl']"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "icon · call · focus": {
+   "look": "Changes only what the styles list under this state.",
+   "tokens": [
+    "tokens.color.border.focus"
+   ],
+   "source": "authored styles of the prototype"
+  },
+  "icon · call · disabled": {
    "look": "Changes only what the styles list under this state.",
    "tokens": [
     "tokens.color.content.disabled",

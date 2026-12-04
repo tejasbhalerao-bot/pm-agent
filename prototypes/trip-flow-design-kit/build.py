@@ -18,8 +18,8 @@ dist = here / "dist"
 dist.mkdir(exist_ok=True)
 
 proto = (here / "source-trip-flow-prototype.html").read_text()
-KIT_DATE = "2026-12-03"
-SRC_VERSION = "1796295314-365c"
+KIT_DATE = "2026-12-04"
+SRC_VERSION = "1796387936-48fa"
 
 # ---------------------------------------------------------------- the prototype's own stylesheet
 styles = re.findall(r"<style>([\s\S]*?)</style>", proto)
@@ -293,6 +293,7 @@ def js_str(o):
 
 t = (here / "template.html").read_text()
 out = (t.replace("/*__TM_CSS__*/", (S / "tm.css").read_text(), 1)
+        .replace("__KIT_DATE__", KIT_DATE).replace("__SRC_VERSION__", SRC_VERSION)
         .replace("__PROTO__", js_str(proto))
         .replace("__FILES__", js_str(FILES))
         .replace("__STATS__", js_str({"tokens": len(exported), "used": len(used_names), "icons": len(used_icons)})))
